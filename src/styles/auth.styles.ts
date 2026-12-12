@@ -140,6 +140,14 @@ export const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 16,
   },
+  forgotPasswordLink: {
+    alignSelf: "flex-end",
+  },
+  forgotPasswordText: {
+    color: COLORS.accent,
+    fontSize: 13,
+    fontWeight: "600",
+  },
   submitNotice: {
     color: COLORS.fieldValue,
     fontSize: 13,

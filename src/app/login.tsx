@@ -110,6 +110,15 @@ export default function Login() {
                 returnKeyType="done"
                 value={password}
               />
+
+              <Pressable
+                accessibilityRole="link"
+                hitSlop={8}
+                onPress={() => router.push("/forgot-password")}
+                style={styles.forgotPasswordLink}
+              >
+                <Text style={styles.forgotPasswordText}>Forgot password?</Text>
+              </Pressable>
             </View>
 
             {authError ? (
