@@ -112,10 +112,16 @@ export default function Account() {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Preferences</Text>
 
-          <Pressable style={styles.darkModeRow}>
+          <View
+            accessibilityLabel="Dark Mode, coming soon"
+            accessibilityState={{ disabled: true }}
+            style={[styles.darkModeRow, styles.comingSoonRow]}
+          >
             <Ionicons name="moon-outline" size={22} color={COLORS.primary} />
             <Text style={styles.darkModeText}>Dark Mode</Text>
+            <Text style={styles.comingSoonText}>Coming soon</Text>
             <Switch
+              disabled
               value={false}
               trackColor={{
                 false: "#D5D5D5",
@@ -123,7 +129,7 @@ export default function Account() {
               }}
               thumbColor={COLORS.background}
             />
-          </Pressable>
+          </View>
 
           <View style={styles.notificationsContainer}>
             <MenuItem
