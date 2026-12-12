@@ -104,7 +104,15 @@ export default function ProductDetails() {
         <View style={styles.productDetailsSection}>
           <View style={styles.firstRow}>
             <Text style={styles.brandName}>{product.brand}</Text>
-            <Pressable onPress={handleToggleWishlist}>
+            <Pressable
+              accessibilityLabel={
+                isInWishlist ? "Remove from wishlist" : "Add to wishlist"
+              }
+              accessibilityRole="button"
+              accessibilityState={{ selected: isInWishlist }}
+              hitSlop={8}
+              onPress={handleToggleWishlist}
+            >
               <Ionicons
                 name={isInWishlist ? "heart" : "heart-outline"}
                 size={24}
