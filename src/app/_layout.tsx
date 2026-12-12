@@ -79,13 +79,14 @@ function RootNavigator() {
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="index" />
 
-      <Stack.Protected guard={!isSignedIn}>
+      {/* redirectTo sends the user straight to the right screen when they sign in or out, instead of landing on the empty index screen. */}
+      <Stack.Protected guard={!isSignedIn} redirectTo="tabs">
         <Stack.Screen name="login" options={{ animation: "none" }} />
         <Stack.Screen name="register" options={{ animation: "none" }} />
         <Stack.Screen name="auth/callback" />
       </Stack.Protected>
 
-      <Stack.Protected guard={isSignedIn}>
+      <Stack.Protected guard={isSignedIn} redirectTo="login">
         <Stack.Screen name="tabs" />
         <Stack.Screen name="address-form" />
         <Stack.Screen name="add-payment-method" />
