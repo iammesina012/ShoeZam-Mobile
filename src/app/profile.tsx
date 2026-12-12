@@ -3,7 +3,6 @@ import ProfileAvatar from "@/components/ProfileAvatar";
 import { useAuth } from "@/context/AuthContext";
 import { useOrders } from "@/context/OrderContext";
 import { useProfile } from "@/context/ProfileContext";
-import { useWishlist } from "@/context/WishlistContext";
 import { styles } from "@/styles/profile.styles";
 import { COLORS } from "@/theme/colors";
 import { Ionicons } from "@expo/vector-icons";
@@ -43,7 +42,6 @@ export default function Profile() {
   const { session } = useAuth();
   const { profile, updateProfile } = useProfile();
   const { orders } = useOrders();
-  const { wishlistIds } = useWishlist();
   const memberSince = formatMemberSince(session?.user.created_at);
   const [fullName, setFullName] = useState(
     // use the name given at registration until the user saves a different one.
@@ -134,11 +132,6 @@ export default function Profile() {
               <Text style={styles.statLabel}>
                 {orders.length === 1 ? "Order" : "Orders"}
               </Text>
-            </View>
-            <View style={styles.statDivider} />
-            <View style={styles.statItem}>
-              <Text style={styles.statValue}>{wishlistIds.length}</Text>
-              <Text style={styles.statLabel}>Wishlist</Text>
             </View>
           </View>
 
