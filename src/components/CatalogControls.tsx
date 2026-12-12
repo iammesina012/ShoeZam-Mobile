@@ -35,6 +35,8 @@ export default function CatalogControls({
     <>
       <View style={styles.catalogControls}>
         <TouchableOpacity
+          accessibilityLabel="Filter products"
+          accessibilityRole="button"
           style={styles.catalogControlButton}
           onPress={() => setIsFilterVisible(true)}
         >
@@ -43,6 +45,8 @@ export default function CatalogControls({
         </TouchableOpacity>
 
         <TouchableOpacity
+          accessibilityLabel="Sort products"
+          accessibilityRole="button"
           style={styles.catalogControlButton}
           onPress={() => setIsSortVisible(true)}
         >
