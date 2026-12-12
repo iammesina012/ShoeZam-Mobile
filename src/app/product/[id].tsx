@@ -1,3 +1,4 @@
+import ColorPicker from "@/components/ColorPicker";
 import Header from "@/components/Header";
 import { formatCurrency } from "@/utils/money";
 import { useWishlist } from "@/context/WishlistContext";
@@ -109,31 +110,12 @@ export default function ProductDetails() {
           </Text>
 
           {/* Colors */}
-          <View>
-            <Text style={styles.productColor}>Colors</Text>
-            <View style={styles.colorContainer}>
-              {product.colors.map((color) => (
-                <Pressable
-                  key={color.name}
-                  onPress={() => setSelectedColor(color.name)}
-                  style={[
-                    styles.colorOption,
-                    showOptionsError &&
-                      !selectedColor &&
-                      styles.missingColorOption,
-                    selectedColor === color.name && styles.selectedColor,
-                  ]}
-                >
-                  <View
-                    style={[
-                      styles.colorSwatch,
-                      { backgroundColor: color.swatch },
-                    ]}
-                  />
-                </Pressable>
-              ))}
-            </View>
-          </View>
+          <ColorPicker
+            colors={product.colors}
+            selectedColor={selectedColor}
+            showError={showOptionsError}
+            onSelect={setSelectedColor}
+          />
 
           {/* Sizes */}
           <View>
