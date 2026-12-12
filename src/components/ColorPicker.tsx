@@ -23,6 +23,9 @@ export default function ColorPicker({
         {colors.map((color) => (
           <Pressable
             key={color.name}
+            accessibilityLabel={`Color ${color.name}`}
+            accessibilityRole="button"
+            accessibilityState={{ selected: selectedColor === color.name }}
             onPress={() => onSelect(color.name)}
             style={[
               styles.colorOption,
