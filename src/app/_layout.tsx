@@ -48,6 +48,7 @@ function RootNavigator() {
     initializationError,
     canRetryInitialization,
     retryInitialization,
+    isPasswordRecovery,
   } = useAuth();
 
   if (status === "loading") {
@@ -80,14 +81,28 @@ function RootNavigator() {
       <Stack.Screen name="index" />
 
       {/* redirectTo sends the user straight to the right screen when they sign in or out, instead of landing on the empty index screen. */}
-      <Stack.Protected guard={!isSignedIn} redirectTo="tabs">
+      <Stack.Protected
+        guard={!isSignedIn}
+        redirectTo={isPasswordRecovery ? "reset-password" : "tabs"}
+      >
         <Stack.Screen name="login" options={{ animation: "none" }} />
         <Stack.Screen name="register" options={{ animation: "none" }} />
         <Stack.Screen name="forgot-password" />
         <Stack.Screen name="auth/callback" />
       </Stack.Protected>
 
-      <Stack.Protected guard={isSignedIn} redirectTo="login">
+      {/* Only while the user is choosing a new password after a reset link. */}
+      <Stack.Protected
+        guard={isSignedIn && isPasswordRecovery}
+        redirectTo={isSignedIn ? "tabs" : "login"}
+      >
+        <Stack.Screen name="reset-password" />
+      </Stack.Protected>
+
+      <Stack.Protected
+        guard={isSignedIn && !isPasswordRecovery}
+        redirectTo={isPasswordRecovery ? "reset-password" : "login"}
+      >
         <Stack.Screen name="tabs" />
         <Stack.Screen name="address-form" />
         <Stack.Screen name="add-payment-method" />
