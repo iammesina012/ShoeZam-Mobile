@@ -1,6 +1,7 @@
 import AuthField from "@/components/AuthField";
 import { useAuth } from "@/context/AuthContext";
 import { styles } from "@/styles/auth.styles";
+import { getFriendlyAuthError } from "@/utils/authErrors";
 import { EMAIL_PATTERN } from "@/utils/validation";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -65,13 +66,14 @@ export default function ForgotPassword() {
       setHasSent(true);
       setCooldown(RESEND_SECONDS);
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : "Unable to send the reset email.";
-      // "...you can only request this after 42 seconds": wait out that time.
-      const waitSeconds = Number(/after (\d+) seconds/.exec(message)?.[1]);
+      // Supabase says "...only request this after 42 seconds": wait out that time.
+      const rawMessage = error instanceof Error ? error.message : "";
+      const waitSeconds = Number(/after (\d+) seconds/.exec(rawMessage)?.[1]);
 
       if (waitSeconds > 0) setCooldown(waitSeconds);
-      setAuthError(message);
+      setAuthError(
+        getFriendlyAuthError(error, "We couldn't send the email. Please try again."),
+      );
     } finally {
       setIsSubmitting(false);
     }

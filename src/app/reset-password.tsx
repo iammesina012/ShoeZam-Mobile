@@ -1,6 +1,7 @@
 import AuthField from "@/components/AuthField";
 import { useAuth } from "@/context/AuthContext";
 import { styles } from "@/styles/auth.styles";
+import { getFriendlyAuthError } from "@/utils/authErrors";
 import { MIN_PASSWORD_LENGTH } from "@/utils/validation";
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
@@ -49,7 +50,10 @@ export default function ResetPassword() {
       Alert.alert("Password updated", "You can now use your new password.");
     } catch (error) {
       setAuthError(
-        error instanceof Error ? error.message : "Unable to update password.",
+        getFriendlyAuthError(
+          error,
+          "We couldn't update your password. Please try again.",
+        ),
       );
     } finally {
       setIsSubmitting(false);
