@@ -5,20 +5,14 @@ import { OrderProvider } from "@/context/OrderContext";
 import { PaymentProvider } from "@/context/PaymentContext";
 import { ProfileProvider } from "@/context/ProfileContext";
 import { WishlistProvider } from "@/context/WishlistContext";
+import ErrorScreen from "@/components/ErrorScreen";
 import PersistenceGate from "@/components/PersistenceGate";
 import WishlistToast from "@/components/WishlistToast";
 import { COLORS } from "@/theme/colors";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import {
-  ActivityIndicator,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
 
 export default function RootLayout() {
   return (
@@ -67,20 +61,15 @@ function RootNavigator() {
 
   if (status === "error") {
     return (
-      <SafeAreaView style={styles.errorScreen}>
+      <>
         <StatusBar style="dark" />
-        <Text style={styles.errorTitle}>Unable to start ShoeZam</Text>
-        <Text style={styles.errorMessage}>{initializationError}</Text>
-        {canRetryInitialization ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={retryInitialization}
-            style={styles.retryButton}
-          >
-            <Text style={styles.retryButtonText}>Try Again</Text>
-          </Pressable>
-        ) : null}
-      </SafeAreaView>
+        <ErrorScreen
+          title="Unable to start ShoeZam"
+          message={initializationError}
+          actionLabel={canRetryInitialization ? "Try Again" : undefined}
+          onAction={retryInitialization}
+        />
+      </>
     );
   }
 
@@ -126,38 +115,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: COLORS.background,
-  },
-  errorScreen: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    padding: 24,
-    backgroundColor: COLORS.background,
-  },
-  errorTitle: {
-    color: COLORS.primary,
-    fontSize: 20,
-    fontWeight: "700",
-    textAlign: "center",
-  },
-  errorMessage: {
-    marginTop: 10,
-    color: COLORS.fieldValue,
-    fontSize: 14,
-    lineHeight: 21,
-    textAlign: "center",
-  },
-  retryButton: {
-    minHeight: 48,
-    justifyContent: "center",
-    marginTop: 20,
-    paddingHorizontal: 24,
-    borderRadius: 12,
-    backgroundColor: COLORS.accent,
-  },
-  retryButtonText: {
-    color: COLORS.background,
-    fontSize: 15,
-    fontWeight: "600",
   },
 });
