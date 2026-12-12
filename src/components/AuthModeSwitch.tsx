@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { styles } from "@/styles/auth.styles";
 import { Pressable, Text, View } from "react-native";
 
@@ -14,11 +14,20 @@ export default function AuthModeSwitch({
   compact = false,
 }: AuthModeSwitchProps) {
   const [isSwitching, setIsSwitching] = useState(false);
+  const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (resetTimer.current) clearTimeout(resetTimer.current);
+    };
+  }, []);
 
   function changeMode(nextMode: "login" | "register") {
     if (isSwitching || mode === nextMode) return;
 
+    // block repeat taps while navigating, but never stay blocked if it fails.
     setIsSwitching(true);
+    resetTimer.current = setTimeout(() => setIsSwitching(false), 1000);
     onChange(nextMode);
   }
 
