@@ -1,5 +1,6 @@
 import ColorPicker from "@/components/ColorPicker";
 import Header from "@/components/Header";
+import SizePicker from "@/components/SizePicker";
 import { formatCurrency } from "@/utils/money";
 import { useWishlist } from "@/context/WishlistContext";
 import { useBag } from "@/context/BagContext";
@@ -67,6 +68,14 @@ export default function ProductDetails() {
   }
 
   // Values used by the rendered screen
+  const optionsErrorMessage =
+    showOptionsError && (!selectedColor || !selectedSize)
+      ? !selectedColor && !selectedSize
+        ? "Please select a color and size to continue."
+        : !selectedColor
+          ? "Please select a color to continue."
+          : "Please select a size to continue."
+      : null;
   const isInWishlist = wishlistIds.includes(product.id);
 
   function handleToggleWishlist() {
@@ -118,37 +127,13 @@ export default function ProductDetails() {
           />
 
           {/* Sizes */}
-          <View>
-            <Text style={styles.productSize}>Sizes</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-              <View style={styles.sizeContainer}>
-                {product.sizes.map((size) => (
-                  <Pressable
-                    key={size}
-                    onPress={() => setSelectedSize(size)}
-                    style={[
-                      styles.sizeOption,
-                      showOptionsError &&
-                        !selectedSize &&
-                        styles.missingSizeOption,
-                      selectedSize === size && styles.selectedSize,
-                    ]}
-                  >
-                    <Text style={styles.sizeText}>{size}</Text>
-                  </Pressable>
-                ))}
-              </View>
-            </ScrollView>
-            {showOptionsError && (!selectedColor || !selectedSize) && (
-              <Text style={styles.optionsError}>
-                {!selectedColor && !selectedSize
-                  ? "Please select a color and size to continue."
-                  : !selectedColor
-                    ? "Please select a color to continue."
-                    : "Please select a size to continue."}
-              </Text>
-            )}
-          </View>
+          <SizePicker
+            sizes={product.sizes}
+            selectedSize={selectedSize}
+            showError={showOptionsError}
+            errorMessage={optionsErrorMessage}
+            onSelect={setSelectedSize}
+          />
 
           {/* Description */}
           <View>
