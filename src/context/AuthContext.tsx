@@ -27,6 +27,9 @@ type AuthContextValue = {
   ) => Promise<boolean>;
   signOut: () => Promise<void>;
   sendPasswordReset: (email: string) => Promise<void>;
+  // true after the user opens a reset link, until they choose a new password.
+  isPasswordRecovery: boolean;
+  updatePassword: (newPassword: string) => Promise<void>;
   exchangeCodeForSession: (code: string) => Promise<void>;
 };
 
@@ -41,6 +44,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     supabaseConfigError,
   );
   const [retryCount, setRetryCount] = useState(0);
+  const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
 
   useEffect(() => {
     const client = supabaseClient;
@@ -50,8 +54,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const {
       data: { subscription },
-    } = client.auth.onAuthStateChange((_event, nextSession) => {
+    } = client.auth.onAuthStateChange((event, nextSession) => {
       if (!isActive) return;
+      if (event === "PASSWORD_RECOVERY") setIsPasswordRecovery(true);
+      if (event === "SIGNED_OUT") setIsPasswordRecovery(false);
       setSession(nextSession);
       setInitializationError(null);
       setStatus("ready");
@@ -156,6 +162,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (error) throw error;
   }, []);
 
+  const updatePassword = useCallback(async (newPassword: string) => {
+    const client = getSupabaseClient();
+    const { error } = await client.auth.updateUser({ password: newPassword });
+
+    if (error) throw error;
+
+    setIsPasswordRecovery(false);
+  }, []);
+
   const exchangeCodeForSession = useCallback(async (code: string) => {
     const client = getSupabaseClient();
     const { error } = await client.auth.exchangeCodeForSession(code);
@@ -175,6 +190,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         signUp,
         signOut,
         sendPasswordReset,
+        isPasswordRecovery,
+        updatePassword,
         exchangeCodeForSession,
       }}
     >
