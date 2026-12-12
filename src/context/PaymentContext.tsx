@@ -67,9 +67,8 @@ export function PaymentProvider({ children }: { children: ReactNode }) {
       (option) => option.id === paymentMethodId,
     );
 
-    if (!method?.available) {
-      throw new Error(`Payment method "${paymentMethodId}" is not available.`);
-    }
+    // ignore methods that can't be used yet instead of crashing.
+    if (!method?.available) return;
 
     setSelectedPaymentMethodId(paymentMethodId);
   }
