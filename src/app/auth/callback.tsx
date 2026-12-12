@@ -113,21 +113,21 @@ export default function AuthCallback() {
 const callbackStyles = StyleSheet.create({
   content: {
     flex: 1,
-    alignItems: "center" as const,
-    justifyContent: "center" as const,
+    alignItems: "center",
+    justifyContent: "center",
     gap: 16,
     paddingHorizontal: 24,
   },
   title: {
     color: COLORS.primary,
     fontSize: 20,
-    fontWeight: "700" as const,
-    textAlign: "center" as const,
+    fontWeight: "700",
+    textAlign: "center",
   },
   message: {
     color: COLORS.fieldValue,
     fontSize: 14,
     lineHeight: 21,
-    textAlign: "center" as const,
+    textAlign: "center",
   },
 });
