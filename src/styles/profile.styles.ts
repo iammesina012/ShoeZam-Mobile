@@ -36,6 +36,33 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  statsRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 28,
+    paddingVertical: 16,
+    borderRadius: 12,
+    backgroundColor: COLORS.surface,
+  },
+  statItem: {
+    flex: 1,
+    alignItems: "center",
+    gap: 2,
+  },
+  statValue: {
+    color: COLORS.primary,
+    fontSize: 17,
+    fontWeight: "700",
+  },
+  statLabel: {
+    color: COLORS.secondary,
+    fontSize: 13,
+  },
+  statDivider: {
+    width: 1,
+    alignSelf: "stretch",
+    backgroundColor: COLORS.border,
+  },
   formSection: {
     gap: 18,
   },

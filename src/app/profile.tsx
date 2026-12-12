@@ -1,6 +1,7 @@
 import Header from "@/components/Header";
 import ProfileAvatar from "@/components/ProfileAvatar";
 import { useAuth } from "@/context/AuthContext";
+import { useOrders } from "@/context/OrderContext";
 import { useProfile } from "@/context/ProfileContext";
 import { styles } from "@/styles/profile.styles";
 import { COLORS } from "@/theme/colors";
@@ -29,9 +30,19 @@ function getAccountFullName(session: Session | null) {
   return typeof name === "string" ? name : "";
 }
 
+function formatMemberSince(createdAt: string | undefined) {
+  const date = createdAt ? new Date(createdAt) : null;
+
+  if (!date || Number.isNaN(date.getTime())) return "—";
+
+  return date.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+}
+
 export default function Profile() {
   const { session } = useAuth();
   const { profile, updateProfile } = useProfile();
+  const { orders } = useOrders();
+  const memberSince = formatMemberSince(session?.user.created_at);
   const [fullName, setFullName] = useState(
     // use the name given at registration until the user saves a different one.
     profile.fullName || getAccountFullName(session),
@@ -108,6 +119,20 @@ export default function Profile() {
                 <Ionicons name="pencil" size={16} color={COLORS.background} />
               </View>
             </Pressable>
+          </View>
+
+          <View style={styles.statsRow}>
+            <View style={styles.statItem}>
+              <Text style={styles.statValue}>{memberSince}</Text>
+              <Text style={styles.statLabel}>Member since</Text>
+            </View>
+            <View style={styles.statDivider} />
+            <View style={styles.statItem}>
+              <Text style={styles.statValue}>{orders.length}</Text>
+              <Text style={styles.statLabel}>
+                {orders.length === 1 ? "Order" : "Orders"}
+              </Text>
+            </View>
           </View>
 
           <View style={styles.formSection}>
