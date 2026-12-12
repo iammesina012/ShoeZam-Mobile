@@ -116,12 +116,6 @@ export const styles = StyleSheet.create({
     borderRadius: 18,
     backgroundColor: COLORS.surface,
   },
-  registerInputContainer: {
-    minHeight: 46,
-    gap: 10,
-    paddingHorizontal: 13,
-    borderRadius: 16,
-  },
   inputContainerError: {
     borderWidth: 1,
     borderColor: COLORS.accent,
