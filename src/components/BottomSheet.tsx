@@ -47,7 +47,12 @@ export default function BottomSheet({
         <Animated.View style={[styles.sheet, { transform: [{ translateY }] }]}>
           <View style={styles.header}>
             <Text style={styles.title}>{title}</Text>
-            <TouchableOpacity style={styles.closeButton} onPress={onClose}>
+            <TouchableOpacity
+              accessibilityLabel={`Close ${title.toLowerCase()}`}
+              accessibilityRole="button"
+              style={styles.closeButton}
+              onPress={onClose}
+            >
               <Ionicons name="close" size={24} color={COLORS.primary} />
             </TouchableOpacity>
           </View>
