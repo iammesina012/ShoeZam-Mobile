@@ -1,17 +1,13 @@
 import BottomSheet from "@/components/BottomSheet";
 import { COLORS } from "@/theme/colors";
+import type { CatalogSortOption, CatalogSortValue } from "@/utils/catalog";
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, TouchableOpacity } from "react-native";
 
-export type CatalogSortOption = {
-  label: string;
-  value: string;
-};
-
 type SortSheetProps = {
   options: CatalogSortOption[];
-  selectedValue: string;
-  onSelect: (value: string) => void;
+  selectedValue: CatalogSortValue;
+  onSelect: (value: CatalogSortValue) => void;
   onClose: () => void;
 };
 

@@ -1,6 +1,18 @@
 import type { Product } from "@/types";
 
-export const CATALOG_SORT_OPTIONS: { label: string; value: string }[] = [
+export type CatalogSortValue =
+  | "name-ascending"
+  | "name-descending"
+  | "price-ascending"
+  | "price-descending";
+
+// gives each sort choice a label and a value used by the results screen.
+export type CatalogSortOption = {
+  label: string;
+  value: CatalogSortValue;
+};
+
+export const CATALOG_SORT_OPTIONS: CatalogSortOption[] = [
   { label: "Name: A - Z", value: "name-ascending" },
   { label: "Name: Z - A", value: "name-descending" },
   { label: "Price: Low to High", value: "price-ascending" },
@@ -41,7 +53,10 @@ export function filterCatalogProducts(
   );
 }
 
-export function sortCatalogProducts(products: Product[], sortOption: string) {
+export function sortCatalogProducts(
+  products: Product[],
+  sortOption: CatalogSortValue,
+) {
   return [...products].sort((first, second) => {
     if (sortOption === "price-ascending") return first.price - second.price;
     if (sortOption === "price-descending") return second.price - first.price;

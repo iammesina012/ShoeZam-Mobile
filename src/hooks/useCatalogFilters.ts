@@ -1,6 +1,7 @@
 import type { CatalogFilterSection } from "@/components/CatalogControls";
 import type { Product } from "@/types";
 import {
+  type CatalogSortValue,
   filterCatalogProducts,
   getCatalogOptions,
   sortCatalogProducts,
@@ -27,7 +28,7 @@ export function useCatalogFilters({
   const [selectedColors, setSelectedColors] = useState<string[]>([]);
   const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
   // show products in name order until another sort option is chosen.
-  const [sortOption, setSortOption] = useState("name-ascending");
+  const [sortOption, setSortOption] = useState<CatalogSortValue>("name-ascending");
 
   const { brands, colors, sizes } = getCatalogOptions(optionProducts);
   const filterSections: CatalogFilterSection[] = [

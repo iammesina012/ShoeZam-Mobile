@@ -1,8 +1,9 @@
 import FilterSheet, {
   type CatalogFilterSection,
 } from "@/components/FilterSheet";
-import SortSheet, { type CatalogSortOption } from "@/components/SortSheet";
+import SortSheet from "@/components/SortSheet";
 import { COLORS } from "@/theme/colors";
+import type { CatalogSortOption, CatalogSortValue } from "@/utils/catalog";
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
@@ -15,8 +16,8 @@ type CatalogControlsProps = {
   getResultCount: (filters: Record<string, string[]>) => number;
   onApplyFilters: (filters: Record<string, string[]>) => void;
   sortOptions: CatalogSortOption[];
-  selectedSort: string;
-  onSortChange: (value: string) => void;
+  selectedSort: CatalogSortValue;
+  onSortChange: (value: CatalogSortValue) => void;
 };
 
 // The Filter and Sort by buttons that open their sheets.
