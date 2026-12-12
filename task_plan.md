@@ -1,61 +1,78 @@
 # ShoeZam task plan
 
-Each step is one change, then lint + typecheck, then one commit.
+Each step is one change, then lint + typecheck, then one commit (no Co-Authored-By line).
+Legend: `[x]` done (checked against `git log`), `[ ]` not done yet.
 
-
-Rules for every code step: one change, then `npx tsc --noEmit` and `npx expo lint`, then **one commit with a short message**, then a plain-language explanation to you. Never two steps in one commit. I won't touch `package.json`, `package-lock.json` or the Supabase backend without asking.
+Rules for every code step: one change, then `npx tsc --noEmit` and `npx expo lint`, then **one commit with a short message**, then a plain-language explanation. Never two steps in one commit. Don't touch `package.json`, `package-lock.json` or the Supabase backend without asking.
 
 ### Stage 0: Housekeeping
-- **0a.** Create `findings.md` and `task_plan.md` from this document. Commit: "Add codebase review findings and plan".
-- **0b.** Commit the existing login/register spacing fix. Commit: "Center login and register content on the full screen".
+- [x] **0a.** Add `findings.md` and `task_plan.md` ("Add codebase review findings and plan").
+- [x] **0b.** Commit the login/register spacing fix ("Center login and register content on the full screen").
 
-### Stage 1: Fix bugs (safe, high value)
-1. **Checkout: stop crashing when a product is missing** (A2, A3). Skip or flag unknown bag items and show a message instead of throwing. Files: `checkout.tsx`, `tabs/bag.tsx`.
-2. **Product page: proper "not found" screen** and typed route param (A5). File: `product/[id].tsx`.
-3. **Validate saved data on load** (A4). Add `restoreValue` guards for bag, wishlist, addresses, orders and saved payment methods. Files: the contexts, plus a small helper.
-4. **Per-account local data** (A1). Namespace storage keys by `session.user.id` (or clear on sign-out). This is the biggest fix and touches `usePersistentState` and the contexts, so it gets its own careful step with a manual test (two accounts on one device).
-5. **Prefill profile email from the signed-in account** (A9). File: `profile.tsx` / `ProfileContext`.
-6. **Fix `AuthModeSwitch` stuck state** (A7), **remove the broken `reset-project` script** (A8), **don't throw in `selectPaymentMethod`** (A10). Three separate tiny commits.
+### Stage 1: Fix bugs
+- [x] 1. Checkout no longer crashes when a product is missing.
+- [x] 2. Product page shows a proper "not found" screen and a typed route param.
+- [x] 3. Validate saved data when loading from storage.
+- [x] 4. Per-account local data (keys include the user id).
+- [x] 5. Prefill the profile email from the signed-in account.
+- [x] 6. Fix `AuthModeSwitch` stuck state.
+- [x] 6. Remove the broken `reset-project` script.
+- [x] 6. Don't throw in `selectPaymentMethod`.
 
-### Stage 2: Remove duplication (behavior must not change)
-7. `utils/money.ts` with `formatCurrency`. Use it in all 6 places (B2).
-8. `utils/validation.ts` with one `EMAIL_PATTERN` (B3), and `utils/route.ts` with `firstParam` (B4).
-9. `hooks/useBagTotals` (or a `getBagLines` helper) for lookup + total, used by bag and checkout (B1).
-10. `BagContext`: single `isSameItem` helper (B8).
-11. `useCatalogFilters` hook used by shop, brand and search-results (B5), with typed filter ids and sort values (C).
-12. `AddressSummary` component (B6).
-13. Move payment helpers to `utils/payment.ts` and reuse `getPaymentCategory` (B12).
+### Stage 2: Remove duplication
+- [x] 7. `formatCurrency` in `utils/money.ts`, used everywhere.
+- [x] 8. One `EMAIL_PATTERN` (`utils/validation.ts`) and one `firstParam` (`utils/route.ts`).
+- [x] 9. `getBagLines` / `getBagTotal` shared by bag and checkout.
+- [x] 10. Single bag item lookup helper in `BagContext`.
+- [x] 11. `useCatalogFilters` shared by shop, brand and search results.
+- [x] 12. Shared `AddressSummary` component.
+- [x] 13. Payment helpers moved to `utils/payment.ts`.
 
-### Stage 3: Split long screens (one component per commit)
-14. `AuthField`, then use it in login, then register (B7). Delete unused `register*` styles.
-15. `BottomSheet` / `FilterSheet` / `SortSheet` from `CatalogControls` (B9, D).
-16. `BagItemRow`, `OrderCard`, `ColorPicker` / `SizePicker` / `AddedToBagModal`.
-17. Shared `EmptyState` component (B10) and shared error screen (B11).
+### Stage 3: Split long screens
+- [x] 14. `AuthField`, used in login and register.
+- [x] 15. `BottomSheet` / `FilterSheet` / `SortSheet` split out of `CatalogControls`.
+- [x] 16. `BagItemRow`, `OrderCard`, `ColorPicker`, `SizePicker`, `AddedToBagModal`.
+- [x] 17. Shared `EmptyState` and `ErrorScreen`.
 
 ### Stage 4: Accessibility
-18. `Header` buttons (labels + roles), then `ProductCard` / wishlist hearts, then bag quantity and delete, then product color/size chips, `SearchBar`, `CatalogControls`, `MenuItem`. One commit per component. Increase tiny touch targets with `hitSlop`.
+- [x] 18. Labels, roles, selected states and larger tap areas on header, product cards, hearts, bag buttons, color/size choices, search, filter/sort and sheets.
 
 ### Stage 5: Dead UI and empty states
-19. Hide or mark "coming soon" for Change Password, Dark Mode, Notifications and the bell, or remove them (your choice, see the question below).
-20. Profile save feedback. Honest filter empty messages.
+- [x] 19. Change Password, Dark Mode, Notifications and the bell marked "Coming soon".
+- [x] 20. Profile save confirmation and accurate filter empty message.
 
 ### Stage 6: Types and theme cleanup
-21. Split `types.ts` by domain. `import type` fixes. Unions for provider / sort value.
-22. Move stray hex colors into `theme/colors.ts`. Remove needless `as const`.
+- [x] 21. `types.ts` split by domain, `import type` fixes, unions for sort value and payment provider.
+- [x] 22. Repeated border/divider colors moved into the theme, needless `as const` removed.
 
 ### Stage 7: Docs and config
-23. Add `.env.example`. 24. Update README (structure, features, run instructions, "payments are simulated"). 25. Fix Help Center FAQ text. 26. `app.json` splash color, icon and identifiers.
+- [x] 23. `.env.example` added.
+- [x] 24. README updated.
+- [x] 25. Help Center FAQ text fixed.
+- [x] 26a. Splash screen color set to the brand red.
+- [ ] 26b. App icon (needs a square 1024x1024 image) and iOS/Android app identifiers.
 
-### Deliberately NOT in this plan (needs your decision first)
-- Moving data to Supabase tables with RLS, forgot-password flow, tests, removing unused dependencies, real product descriptions. These were in our earlier roadmap and come after this cleanup.
+### Stage 8: Added after the review
+- [x] Fix white screen after login/logout (`redirectTo` on the route guards).
+- [x] Profile name prefilled from the registration full name.
+- [x] Remove username and mobile number from the profile; email is read-only; Account screen shows the email; Terms text updated.
+- [x] Profile stats card (Member since, Orders). The default address card and wishlist count were tried and removed on purpose.
+- [x] Forgot password: send reset email, forgot screen, login link, reset screen, recovery tracking, resend cooldown.
+- [x] Plain-language error messages on login, register, forgot, reset and the email link screen.
+- [ ] Verify forgot password end to end with a real email (see "Problems" in `progress.md`).
+- [ ] Resend confirmation email button after registering.
+- [ ] Change Password (Account screen), reusing the reset password code.
+
+### Later (needs a decision first)
+- [ ] Google sign-in (needs a development build and Google Cloud setup).
+- [ ] Move bag, wishlist, addresses, orders and saved payments into Supabase tables with row-level security.
+- [ ] Real product descriptions (still placeholder text).
+- [ ] Remove unused dependencies (verify peer dependencies first).
+- [ ] Add tests for the shared helpers.
 
 ---
 
 ## Verification
 - After each step: `npx tsc --noEmit` and `npx expo lint` must pass before the commit.
-- Behavior check on the device or simulator for the affected screen. For Stage 1 specifically:
-  - Seed the bag with an unknown product id, then open the bag and checkout. It must show a message, not crash.
-  - Sign in as user A, add items, sign out, sign in as user B. B must see an empty bag, wishlist, orders and addresses.
-  - Corrupt a saved value on purpose. The app must fall back to empty data.
-- Stage 2 refactors: screens must look and behave exactly as before (compare totals and prices before and after).
+- Check the affected screen on a device or the web build. Stage 1 checks: unknown product id in the bag must not crash; two accounts on one device must not share data; corrupt saved data must fall back to empty.
 - `git log --oneline` should show one small commit per step.
