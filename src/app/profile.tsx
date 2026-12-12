@@ -1,5 +1,6 @@
 import Header from "@/components/Header";
 import ProfileAvatar from "@/components/ProfileAvatar";
+import { useAuth } from "@/context/AuthContext";
 import { useProfile } from "@/context/ProfileContext";
 import { styles } from "@/styles/profile.styles";
 import { COLORS } from "@/theme/colors";
@@ -24,10 +25,14 @@ import { router } from "expo-router";
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function Profile() {
+  const { session } = useAuth();
   const { profile, updateProfile } = useProfile();
   const [fullName, setFullName] = useState(profile.fullName);
   const [username, setUsername] = useState(profile.username);
-  const [email, setEmail] = useState(profile.email);
+  const [email, setEmail] = useState(
+    // use the account email until the user saves a different one.
+    profile.email || session?.user.email || "",
+  );
   const [mobileNumber, setMobileNumber] = useState(profile.mobileNumber);
   const [photoUri, setPhotoUri] = useState(profile.photoUri);
   const [showValidationErrors, setShowValidationErrors] = useState(false);
