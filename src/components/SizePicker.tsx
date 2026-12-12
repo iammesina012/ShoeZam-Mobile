@@ -26,6 +26,9 @@ export default function SizePicker({
           {sizes.map((size) => (
             <Pressable
               key={size}
+              accessibilityLabel={`Size ${size}`}
+              accessibilityRole="button"
+              accessibilityState={{ selected: selectedSize === size }}
               onPress={() => onSelect(size)}
               style={[
                 styles.sizeOption,
