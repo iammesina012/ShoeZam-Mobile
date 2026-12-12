@@ -1,8 +1,9 @@
-import Header from "@/components/Header";
+import AuthModeSwitch from "@/components/AuthModeSwitch";
 import { useAuth } from "@/context/AuthContext";
 import { COLORS } from "@/theme/colors";
 import { styles } from "@/styles/auth.styles";
 import { router } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import {
@@ -25,6 +26,9 @@ export default function Register() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+  const [isConfirmPasswordVisible, setIsConfirmPasswordVisible] =
+    useState(false);
   const [showValidationErrors, setShowValidationErrors] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [confirmationNotice, setConfirmationNotice] = useState<string | null>(
@@ -86,150 +90,252 @@ export default function Register() {
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={styles.screen}>
       <StatusBar style="dark" />
-      <Header
-        title="Create Account"
-        centerTitle
-        onBackPress={() => router.replace("/login")}
-        showBack
-      />
-
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={styles.keyboardAvoidingView}
       >
         <ScrollView
-          contentContainerStyle={styles.content}
+          contentContainerStyle={[styles.content, styles.registerContent]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <Text style={styles.title}>Join ShoeZam</Text>
-          <Text style={styles.subtitle}>
-            Create an account to keep your details in one place.
-          </Text>
-
-          <View style={styles.formSection}>
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Full Name</Text>
-              <TextInput
-                accessibilityLabel="Full Name"
-                autoCapitalize="words"
-                onChangeText={setFullName}
-                placeholder="Enter your full name"
-                placeholderTextColor={COLORS.secondary}
-                returnKeyType="next"
-                style={[styles.input, hasFullNameError && styles.inputError]}
-                value={fullName}
-              />
-              {hasFullNameError ? (
-                <Text accessibilityRole="alert" style={styles.fieldError}>
-                  Enter your full name.
-                </Text>
-              ) : null}
+          <View style={[styles.authContent, styles.registerAuthContent]}>
+            <View style={[styles.intro, styles.registerIntro]}>
+              <Text style={[styles.title, styles.registerTitle]}>
+                Join ShoeZam
+              </Text>
+              <Text style={[styles.subtitle, styles.registerSubtitle]}>
+                Already have an account? Log in
+              </Text>
             </View>
 
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Email Address</Text>
-              <TextInput
-                accessibilityLabel="Email Address"
-                autoCapitalize="none"
-                autoCorrect={false}
-                keyboardType="email-address"
-                onChangeText={setEmail}
-                placeholder="name@example.com"
-                placeholderTextColor={COLORS.secondary}
-                returnKeyType="next"
-                style={[styles.input, hasEmailError && styles.inputError]}
-                value={email}
-              />
-              {hasEmailError ? (
-                <Text accessibilityRole="alert" style={styles.fieldError}>
-                  Enter a valid email address.
+            <AuthModeSwitch
+              compact
+              mode="register"
+              onChange={(mode) =>
+                router.replace(mode === "login" ? "/login" : "/register")
+              }
+            />
+
+            <View style={[styles.formSection, styles.registerFormSection]}>
+              <View style={[styles.inputGroup, styles.registerInputGroup]}>
+                <Text style={[styles.inputLabel, styles.registerInputLabel]}>
+                  Full Name
                 </Text>
-              ) : null}
+                <View
+                  style={[
+                    styles.inputContainer,
+                    hasFullNameError && styles.inputContainerError,
+                  ]}
+                >
+                  <Ionicons
+                    name="person-outline"
+                    size={20}
+                    style={styles.inputIcon}
+                  />
+                  <TextInput
+                    accessibilityLabel="Full Name"
+                    autoCapitalize="words"
+                    autoComplete="name"
+                    onChangeText={setFullName}
+                    placeholder="Enter your full name"
+                    placeholderTextColor={COLORS.secondary}
+                    returnKeyType="next"
+                    style={[styles.input, styles.registerInput]}
+                    underlineColorAndroid="transparent"
+                    value={fullName}
+                  />
+                </View>
+                {hasFullNameError ? (
+                  <Text accessibilityRole="alert" style={styles.fieldError}>
+                    Enter your full name.
+                  </Text>
+                ) : null}
+              </View>
+
+              <View style={[styles.inputGroup, styles.registerInputGroup]}>
+                <Text style={[styles.inputLabel, styles.registerInputLabel]}>
+                  Email Address
+                </Text>
+                <View
+                  style={[
+                    styles.inputContainer,
+                    hasEmailError && styles.inputContainerError,
+                  ]}
+                >
+                  <Ionicons
+                    name="mail-outline"
+                    size={20}
+                    style={styles.inputIcon}
+                  />
+                  <TextInput
+                    accessibilityLabel="Email Address"
+                    autoCapitalize="none"
+                    autoComplete="email"
+                    autoCorrect={false}
+                    keyboardType="email-address"
+                    onChangeText={setEmail}
+                    placeholder="name@example.com"
+                    placeholderTextColor={COLORS.secondary}
+                    returnKeyType="next"
+                    style={[styles.input, styles.registerInput]}
+                    underlineColorAndroid="transparent"
+                    value={email}
+                  />
+                </View>
+                {hasEmailError ? (
+                  <Text accessibilityRole="alert" style={styles.fieldError}>
+                    Enter a valid email address.
+                  </Text>
+                ) : null}
+              </View>
+
+              <View style={[styles.inputGroup, styles.registerInputGroup]}>
+                <Text style={[styles.inputLabel, styles.registerInputLabel]}>
+                  Password
+                </Text>
+                <View
+                  style={[
+                    styles.inputContainer,
+                    hasPasswordError && styles.inputContainerError,
+                  ]}
+                >
+                  <Ionicons
+                    name="lock-closed-outline"
+                    size={20}
+                    style={styles.inputIcon}
+                  />
+                  <TextInput
+                    accessibilityLabel="Password"
+                    autoCapitalize="none"
+                    autoComplete="new-password"
+                    autoCorrect={false}
+                    onChangeText={setPassword}
+                    placeholder="At least 8 characters"
+                    placeholderTextColor={COLORS.secondary}
+                    returnKeyType="next"
+                    secureTextEntry={!isPasswordVisible}
+                    style={[styles.input, styles.registerInput]}
+                    underlineColorAndroid="transparent"
+                    value={password}
+                  />
+                  <Pressable
+                    accessibilityLabel={
+                      isPasswordVisible ? "Hide password" : "Show password"
+                    }
+                    accessibilityRole="button"
+                    onPress={() =>
+                      setIsPasswordVisible((isVisible) => !isVisible)
+                    }
+                    hitSlop={8}
+                  >
+                    <Ionicons
+                      name={
+                        isPasswordVisible ? "eye-outline" : "eye-off-outline"
+                      }
+                      size={20}
+                      style={styles.inputIcon}
+                    />
+                  </Pressable>
+                </View>
+                {hasPasswordError ? (
+                  <Text accessibilityRole="alert" style={styles.fieldError}>
+                    Use at least 8 characters.
+                  </Text>
+                ) : null}
+              </View>
+
+              <View style={[styles.inputGroup, styles.registerInputGroup]}>
+                <Text style={[styles.inputLabel, styles.registerInputLabel]}>
+                  Confirm Password
+                </Text>
+                <View
+                  style={[
+                    styles.inputContainer,
+                    hasConfirmPasswordError && styles.inputContainerError,
+                  ]}
+                >
+                  <Ionicons
+                    name="lock-closed-outline"
+                    size={20}
+                    style={styles.inputIcon}
+                  />
+                  <TextInput
+                    accessibilityLabel="Confirm Password"
+                    autoCapitalize="none"
+                    autoComplete="new-password"
+                    autoCorrect={false}
+                    onChangeText={setConfirmPassword}
+                    placeholder="Re-enter your password"
+                    placeholderTextColor={COLORS.secondary}
+                    returnKeyType="done"
+                    secureTextEntry={!isConfirmPasswordVisible}
+                    style={[styles.input, styles.registerInput]}
+                    underlineColorAndroid="transparent"
+                    value={confirmPassword}
+                  />
+                  <Pressable
+                    accessibilityLabel={
+                      isConfirmPasswordVisible
+                        ? "Hide password"
+                        : "Show password"
+                    }
+                    accessibilityRole="button"
+                    onPress={() =>
+                      setIsConfirmPasswordVisible((isVisible) => !isVisible)
+                    }
+                    hitSlop={8}
+                  >
+                    <Ionicons
+                      name={
+                        isConfirmPasswordVisible
+                          ? "eye-outline"
+                          : "eye-off-outline"
+                      }
+                      size={20}
+                      style={styles.inputIcon}
+                    />
+                  </Pressable>
+                </View>
+                {hasConfirmPasswordError ? (
+                  <Text accessibilityRole="alert" style={styles.fieldError}>
+                    Passwords do not match.
+                  </Text>
+                ) : null}
+              </View>
             </View>
 
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Password</Text>
-              <TextInput
-                accessibilityLabel="Password"
-                autoCapitalize="none"
-                autoCorrect={false}
-                onChangeText={setPassword}
-                placeholder="At least 8 characters"
-                placeholderTextColor={COLORS.secondary}
-                returnKeyType="next"
-                secureTextEntry
-                style={[styles.input, hasPasswordError && styles.inputError]}
-                value={password}
-              />
-              {hasPasswordError ? (
-                <Text accessibilityRole="alert" style={styles.fieldError}>
-                  Use at least 8 characters.
-                </Text>
-              ) : null}
-            </View>
+            {authError ? (
+              <Text accessibilityRole="alert" style={styles.errorNotice}>
+                {authError}
+              </Text>
+            ) : null}
 
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Confirm Password</Text>
-              <TextInput
-                accessibilityLabel="Confirm Password"
-                autoCapitalize="none"
-                autoCorrect={false}
-                onChangeText={setConfirmPassword}
-                placeholder="Re-enter your password"
-                placeholderTextColor={COLORS.secondary}
-                returnKeyType="done"
-                secureTextEntry
-                style={[
-                  styles.input,
-                  hasConfirmPasswordError && styles.inputError,
-                ]}
-                value={confirmPassword}
-              />
-              {hasConfirmPasswordError ? (
-                <Text accessibilityRole="alert" style={styles.fieldError}>
-                  Passwords do not match.
-                </Text>
-              ) : null}
-            </View>
-          </View>
+            {confirmationNotice ? (
+              <Text accessibilityRole="alert" style={styles.submitNotice}>
+                {confirmationNotice}
+              </Text>
+            ) : null}
 
-          {authError ? (
-            <Text accessibilityRole="alert" style={styles.errorNotice}>
-              {authError}
-            </Text>
-          ) : null}
-
-          {confirmationNotice ? (
-            <Text accessibilityRole="alert" style={styles.submitNotice}>
-              {confirmationNotice}
-            </Text>
-          ) : null}
-
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ disabled: isSubmitting }}
-            disabled={isSubmitting}
-            onPress={createAccount}
-            style={[
-              styles.submitButton,
-              isSubmitting && styles.submitButtonDisabled,
-            ]}
-          >
-            <Text style={styles.submitButtonText}>
-              {isSubmitting ? "Creating Account..." : "Create Account"}
-            </Text>
-          </Pressable>
-
-          <View style={styles.switchPrompt}>
-            <Text style={styles.switchPromptText}>
-              Already have an account?
-            </Text>
             <Pressable
               accessibilityRole="button"
-              onPress={() => router.push("/login")}
+              accessibilityState={{ disabled: isSubmitting }}
+              disabled={isSubmitting}
+              onPress={createAccount}
+              style={[
+                styles.submitButton,
+                styles.registerSubmitButton,
+                isSubmitting && styles.submitButtonDisabled,
+              ]}
             >
-              <Text style={styles.switchLink}>Sign in</Text>
+              <Text
+                style={[
+                  styles.submitButtonText,
+                  styles.registerSubmitButtonText,
+                ]}
+              >
+                {isSubmitting ? "Creating Account..." : "Create Account"}
+              </Text>
             </Pressable>
           </View>
         </ScrollView>

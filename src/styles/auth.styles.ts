@@ -11,43 +11,137 @@ export const styles = StyleSheet.create({
   },
   content: {
     flexGrow: 1,
-    paddingHorizontal: 20,
-    paddingTop: 20,
+    justifyContent: "center",
+    paddingHorizontal: 24,
+    paddingTop: 36,
     paddingBottom: 32,
-    gap: 16,
+  },
+  registerContent: {
+    paddingTop: 8,
+    paddingBottom: 8,
+  },
+  authContent: {
+    width: "100%",
+    maxWidth: 480,
+    alignSelf: "center",
+    gap: 20,
+  },
+  registerAuthContent: {
+    gap: 10,
+  },
+  intro: {
+    alignItems: "center",
+    gap: 8,
+    marginBottom: 4,
+  },
+  registerIntro: {
+    gap: 6,
+    marginBottom: 0,
   },
   title: {
     color: COLORS.primary,
-    fontSize: 24,
+    fontSize: 26,
     fontWeight: "700",
+    textAlign: "center",
+  },
+  registerTitle: {
+    fontSize: 24,
   },
   subtitle: {
     color: COLORS.fieldValue,
     fontSize: 14,
-    lineHeight: 21,
+    lineHeight: 20,
+    textAlign: "center",
+  },
+  registerSubtitle: {
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  modeSwitch: {
+    flexDirection: "row",
+    minHeight: 52,
+    padding: 4,
+    borderRadius: 29,
+    backgroundColor: COLORS.surface,
+  },
+  registerModeSwitch: {
+    minHeight: 48,
+    padding: 2,
+  },
+  modeOption: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 25,
+    paddingHorizontal: 10,
+  },
+  modeOptionActive: {
+    backgroundColor: COLORS.accent,
+  },
+  modeOptionText: {
+    color: COLORS.fieldValue,
+    fontSize: 15,
+    fontWeight: "600",
+  },
+  registerModeOptionText: {
+    fontSize: 14,
+  },
+  modeOptionTextActive: {
+    color: COLORS.background,
   },
   formSection: {
-    gap: 16,
+    gap: 18,
+  },
+  registerFormSection: {
+    gap: 10,
   },
   inputGroup: {
-    gap: 7,
+    gap: 8,
+  },
+  registerInputGroup: {
+    gap: 4,
   },
   inputLabel: {
     color: COLORS.primary,
-    fontSize: 14,
-    fontWeight: "600",
+    fontSize: 15,
+    fontWeight: "700",
+  },
+  registerInputLabel: {
+    fontSize: 13,
+  },
+  inputContainer: {
+    minHeight: 56,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingHorizontal: 15,
+    borderRadius: 18,
+    backgroundColor: COLORS.surface,
+  },
+  registerInputContainer: {
+    minHeight: 46,
+    gap: 10,
+    paddingHorizontal: 13,
+    borderRadius: 16,
+  },
+  inputContainerError: {
+    borderWidth: 1,
+    borderColor: COLORS.accent,
+  },
+  inputIcon: {
+    color: COLORS.fieldValue,
   },
   input: {
-    minHeight: 48,
-    borderWidth: 1,
-    borderColor: "#D6D6D6",
-    borderRadius: 12,
-    paddingHorizontal: 14,
+    flex: 1,
+    minWidth: 0,
+    minHeight: 52,
+    paddingVertical: 0,
     color: COLORS.fieldValue,
     fontSize: 15,
   },
-  inputError: {
-    borderColor: COLORS.accent,
+  registerInput: {
+    minHeight: 44,
+    fontSize: 14,
   },
   fieldError: {
     color: COLORS.accent,
@@ -65,35 +159,27 @@ export const styles = StyleSheet.create({
     lineHeight: 19,
   },
   submitButton: {
-    minHeight: 52,
-    borderRadius: 12,
+    minHeight: 54,
+    borderRadius: 29,
     backgroundColor: COLORS.accent,
     alignItems: "center",
     justifyContent: "center",
+    marginTop: 2,
+  },
+  registerSubmitButton: {
+    minHeight: 46,
+    borderRadius: 24,
+    marginTop: 0,
   },
   submitButtonDisabled: {
     opacity: 0.65,
   },
   submitButtonText: {
     color: COLORS.background,
+    fontSize: 16,
+    fontWeight: "700",
+  },
+  registerSubmitButtonText: {
     fontSize: 15,
-    fontWeight: "600",
-  },
-  switchPrompt: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    paddingVertical: 8,
-  },
-  switchPromptText: {
-    color: COLORS.fieldValue,
-    fontSize: 14,
-  },
-  switchLink: {
-    color: COLORS.accent,
-    fontSize: 14,
-    fontWeight: "600",
   },
 });
