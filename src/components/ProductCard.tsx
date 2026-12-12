@@ -11,7 +11,12 @@ export default function ProductCard({
   onPress,
 }: ProductCardProps) {
   return (
-    <Pressable style={styles.productCard} onPress={onPress}>
+    <Pressable
+      accessibilityLabel={`${product.name}, ${formatCurrency(product.price)}`}
+      accessibilityRole="button"
+      style={styles.productCard}
+      onPress={onPress}
+    >
       <View style={styles.productImageContainer}>
         <Image
           source={product.image}
@@ -30,6 +35,12 @@ export default function ProductCard({
         </Text>
 
         <Pressable
+          accessibilityLabel={
+            isInWishlist ? "Remove from wishlist" : "Add to wishlist"
+          }
+          accessibilityRole="button"
+          accessibilityState={{ selected: isInWishlist }}
+          hitSlop={6}
           onPress={() => onToggleWishlist(product.id)}
           style={styles.wishlistButton}
         >
