@@ -1,5 +1,6 @@
 import AuthField from "@/components/AuthField";
 import AuthModeSwitch from "@/components/AuthModeSwitch";
+import { getFriendlyAuthError } from "@/utils/authErrors";
 import { EMAIL_PATTERN, MIN_PASSWORD_LENGTH } from "@/utils/validation";
 import { useAuth } from "@/context/AuthContext";
 import { styles } from "@/styles/auth.styles";
@@ -75,9 +76,10 @@ export default function Register() {
       }
     } catch (error) {
       setAuthError(
-        error instanceof Error
-          ? error.message
-          : "Unable to create your account.",
+        getFriendlyAuthError(
+          error,
+          "We couldn't create your account. Please try again.",
+        ),
       );
     } finally {
       setIsSubmitting(false);

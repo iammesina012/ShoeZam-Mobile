@@ -1,5 +1,6 @@
 import AuthField from "@/components/AuthField";
 import AuthModeSwitch from "@/components/AuthModeSwitch";
+import { getFriendlyAuthError } from "@/utils/authErrors";
 import { EMAIL_PATTERN } from "@/utils/validation";
 import { useAuth } from "@/context/AuthContext";
 import { styles } from "@/styles/auth.styles";
@@ -46,7 +47,7 @@ export default function Login() {
       await signIn(email.trim(), password);
     } catch (error) {
       setAuthError(
-        error instanceof Error ? error.message : "Unable to sign in.",
+        getFriendlyAuthError(error, "We couldn't sign you in. Please try again."),
       );
     } finally {
       setIsSubmitting(false);
