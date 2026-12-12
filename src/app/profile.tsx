@@ -37,20 +37,16 @@ export default function Profile() {
     // use the name given at registration until the user saves a different one.
     profile.fullName || getAccountFullName(session),
   );
-  const [username, setUsername] = useState(profile.username);
   const [email, setEmail] = useState(
     // use the account email until the user saves a different one.
     profile.email || session?.user.email || "",
   );
-  const [mobileNumber, setMobileNumber] = useState(profile.mobileNumber);
   const [photoUri, setPhotoUri] = useState(profile.photoUri);
   const [showValidationErrors, setShowValidationErrors] = useState(false);
 
   const hasFullNameError = showValidationErrors && !fullName.trim();
-  const hasUsernameError = showValidationErrors && !username.trim();
   const hasEmailError =
     showValidationErrors && !EMAIL_PATTERN.test(email.trim());
-  const hasMobileError = showValidationErrors && !mobileNumber.trim();
 
   async function chooseProfilePhoto() {
     try {
@@ -78,18 +74,14 @@ export default function Profile() {
 
     if (
       !fullName.trim() ||
-      !username.trim() ||
-      !EMAIL_PATTERN.test(email.trim()) ||
-      !mobileNumber.trim()
+      !EMAIL_PATTERN.test(email.trim())
     ) {
       return;
     }
 
     updateProfile({
       fullName: fullName.trim(),
-      username: username.trim(),
       email: email.trim(),
-      mobileNumber: mobileNumber.trim(),
       photoUri,
     });
     Alert.alert("Profile saved", "Your changes have been saved.", [
@@ -149,25 +141,6 @@ export default function Profile() {
             </View>
 
             <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Username</Text>
-              <TextInput
-                accessibilityLabel="Username"
-                autoCapitalize="none"
-                autoCorrect={false}
-                onChangeText={setUsername}
-                placeholder="Choose a username"
-                placeholderTextColor={COLORS.secondary}
-                style={[styles.input, hasUsernameError && styles.inputError]}
-                value={username}
-              />
-              {hasUsernameError ? (
-                <Text accessibilityRole="alert" style={styles.fieldError}>
-                  Enter a username.
-                </Text>
-              ) : null}
-            </View>
-
-            <View style={styles.inputGroup}>
               <Text style={styles.inputLabel}>Email Address</Text>
               <TextInput
                 accessibilityLabel="Email Address"
@@ -187,23 +160,6 @@ export default function Profile() {
               ) : null}
             </View>
 
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Mobile Number</Text>
-              <TextInput
-                accessibilityLabel="Mobile Number"
-                keyboardType="phone-pad"
-                onChangeText={setMobileNumber}
-                placeholder="Enter your phone number"
-                placeholderTextColor={COLORS.secondary}
-                style={[styles.input, hasMobileError && styles.inputError]}
-                value={mobileNumber}
-              />
-              {hasMobileError ? (
-                <Text accessibilityRole="alert" style={styles.fieldError}>
-                  Enter your mobile number.
-                </Text>
-              ) : null}
-            </View>
           </View>
         </ScrollView>
 
