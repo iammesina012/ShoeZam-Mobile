@@ -7,6 +7,8 @@ export default function SearchBar({ placeholder = "Search...", value, onChangeTe
   return (
     <View style={[styles.searchBar, containerStyle]}>
       <TextInput
+        accessibilityLabel="Search"
+        returnKeyType="search"
         style={styles.searchInput}
         placeholder={placeholder}
         placeholderTextColor={COLORS.secondary}
