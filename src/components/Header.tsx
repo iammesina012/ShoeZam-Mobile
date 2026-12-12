@@ -2,7 +2,14 @@ import { COLORS } from "@/theme/colors";
 import { HeaderProps } from "@/types";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import {
+  Alert,
+  Image,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
 export default function Header({
   title,
@@ -53,7 +60,12 @@ export default function Header({
       )}
 
       {showNotification && (
-        <TouchableOpacity style={styles.headerButton}>
+        <TouchableOpacity
+          style={styles.headerButton}
+          onPress={() =>
+            Alert.alert("Notifications", "Notifications are coming soon.")
+          }
+        >
           <Ionicons
             name="notifications-outline"
             size={24}
