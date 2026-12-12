@@ -1,5 +1,6 @@
 import type { NewOrder, Order, OrderContextType } from "@/types";
 import { usePersistentState } from "@/hooks/usePersistentState";
+import { restoreOrders } from "@/utils/restore";
 import { createContext, useContext, type ReactNode } from "react";
 
 const OrderContext = createContext<OrderContextType | undefined>(undefined);
@@ -10,7 +11,7 @@ export function OrderProvider({ children }: { children: ReactNode }) {
     value: orders,
     setValue: setOrders,
     persistence,
-  } = usePersistentState<Order[]>(STORAGE_KEY, []);
+  } = usePersistentState<Order[]>(STORAGE_KEY, [], restoreOrders);
 
   function createOrder(order: NewOrder) {
     const newOrder: Order = {

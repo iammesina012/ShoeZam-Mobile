@@ -1,5 +1,6 @@
 import type { WishlistContextType } from "@/types";
 import { usePersistentState } from "@/hooks/usePersistentState";
+import { restoreWishlistIds } from "@/utils/restore";
 import {
   createContext,
   useContext,
@@ -20,7 +21,11 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
     value: wishlistIds,
     setValue: setWishlistIds,
     persistence,
-  } = usePersistentState<string[]>(STORAGE_KEY, []);
+  } = usePersistentState<string[]>(
+    STORAGE_KEY,
+    [],
+    restoreWishlistIds,
+  );
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTime = useRef<ReturnType<typeof setTimeout> | null>(null);
 
