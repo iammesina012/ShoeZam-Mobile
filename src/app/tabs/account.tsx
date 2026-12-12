@@ -26,10 +26,7 @@ export default function Account() {
     profile.fullName.trim() ||
     (typeof authFullName === "string" ? authFullName.trim() : "") ||
     "Account";
-  const savedUsername = profile.username.trim();
-  const accountUsername = savedUsername
-    ? `@${savedUsername}`
-    : session?.user.email ?? "Email not set";
+  const accountEmail = session?.user.email ?? "Email not set";
 
   async function handleSignOut() {
     try {
@@ -58,7 +55,7 @@ export default function Account() {
             <Text style={styles.profileName} numberOfLines={2}>
               {accountName}
             </Text>
-            <Text style={styles.profileEmail}>{accountUsername}</Text>
+            <Text style={styles.profileEmail}>{accountEmail}</Text>
           </View>
         </View>
 
