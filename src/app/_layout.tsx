@@ -83,6 +83,7 @@ function RootNavigator() {
       <Stack.Protected guard={!isSignedIn} redirectTo="tabs">
         <Stack.Screen name="login" options={{ animation: "none" }} />
         <Stack.Screen name="register" options={{ animation: "none" }} />
+        <Stack.Screen name="forgot-password" />
         <Stack.Screen name="auth/callback" />
       </Stack.Protected>
 
