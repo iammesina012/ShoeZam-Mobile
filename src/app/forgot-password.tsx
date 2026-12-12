@@ -4,7 +4,7 @@ import { styles } from "@/styles/auth.styles";
 import { EMAIL_PATTERN } from "@/utils/validation";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
@@ -18,22 +18,43 @@ import {
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
 
+// Supabase only allows one reset email per address about every minute.
+const RESEND_SECONDS = 60;
+
 export default function ForgotPassword() {
   const insets = useSafeAreaInsets();
   const { sendPasswordReset } = useAuth();
   const [email, setEmail] = useState("");
   const [showValidationErrors, setShowValidationErrors] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
-  const [sentNotice, setSentNotice] = useState<string | null>(null);
+  const [hasSent, setHasSent] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (cooldown <= 0) return;
+
+    const timer = setTimeout(() => setCooldown((seconds) => seconds - 1), 1000);
+
+    return () => clearTimeout(timer);
+  }, [cooldown]);
 
   const hasEmailError =
     showValidationErrors && !EMAIL_PATTERN.test(email.trim());
 
+  const isButtonDisabled = isSubmitting || cooldown > 0;
+  const buttonLabel = isSubmitting
+    ? "Sending..."
+    : cooldown > 0
+      ? `Resend in ${cooldown}s`
+      : hasSent
+        ? "Resend Link"
+        : "Send Reset Link";
+
   async function handleSendReset() {
     setShowValidationErrors(true);
     setAuthError(null);
-    setSentNotice(null);
+    setHasSent(false);
 
     if (!EMAIL_PATTERN.test(email.trim())) return;
 
@@ -41,17 +62,16 @@ export default function ForgotPassword() {
 
     try {
       await sendPasswordReset(email.trim());
-      // Same message whether or not the email has an account, so the app
-      // doesn't reveal which emails are registered.
-      setSentNotice(
-        "If an account exists for this email, we sent a link to reset your password. Open it on this device.",
-      );
+      setHasSent(true);
+      setCooldown(RESEND_SECONDS);
     } catch (error) {
-      setAuthError(
-        error instanceof Error
-          ? error.message
-          : "Unable to send the reset email.",
-      );
+      const message =
+        error instanceof Error ? error.message : "Unable to send the reset email.";
+      // "...you can only request this after 42 seconds": wait out that time.
+      const waitSeconds = Number(/after (\d+) seconds/.exec(message)?.[1]);
+
+      if (waitSeconds > 0) setCooldown(waitSeconds);
+      setAuthError(message);
     } finally {
       setIsSubmitting(false);
     }
@@ -97,10 +117,17 @@ export default function ForgotPassword() {
               />
             </View>
 
-            {sentNotice ? (
-              <Text accessibilityRole="alert" style={styles.submitNotice}>
-                {sentNotice}
-              </Text>
+            {hasSent ? (
+              <View accessibilityRole="alert" style={styles.sentBox}>
+                <Text style={styles.sentTitle}>Check your email</Text>
+                {/* Same message whether or not the email has an account, so the
+                    app doesn't reveal which emails are registered. */}
+                <Text style={styles.submitNotice}>
+                  If an account exists for this email, we sent a link to reset
+                  your password. Open it in the same browser or app where you
+                  asked for it, and use only the newest email.
+                </Text>
+              </View>
             ) : null}
 
             {authError ? (
@@ -111,17 +138,15 @@ export default function ForgotPassword() {
 
             <Pressable
               accessibilityRole="button"
-              accessibilityState={{ disabled: isSubmitting }}
-              disabled={isSubmitting}
+              accessibilityState={{ disabled: isButtonDisabled }}
+              disabled={isButtonDisabled}
               onPress={handleSendReset}
               style={[
                 styles.submitButton,
-                isSubmitting && styles.submitButtonDisabled,
+                isButtonDisabled && styles.submitButtonDisabled,
               ]}
             >
-              <Text style={styles.submitButtonText}>
-                {isSubmitting ? "Sending..." : "Send Reset Link"}
-              </Text>
+              <Text style={styles.submitButtonText}>{buttonLabel}</Text>
             </Pressable>
 
             <Pressable

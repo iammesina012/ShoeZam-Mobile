@@ -148,6 +148,17 @@ export const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: "600",
   },
+  sentBox: {
+    gap: 4,
+    padding: 14,
+    borderRadius: 12,
+    backgroundColor: COLORS.surface,
+  },
+  sentTitle: {
+    color: COLORS.primary,
+    fontSize: 15,
+    fontWeight: "700",
+  },
   submitNotice: {
     color: COLORS.fieldValue,
     fontSize: 13,
