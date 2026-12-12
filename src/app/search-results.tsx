@@ -1,17 +1,11 @@
 import { PRODUCTS } from "@/data/products";
 import SearchBar from "@/components/SearchBar";
-import CatalogControls, {
-  type CatalogFilterSection,
-} from "@/components/CatalogControls";
+import CatalogControls from "@/components/CatalogControls";
 import ProductGrid from "@/components/ProductGrid";
 import { Ionicons } from "@expo/vector-icons";
 import { COLORS } from "@/theme/colors";
-import {
-  CATALOG_SORT_OPTIONS,
-  filterCatalogProducts,
-  getCatalogOptions,
-  sortCatalogProducts,
-} from "@/utils/catalog";
+import { useCatalogFilters } from "@/hooks/useCatalogFilters";
+import { CATALOG_SORT_OPTIONS } from "@/utils/catalog";
 import { router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import {
@@ -28,12 +22,6 @@ export default function SearchResults() {
   // reads the search text sent from the home screen.
   const { query: routeQuery } = useLocalSearchParams<{ query?: string }>();
   const [searchQuery, setSearchQuery] = useState(routeQuery ?? "");
-  const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
-  const [selectedColors, setSelectedColors] = useState<string[]>([]);
-  const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
-  // show products in name order until another sort option is chosen.
-  const [sortOption, setSortOption] = useState("name-ascending");
-
   // compare lowercase text so searches ignore capitalization.
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const matchingProducts = PRODUCTS.filter(
@@ -42,27 +30,18 @@ export default function SearchResults() {
       product.brand.toLowerCase().includes(normalizedQuery),
   );
 
-  const { brands, colors, sizes } = getCatalogOptions(PRODUCTS);
-  // describe the filter groups and their current selections.
-  const filterSections: CatalogFilterSection[] = [
-    { id: "brands", title: "Brand", options: brands, selectedValues: selectedBrands },
-    { id: "colors", title: "Color", options: colors, selectedValues: selectedColors },
-    { id: "sizes", title: "Size", options: sizes, selectedValues: selectedSizes, isSize: true },
-  ];
-
-  // each active filter group must match; within a group, any selected option can match.
-  function getFilteredProducts(filters: Record<string, string[]>) {
-    return filterCatalogProducts(matchingProducts, filters);
-  }
-
-  const sortedProducts = sortCatalogProducts(
-    getFilteredProducts({
-      brands: selectedBrands,
-      colors: selectedColors,
-      sizes: selectedSizes,
-    }),
+  const {
+    filterSections,
+    getResultCount,
+    applyFilters,
     sortOption,
-  );
+    setSortOption,
+    sortedProducts,
+  } = useCatalogFilters({
+    products: matchingProducts,
+    optionProducts: PRODUCTS,
+    includeBrandFilter: true,
+  });
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -98,12 +77,8 @@ export default function SearchResults() {
       {/* connects the filter and sort sheets to this screen's product state. */}
       <CatalogControls
         filterSections={filterSections}
-        getResultCount={(filters) => getFilteredProducts(filters).length}
-        onApplyFilters={(filters) => {
-          setSelectedBrands(filters.brands ?? []);
-          setSelectedColors(filters.colors ?? []);
-          setSelectedSizes(filters.sizes ?? []);
-        }}
+        getResultCount={getResultCount}
+        onApplyFilters={applyFilters}
         sortOptions={CATALOG_SORT_OPTIONS}
         selectedSort={sortOption}
         onSortChange={setSortOption}
