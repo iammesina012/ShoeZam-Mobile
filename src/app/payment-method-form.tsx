@@ -1,7 +1,14 @@
 import CheckoutHeader from "@/components/CheckoutHeader";
 import { firstParam } from "@/utils/route";
-import { EMAIL_PATTERN } from "@/utils/validation";
 import { getPaymentCategory, isPaymentProvider } from "@/data/paymentProviders";
+import {
+  getIdentifierLabel,
+  getIdentifierPlaceholder,
+  isCardProvider,
+  isMobileWalletProvider,
+  isValidIdentifier,
+  maskIdentifier,
+} from "@/utils/payment";
 import { usePayment } from "@/context/PaymentContext";
 import { COLORS } from "@/theme/colors";
 import { styles } from "@/styles/payment-method-form.styles";
@@ -20,65 +27,6 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-
-function isCardProvider(provider: string) {
-  return provider === "Visa" || provider === "Mastercard";
-}
-
-function isMobileWalletProvider(provider: string) {
-  return provider === "GCash" || provider === "Maya";
-}
-
-function getIdentifierLabel(provider: string) {
-  if (isMobileWalletProvider(provider)) return "Mobile Number";
-  if (provider === "PayPal") return "PayPal Email";
-  if (provider === "MariBank") return "Account Number";
-  return "Last 4 Digits";
-}
-
-function getIdentifierPlaceholder(provider: string) {
-  if (isMobileWalletProvider(provider)) return "09XXXXXXXXX";
-  if (provider === "PayPal") return "name@example.com";
-  if (provider === "MariBank") return "Enter account number";
-  return "1234";
-}
-
-function isValidIdentifier(provider: string, identifier: string) {
-  const trimmedIdentifier = identifier.trim();
-
-  if (provider === "PayPal") {
-    return EMAIL_PATTERN.test(trimmedIdentifier);
-  }
-
-  const digits = trimmedIdentifier.replace(/\D/g, "");
-  if (isCardProvider(provider)) return digits.length === 4;
-  if (isMobileWalletProvider(provider)) return digits.length === 11;
-  return digits.length >= 4;
-}
-
-function maskIdentifier(provider: string, identifier: string) {
-  const trimmedIdentifier = identifier.trim();
-
-  if (provider === "PayPal") {
-    const [username, domain] = trimmedIdentifier.split("@");
-    const visibleCharacter = username.slice(0, 1);
-    const hiddenCharacters = "*".repeat(Math.max(username.length - 1, 3));
-    return `${visibleCharacter}${hiddenCharacters}@${domain}`;
-  }
-
-  const digits = trimmedIdentifier.replace(/\D/g, "");
-  const lastFourDigits = digits.slice(-4);
-
-  if (isCardProvider(provider) || provider === "MariBank") {
-    return `**** **** **** ${lastFourDigits}`;
-  }
-
-  if (isMobileWalletProvider(provider)) {
-    return `*******${lastFourDigits}`;
-  }
-
-  return `**** **** ${lastFourDigits}`;
-}
 
 export default function PaymentMethodForm() {
   const {
