@@ -42,7 +42,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     overflow: "hidden",
     borderWidth: 1,
-    borderColor: "#D6D6D6",
+    borderColor: COLORS.borderStrong,
     backgroundColor: COLORS.surface,
   },
   photo: {

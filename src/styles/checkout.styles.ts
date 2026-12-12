@@ -27,7 +27,7 @@ export const styles = StyleSheet.create({
   },
   sectionCard: {
     borderWidth: 1,
-    borderColor: "#D6D6D6",
+    borderColor: COLORS.borderStrong,
     borderRadius: 14,
     padding: 16,
   },
@@ -114,7 +114,7 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     borderWidth: 1,
-    borderColor: "#D6D6D6",
+    borderColor: COLORS.borderStrong,
     borderRadius: 14,
     padding: 14,
     marginBottom: 12,
@@ -192,7 +192,7 @@ export const styles = StyleSheet.create({
   input: {
     minHeight: 48,
     borderWidth: 1,
-    borderColor: "#D6D6D6",
+    borderColor: COLORS.borderStrong,
     borderRadius: 12,
     paddingHorizontal: 14,
     color: COLORS.fieldValue,

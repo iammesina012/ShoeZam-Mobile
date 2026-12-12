@@ -16,7 +16,7 @@ export const styles = StyleSheet.create({
     padding: 16,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: "#E5E5EA",
+    borderColor: COLORS.border,
     backgroundColor: COLORS.background,
   },
   orderHeader: {
@@ -50,7 +50,7 @@ export const styles = StyleSheet.create({
   divider: {
     height: 1,
     marginVertical: 14,
-    backgroundColor: "#E5E5EA",
+    backgroundColor: COLORS.border,
   },
   products: {
     gap: 14,

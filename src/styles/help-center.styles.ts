@@ -48,12 +48,12 @@ export const styles = StyleSheet.create({
   },
   faqList: {
     borderTopWidth: 1,
-    borderTopColor: "#E5E5EA",
+    borderTopColor: COLORS.border,
   },
   faqItem: {
     paddingVertical: 4,
     borderBottomWidth: 1,
-    borderBottomColor: "#E5E5EA",
+    borderBottomColor: COLORS.border,
   },
   questionRow: {
     minHeight: 52,

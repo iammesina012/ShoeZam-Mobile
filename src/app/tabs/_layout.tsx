@@ -13,7 +13,7 @@ export default function TabLayout() {
         tabBarStyle: {
           backgroundColor: COLORS.background,
           borderTopWidth: 1,
-          borderTopColor: "#F0F0F0",
+          borderTopColor: COLORS.divider,
           height: 80,
           paddingTop: 8,
         },

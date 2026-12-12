@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: 14,
     borderWidth: 1,
-    borderColor: "#D5D5D5",
+    borderColor: COLORS.borderStrong,
     borderRadius: 20,
   },
   sizeOption: {
@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 16,
     borderTopWidth: 1,
-    borderTopColor: "#E5E5EA",
+    borderTopColor: COLORS.border,
   },
   clearButton: {
     minWidth: 96,
@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
-    borderColor: "#D5D5D5",
+    borderColor: COLORS.borderStrong,
     borderRadius: 12,
   },
   clearButtonText: {

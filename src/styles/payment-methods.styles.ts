@@ -15,7 +15,7 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     borderWidth: 1,
-    borderColor: "#D6D6D6",
+    borderColor: COLORS.borderStrong,
     borderRadius: 14,
     padding: 14,
     marginBottom: 12,

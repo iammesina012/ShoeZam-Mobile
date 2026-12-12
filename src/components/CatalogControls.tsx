@@ -88,7 +88,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 20,
     marginTop: 12,
     borderBottomWidth: 1,
-    borderBottomColor: "#E5E5EA",
+    borderBottomColor: COLORS.border,
   },
   catalogControlButton: {
     flex: 1,

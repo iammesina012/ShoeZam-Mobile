@@ -124,7 +124,7 @@ export default function Account() {
               disabled
               value={false}
               trackColor={{
-                false: "#D5D5D5",
+                false: COLORS.borderStrong,
                 true: COLORS.accent,
               }}
               thumbColor={COLORS.background}

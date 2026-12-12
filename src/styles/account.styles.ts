@@ -30,7 +30,7 @@ export const styles = StyleSheet.create({
   // ---------- Divider ----------
   sectionDivider: {
     height: 1,
-    backgroundColor: "#E5E5EA",
+    backgroundColor: COLORS.border,
     marginHorizontal: 20,
   },
   // ---------- Sections ----------

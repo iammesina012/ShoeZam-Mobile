@@ -39,7 +39,7 @@ export const styles = StyleSheet.create({
     marginTop: 18,
     padding: 16,
     borderWidth: 1,
-    borderColor: "#E5E5EA",
+    borderColor: COLORS.border,
     borderRadius: 12,
   },
   noticeTitle: {
@@ -63,7 +63,7 @@ export const styles = StyleSheet.create({
   section: {
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: "#E5E5EA",
+    borderBottomColor: COLORS.border,
   },
   sectionTitle: {
     color: COLORS.primary,

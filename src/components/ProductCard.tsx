@@ -47,7 +47,7 @@ export default function ProductCard({
           <Ionicons
             name={isInWishlist ? "heart" : "heart-outline"}
             size={18}
-            color={isInWishlist ? "red" : COLORS.primary}
+            color={isInWishlist ? COLORS.accent : COLORS.primary}
           />
         </Pressable>
       </View>
@@ -62,7 +62,7 @@ const styles = StyleSheet.create({
     padding: 10,
     backgroundColor: COLORS.background,
     borderWidth: 1,
-    borderColor: "#E5E5EA",
+    borderColor: COLORS.border,
     borderRadius: 16,
   },
   productImageContainer: {
