@@ -1,5 +1,5 @@
 import { COLORS } from "@/theme/colors";
-import { SearchBarProps } from "@/types";
+import type { SearchBarProps } from "@/types";
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, TextInput, View } from "react-native";
 

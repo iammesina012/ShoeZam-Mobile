@@ -1,5 +1,5 @@
 import { COLORS } from "@/theme/colors";
-import { HeaderProps } from "@/types";
+import type { HeaderProps } from "@/types";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import {
