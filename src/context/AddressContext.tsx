@@ -4,6 +4,7 @@ import type {
   ShippingAddressInput,
 } from "@/types";
 import { usePersistentState } from "@/hooks/usePersistentState";
+import { useUserStorageKey } from "@/hooks/useUserStorageKey";
 import { restoreAddressData } from "@/utils/restore";
 import { createContext, useContext, type ReactNode } from "react";
 
@@ -16,12 +17,13 @@ type SavedAddressData = {
 };
 
 export function AddressProvider({ children }: { children: ReactNode }) {
+  const storageKey = useUserStorageKey(STORAGE_KEY);
   const {
     value: savedAddressData,
     setValue: setSavedAddressData,
     persistence,
   } = usePersistentState<SavedAddressData>(
-    STORAGE_KEY,
+    storageKey,
     { addresses: [], selectedAddressId: null },
     restoreAddressData,
   );

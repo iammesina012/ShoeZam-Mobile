@@ -1,5 +1,6 @@
 import type { WishlistContextType } from "@/types";
 import { usePersistentState } from "@/hooks/usePersistentState";
+import { useUserStorageKey } from "@/hooks/useUserStorageKey";
 import { restoreWishlistIds } from "@/utils/restore";
 import {
   createContext,
@@ -16,13 +17,14 @@ const STORAGE_KEY = "shoezam:wishlist:v1";
 
 // it is the component or function that owns the wishlist and shares it with everything inside its tags
 export function WishlistProvider({ children }: { children: ReactNode }) {
+  const storageKey = useUserStorageKey(STORAGE_KEY);
   // list of hearted IDs, the one who sets the new array, and the array starts empty
   const {
     value: wishlistIds,
     setValue: setWishlistIds,
     persistence,
   } = usePersistentState<string[]>(
-    STORAGE_KEY,
+    storageKey,
     [],
     restoreWishlistIds,
   );

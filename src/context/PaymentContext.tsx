@@ -1,4 +1,5 @@
 import { usePersistentState } from "@/hooks/usePersistentState";
+import { useUserStorageKey } from "@/hooks/useUserStorageKey";
 import { restoreSavedPaymentMethods } from "@/utils/restore";
 import { PAYMENT_METHODS, type PaymentMethodId } from "@/data/paymentMethods";
 import type {
@@ -23,12 +24,14 @@ function restorePaymentMethod(storedValue: unknown): PaymentMethodId {
 }
 
 export function PaymentProvider({ children }: { children: ReactNode }) {
+  const storageKey = useUserStorageKey(STORAGE_KEY);
+  const savedMethodsStorageKey = useUserStorageKey(SAVED_METHODS_STORAGE_KEY);
   const {
     value: selectedPaymentMethodId,
     setValue: setSelectedPaymentMethodId,
     persistence: selectedMethodPersistence,
   } = usePersistentState<PaymentMethodId>(
-    STORAGE_KEY,
+    storageKey,
     DEFAULT_PAYMENT_METHOD_ID,
     restorePaymentMethod,
   );
@@ -37,7 +40,7 @@ export function PaymentProvider({ children }: { children: ReactNode }) {
     setValue: setSavedPaymentMethods,
     persistence: savedMethodsPersistence,
   } = usePersistentState<SavedPaymentMethod[]>(
-    SAVED_METHODS_STORAGE_KEY,
+    savedMethodsStorageKey,
     [],
     restoreSavedPaymentMethods,
   );

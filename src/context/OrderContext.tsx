@@ -1,5 +1,6 @@
 import type { NewOrder, Order, OrderContextType } from "@/types";
 import { usePersistentState } from "@/hooks/usePersistentState";
+import { useUserStorageKey } from "@/hooks/useUserStorageKey";
 import { restoreOrders } from "@/utils/restore";
 import { createContext, useContext, type ReactNode } from "react";
 
@@ -7,11 +8,12 @@ const OrderContext = createContext<OrderContextType | undefined>(undefined);
 const STORAGE_KEY = "shoezam:orders:v1";
 
 export function OrderProvider({ children }: { children: ReactNode }) {
+  const storageKey = useUserStorageKey(STORAGE_KEY);
   const {
     value: orders,
     setValue: setOrders,
     persistence,
-  } = usePersistentState<Order[]>(STORAGE_KEY, [], restoreOrders);
+  } = usePersistentState<Order[]>(storageKey, [], restoreOrders);
 
   function createOrder(order: NewOrder) {
     const newOrder: Order = {

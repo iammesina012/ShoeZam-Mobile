@@ -1,5 +1,6 @@
 import type { BagContextType, BagItem } from "@/types";
 import { usePersistentState } from "@/hooks/usePersistentState";
+import { useUserStorageKey } from "@/hooks/useUserStorageKey";
 import { restoreBagItems } from "@/utils/restore";
 import { createContext, useContext, type ReactNode } from "react";
 
@@ -7,11 +8,12 @@ const BagContext = createContext<BagContextType | undefined>(undefined);
 const STORAGE_KEY = "shoezam:bag:v1";
 
 export function BagProvider({ children }: { children: ReactNode }) {
+  const storageKey = useUserStorageKey(STORAGE_KEY);
   const {
     value: bagItems,
     setValue: setBagItems,
     persistence,
-  } = usePersistentState<BagItem[]>(STORAGE_KEY, [], restoreBagItems);
+  } = usePersistentState<BagItem[]>(storageKey, [], restoreBagItems);
 
   function addToBag(productId: string, color: string, size: string) {
     // use the latest bag state to check whether this exact shoe option is already in it.

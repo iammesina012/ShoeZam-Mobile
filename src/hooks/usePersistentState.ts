@@ -26,6 +26,19 @@ export function usePersistentState<T>(
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [saveAttempt, setSaveAttempt] = useState(0);
   const writeQueue = useRef<Promise<void>>(Promise.resolve());
+  const [activeStorageKey, setActiveStorageKey] = useState(storageKey);
+
+  // When the key changes (a different user signs in), drop the old data and
+  // load the new key's data. This also stops the old value from being saved
+  // under the new key.
+  if (activeStorageKey !== storageKey) {
+    setActiveStorageKey(storageKey);
+    setValue(initialValue);
+    setLoadStatus("loading");
+    setLoadError(false);
+    setSaveError(false);
+    setSaveRetrying(false);
+  }
 
   useEffect(() => {
     let isActive = true;

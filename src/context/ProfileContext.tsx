@@ -1,5 +1,6 @@
 import type { ProfileContextType, UserProfile } from "@/types";
 import { usePersistentState } from "@/hooks/usePersistentState";
+import { useUserStorageKey } from "@/hooks/useUserStorageKey";
 import { createContext, useContext, type ReactNode } from "react";
 
 const INITIAL_PROFILE: UserProfile = {
@@ -43,11 +44,12 @@ function restoreProfile(savedValue: unknown): UserProfile {
 }
 
 export function ProfileProvider({ children }: { children: ReactNode }) {
+  const storageKey = useUserStorageKey(STORAGE_KEY);
   const {
     value: profile,
     setValue: setProfile,
     persistence,
-  } = usePersistentState(STORAGE_KEY, INITIAL_PROFILE, restoreProfile);
+  } = usePersistentState(storageKey, INITIAL_PROFILE, restoreProfile);
 
   function updateProfile(updatedProfile: UserProfile) {
     setProfile(updatedProfile);
