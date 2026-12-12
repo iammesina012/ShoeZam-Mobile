@@ -1,10 +1,9 @@
+import AuthField from "@/components/AuthField";
 import AuthModeSwitch from "@/components/AuthModeSwitch";
 import { EMAIL_PATTERN } from "@/utils/validation";
 import { useAuth } from "@/context/AuthContext";
-import { COLORS } from "@/theme/colors";
 import { styles } from "@/styles/auth.styles";
 import { router } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import {
@@ -13,7 +12,6 @@ import {
   Pressable,
   ScrollView,
   Text,
-  TextInput,
   View,
 } from "react-native";
 import {
@@ -26,7 +24,6 @@ export default function Login() {
   const { signIn } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [showValidationErrors, setShowValidationErrors] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -86,93 +83,33 @@ export default function Login() {
             />
 
             <View style={styles.formSection}>
-              <View style={styles.inputGroup}>
-                <Text style={styles.inputLabel}>Email Address</Text>
-                <View
-                  style={[
-                    styles.inputContainer,
-                    hasEmailError && styles.inputContainerError,
-                  ]}
-                >
-                  <Ionicons
-                    name="mail-outline"
-                    size={23}
-                    style={styles.inputIcon}
-                  />
-                  <TextInput
-                    accessibilityLabel="Email Address"
-                    autoCapitalize="none"
-                    autoComplete="email"
-                    autoCorrect={false}
-                    keyboardType="email-address"
-                    onChangeText={setEmail}
-                    placeholder="name@example.com"
-                    placeholderTextColor={COLORS.secondary}
-                    returnKeyType="next"
-                    style={styles.input}
-                    underlineColorAndroid="transparent"
-                    value={email}
-                  />
-                </View>
-                {hasEmailError ? (
-                  <Text accessibilityRole="alert" style={styles.fieldError}>
-                    Enter a valid email address.
-                  </Text>
-                ) : null}
-              </View>
+              <AuthField
+                autoCapitalize="none"
+                autoComplete="email"
+                autoCorrect={false}
+                error={hasEmailError ? "Enter a valid email address." : null}
+                icon="mail-outline"
+                keyboardType="email-address"
+                label="Email Address"
+                onChangeText={setEmail}
+                placeholder="name@example.com"
+                returnKeyType="next"
+                value={email}
+              />
 
-              <View style={styles.inputGroup}>
-                <Text style={styles.inputLabel}>Password</Text>
-                <View
-                  style={[
-                    styles.inputContainer,
-                    hasPasswordError && styles.inputContainerError,
-                  ]}
-                >
-                  <Ionicons
-                    name="lock-closed-outline"
-                    size={22}
-                    style={styles.inputIcon}
-                  />
-                  <TextInput
-                    accessibilityLabel="Password"
-                    autoCapitalize="none"
-                    autoComplete="current-password"
-                    autoCorrect={false}
-                    onChangeText={setPassword}
-                    placeholder="Enter your password"
-                    placeholderTextColor={COLORS.secondary}
-                    returnKeyType="done"
-                    secureTextEntry={!isPasswordVisible}
-                    style={styles.input}
-                    underlineColorAndroid="transparent"
-                    value={password}
-                  />
-                  <Pressable
-                    accessibilityLabel={
-                      isPasswordVisible ? "Hide password" : "Show password"
-                    }
-                    accessibilityRole="button"
-                    onPress={() =>
-                      setIsPasswordVisible((isVisible) => !isVisible)
-                    }
-                    hitSlop={8}
-                  >
-                    <Ionicons
-                      name={
-                        isPasswordVisible ? "eye-outline" : "eye-off-outline"
-                      }
-                      size={22}
-                      style={styles.inputIcon}
-                    />
-                  </Pressable>
-                </View>
-                {hasPasswordError ? (
-                  <Text accessibilityRole="alert" style={styles.fieldError}>
-                    Enter your password.
-                  </Text>
-                ) : null}
-              </View>
+              <AuthField
+                autoCapitalize="none"
+                autoComplete="current-password"
+                autoCorrect={false}
+                error={hasPasswordError ? "Enter your password." : null}
+                icon="lock-closed-outline"
+                isPassword
+                label="Password"
+                onChangeText={setPassword}
+                placeholder="Enter your password"
+                returnKeyType="done"
+                value={password}
+              />
             </View>
 
             {authError ? (
