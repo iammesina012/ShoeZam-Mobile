@@ -27,7 +27,10 @@ export default function Bag() {
 
   const { bagItems, increaseQuantity, decreaseQuantity, removeFromBag } =
     useBag();
-  const isBagEmpty = bagItems.length === 0;
+  // items whose product no longer exists are not shown, so they don't count.
+  const isBagEmpty = !bagItems.some((item) =>
+    PRODUCTS.some((shoe) => shoe.id === item.productId),
+  );
 
   const totalPrice = bagItems.reduce((total, bagItem) => {
     const product = PRODUCTS.find((shoe) => shoe.id === bagItem.productId); // find a shoes that matches the id and productid

@@ -30,26 +30,14 @@ export default function Checkout() {
     (method) => method.id === selectedPaymentMethodId,
   );
 
-  const totalPrice = bagItems.reduce((total, bagItem) => {
+  // Bag items whose product no longer exists are left out instead of crashing checkout.
+  const orderItems = bagItems.flatMap((bagItem) => {
     const product = PRODUCTS.find((item) => item.id === bagItem.productId);
-    return product ? total + product.price * bagItem.quantity : total;
-  }, 0);
-  const canPlaceOrder =
-    bagItems.length > 0 &&
-    selectedAddress !== null &&
-    selectedPaymentMethod?.available === true;
 
-  function handlePlaceOrder() {
-    if (!canPlaceOrder || !selectedPaymentMethod) return;
+    if (!product) return [];
 
-    const orderItems = bagItems.map((bagItem) => {
-      const product = PRODUCTS.find((item) => item.id === bagItem.productId);
-
-      if (!product) {
-        throw new Error(`Product ${bagItem.productId} was not found.`);
-      }
-
-      return {
+    return [
+      {
         productId: bagItem.productId,
         productName: product.name,
         image: product.image,
@@ -57,8 +45,20 @@ export default function Checkout() {
         size: bagItem.size,
         quantity: bagItem.quantity,
         unitPrice: product.price,
-      };
-    });
+      },
+    ];
+  });
+  const totalPrice = orderItems.reduce(
+    (total, item) => total + item.unitPrice * item.quantity,
+    0,
+  );
+  const canPlaceOrder =
+    orderItems.length > 0 &&
+    selectedAddress !== null &&
+    selectedPaymentMethod?.available === true;
+
+  function handlePlaceOrder() {
+    if (!canPlaceOrder || !selectedPaymentMethod) return;
 
     createOrder({
       items: orderItems,
