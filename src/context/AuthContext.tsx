@@ -26,6 +26,7 @@ type AuthContextValue = {
     password: string,
   ) => Promise<boolean>;
   signOut: () => Promise<void>;
+  sendPasswordReset: (email: string) => Promise<void>;
   exchangeCodeForSession: (code: string) => Promise<void>;
 };
 
@@ -145,6 +146,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (error) throw error;
   }, []);
 
+  const sendPasswordReset = useCallback(async (email: string) => {
+    const client = getSupabaseClient();
+    // The reset link opens the same callback screen used for email confirmation.
+    const { error } = await client.auth.resetPasswordForEmail(email, {
+      redirectTo: Linking.createURL("auth/callback"),
+    });
+
+    if (error) throw error;
+  }, []);
+
   const exchangeCodeForSession = useCallback(async (code: string) => {
     const client = getSupabaseClient();
     const { error } = await client.auth.exchangeCodeForSession(code);
@@ -163,6 +174,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         signIn,
         signUp,
         signOut,
+        sendPasswordReset,
         exchangeCodeForSession,
       }}
     >
