@@ -17,7 +17,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { PRODUCTS } from "@/data/products";
+import { getBagLines, getBagTotal } from "@/utils/bag";
 import { useOrders } from "@/context/OrderContext";
 import { usePayment } from "@/context/PaymentContext";
 import { PAYMENT_METHODS } from "@/data/paymentMethods";
@@ -32,27 +32,17 @@ export default function Checkout() {
   );
 
   // Bag items whose product no longer exists are left out instead of crashing checkout.
-  const orderItems = bagItems.flatMap((bagItem) => {
-    const product = PRODUCTS.find((item) => item.id === bagItem.productId);
-
-    if (!product) return [];
-
-    return [
-      {
-        productId: bagItem.productId,
-        productName: product.name,
-        image: product.image,
-        color: bagItem.color,
-        size: bagItem.size,
-        quantity: bagItem.quantity,
-        unitPrice: product.price,
-      },
-    ];
-  });
-  const totalPrice = orderItems.reduce(
-    (total, item) => total + item.unitPrice * item.quantity,
-    0,
-  );
+  const bagLines = getBagLines(bagItems);
+  const orderItems = bagLines.map(({ item, product }) => ({
+    productId: item.productId,
+    productName: product.name,
+    image: product.image,
+    color: item.color,
+    size: item.size,
+    quantity: item.quantity,
+    unitPrice: product.price,
+  }));
+  const totalPrice = getBagTotal(bagLines);
   const canPlaceOrder =
     orderItems.length > 0 &&
     selectedAddress !== null &&

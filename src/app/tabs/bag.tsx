@@ -16,7 +16,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { useBag } from "@/context/BagContext";
-import { PRODUCTS } from "@/data/products";
+import { getBagLines, getBagTotal } from "@/utils/bag";
 import { useState } from "react";
 import type { BagItem } from "@/types";
 import ReanimatedSwipeable from "react-native-gesture-handler/ReanimatedSwipeable";
@@ -28,18 +28,11 @@ export default function Bag() {
 
   const { bagItems, increaseQuantity, decreaseQuantity, removeFromBag } =
     useBag();
-  // items whose product no longer exists are not shown, so they don't count.
-  const isBagEmpty = !bagItems.some((item) =>
-    PRODUCTS.some((shoe) => shoe.id === item.productId),
-  );
+  // items whose product no longer exists are left out of the lines and total.
+  const bagLines = getBagLines(bagItems);
+  const isBagEmpty = bagLines.length === 0;
+  const totalPrice = getBagTotal(bagLines);
 
-  const totalPrice = bagItems.reduce((total, bagItem) => {
-    const product = PRODUCTS.find((shoe) => shoe.id === bagItem.productId); // find a shoes that matches the id and productid
-
-    if (!product) return total; // if the product doesn't exist, keep the current total, and continue processing the remaining bag items
-
-    return total + product.price * bagItem.quantity; // if the product exist, compute the total
-  }, 0);
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={styles.screen}>
       <StatusBar style="dark" />
@@ -87,17 +80,7 @@ export default function Bag() {
       ) : (
         <>
           <ScrollView showsVerticalScrollIndicator={false}>
-            {bagItems.map((item) => {
-              // check every current items in the bag
-              const product = PRODUCTS.find(
-                // find a shoe that PRODUCTS.id is equal to bagItems.productId
-                (shoe) => shoe.id === item.productId,
-              );
-
-              if (!product) return null; // if no matching product is found, nothing will be displayed
-
-              const itemPrice = product.price * item.quantity;
-
+            {bagLines.map(({ item, product, lineTotal: itemPrice }) => {
               return (
                 // Swipeable Card
                 <ReanimatedSwipeable
