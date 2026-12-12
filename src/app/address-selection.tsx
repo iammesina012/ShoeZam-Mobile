@@ -1,8 +1,8 @@
+import AddressSummary from "@/components/AddressSummary";
 import CheckoutHeader from "@/components/CheckoutHeader";
 import { useAddress } from "@/context/AddressContext";
 import { styles } from "@/styles/checkout.styles";
 import { COLORS } from "@/theme/colors";
-import { formatShippingAddress } from "@/utils/address";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -82,27 +82,7 @@ export default function AddressSelection() {
                   onPress={() => chooseAddress(address.id)}
                   style={styles.selectableAddress}
                 >
-                  <View style={styles.addressContactRow}>
-                    <Text
-                      ellipsizeMode="tail"
-                      numberOfLines={1}
-                      style={[styles.addressSummary, styles.addressInlineName]}
-                    >
-                      {address.fullName}
-                    </Text>
-                    <Text
-                      numberOfLines={1}
-                      style={[styles.addressSummary, styles.addressPhone]}
-                    >
-                      {" "}
-                      {address.phoneNumber}
-                    </Text>
-                  </View>
-                  <Text
-                    style={[styles.addressSummary, styles.addressDetails]}
-                  >
-                    {formatShippingAddress(address)}
-                  </Text>
+                  <AddressSummary address={address} />
                 </Pressable>
 
                 <TouchableOpacity

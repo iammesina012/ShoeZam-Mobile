@@ -1,3 +1,4 @@
+import AddressSummary from "@/components/AddressSummary";
 import CheckoutHeader from "@/components/CheckoutHeader";
 import { formatCurrency } from "@/utils/money";
 import { useAddress } from "@/context/AddressContext";
@@ -5,7 +6,6 @@ import { useBag } from "@/context/BagContext";
 import { styles as bagStyles } from "@/styles/bag.styles";
 import { styles } from "@/styles/checkout.styles";
 import { COLORS } from "@/theme/colors";
-import { formatShippingAddress } from "@/utils/address";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -76,25 +76,7 @@ export default function Checkout() {
 
           {selectedAddress ? (
             <View style={styles.sectionCard}>
-              <View style={styles.addressContactRow}>
-                <Text
-                  ellipsizeMode="tail"
-                  numberOfLines={1}
-                  style={[styles.addressSummary, styles.addressInlineName]}
-                >
-                  {selectedAddress.fullName}
-                </Text>
-                <Text
-                  numberOfLines={1}
-                  style={[styles.addressSummary, styles.addressPhone]}
-                >
-                  {" "}
-                  {selectedAddress.phoneNumber}
-                </Text>
-              </View>
-              <Text style={[styles.addressSummary, styles.addressDetails]}>
-                {formatShippingAddress(selectedAddress)}
-              </Text>
+              <AddressSummary address={selectedAddress} />
               <TouchableOpacity
                 accessibilityRole="button"
                 onPress={() => router.push("/address-selection")}
