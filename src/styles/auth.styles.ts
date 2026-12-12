@@ -13,12 +13,10 @@ export const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: "center",
     paddingHorizontal: 24,
-    paddingTop: 36,
-    paddingBottom: 32,
+    paddingVertical: 32,
   },
   registerContent: {
-    paddingTop: 8,
-    paddingBottom: 8,
+    paddingVertical: 8,
   },
   authContent: {
     width: "100%",
