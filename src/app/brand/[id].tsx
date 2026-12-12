@@ -64,7 +64,7 @@ export default function BrandCollection() {
               ) : (
                 <View style={styles.emptyState}>
                   <Text style={styles.emptyMessage}>
-                    No products match the selected color and size.
+                    No products match your filters.
                   </Text>
                 </View>
               )}
