@@ -27,6 +27,8 @@ export default function Header({
       {/* use the screen's custom destination when it provides one. */}
       {showBack && (
         <TouchableOpacity
+          accessibilityLabel="Go back"
+          accessibilityRole="button"
           style={styles.headerButton}
           onPress={onBackPress ?? (() => router.back())}
         >
@@ -52,6 +54,8 @@ export default function Header({
 
       {showBag && (
         <TouchableOpacity
+          accessibilityLabel="Open shopping bag"
+          accessibilityRole="button"
           style={styles.headerButton}
           onPress={() => router.push("/tabs/bag")}
         >
@@ -61,6 +65,8 @@ export default function Header({
 
       {showNotification && (
         <TouchableOpacity
+          accessibilityLabel="Notifications"
+          accessibilityRole="button"
           style={styles.headerButton}
           onPress={() =>
             Alert.alert("Notifications", "Notifications are coming soon.")
