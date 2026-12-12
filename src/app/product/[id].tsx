@@ -23,7 +23,7 @@ export default function ProductDetails() {
   // Context and route values
   const { addToBag } = useBag();
   const { wishlistIds, toggleWishlist, showWishlistToast } = useWishlist();
-  const { id } = useLocalSearchParams();
+  const { id } = useLocalSearchParams<{ id?: string }>();
 
   // Screen state
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
@@ -35,7 +35,15 @@ export default function ProductDetails() {
   const product = PRODUCTS.find((shoe) => shoe.id === id);
 
   if (!product) {
-    return <Text>Product not found</Text>;
+    return (
+      <SafeAreaView style={styles.screen} edges={["top", "left", "right"]}>
+        <StatusBar style="dark" />
+        <Header showBack showBag />
+        <View style={styles.notFound}>
+          <Text style={styles.notFoundText}>We couldn&apos;t find that product.</Text>
+        </View>
+      </SafeAreaView>
+    );
   }
 
   const productId = product.id;

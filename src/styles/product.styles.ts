@@ -196,4 +196,15 @@ export const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: 600,
   },
+  notFound: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 24,
+  },
+  notFoundText: {
+    color: COLORS.secondary,
+    fontSize: 15,
+    textAlign: "center",
+  },
 });
