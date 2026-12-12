@@ -32,7 +32,7 @@ const DOCUMENTS: Record<"terms" | "privacy", DocumentSection[]> = {
     {
       title: "Information saved in the app",
       body:
-        "The app can save profile details you enter, including your name, username, email, mobile number, and profile photo reference. It can also save shipping addresses, bag and wishlist contents, order history, and your selected payment option.",
+        "The app can save profile details you enter, including your name and profile photo reference. Your sign-in email is kept with your account. It can also save shipping addresses, bag and wishlist contents, order history, and your selected payment option.",
     },
     {
       title: "Where information is stored",
