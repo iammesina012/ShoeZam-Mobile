@@ -11,7 +11,7 @@ const FAQ_ITEMS = [
   {
     question: "How do I find a pair of shoes?",
     answer:
-      "Browse shoes from the Shop button on the Home screen, or use search to look for a product. Open a product to see its available colors and sizes.",
+      "Tap Shop All or a brand on the Home screen to browse shoes, or use search to look for a product. Open a product to see its available colors and sizes.",
   },
   {
     question: "How do I add a shoe to my bag?",
