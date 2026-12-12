@@ -6,6 +6,7 @@ import { useProfile } from "@/context/ProfileContext";
 import { styles } from "@/styles/profile.styles";
 import { COLORS } from "@/theme/colors";
 import { Ionicons } from "@expo/vector-icons";
+import type { Session } from "@supabase/supabase-js";
 import * as ImagePicker from "expo-image-picker";
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
@@ -23,10 +24,19 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 
+function getAccountFullName(session: Session | null) {
+  const name: unknown = session?.user.user_metadata?.full_name;
+
+  return typeof name === "string" ? name : "";
+}
+
 export default function Profile() {
   const { session } = useAuth();
   const { profile, updateProfile } = useProfile();
-  const [fullName, setFullName] = useState(profile.fullName);
+  const [fullName, setFullName] = useState(
+    // use the name given at registration until the user saves a different one.
+    profile.fullName || getAccountFullName(session),
+  );
   const [username, setUsername] = useState(profile.username);
   const [email, setEmail] = useState(
     // use the account email until the user saves a different one.
