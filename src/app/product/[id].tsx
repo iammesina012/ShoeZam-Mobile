@@ -1,3 +1,4 @@
+import AddedToBagModal from "@/components/AddedToBagModal";
 import ColorPicker from "@/components/ColorPicker";
 import Header from "@/components/Header";
 import SizePicker from "@/components/SizePicker";
@@ -13,7 +14,6 @@ import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import {
   Image,
-  Modal,
   Pressable,
   ScrollView,
   Text,
@@ -158,41 +158,11 @@ export default function ProductDetails() {
         </TouchableOpacity>
       </SafeAreaView>
 
-      <Modal
+      <AddedToBagModal
         visible={showAddedModal}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setShowAddedModal(false)}
-      >
-        <View style={styles.addedModalOverlay}>
-          <View style={styles.addedModal}>
-            <View style={styles.addedModalHeading}>
-              <Ionicons
-                name="checkmark-circle"
-                size={40}
-                color={COLORS.accent}
-              />
-              <Text style={styles.addedModalTitle}>Added to bag</Text>
-            </View>
-
-            <TouchableOpacity
-              style={styles.viewBagButton}
-              onPress={handleViewBag}
-            >
-              <Text style={styles.viewBagButtonText}>View Bag</Text>
-            </TouchableOpacity>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => setShowAddedModal(false)}
-              style={styles.continueShoppingButton}
-            >
-              <Text style={styles.continueShoppingText}>
-                Continue Shopping
-              </Text>
-            </Pressable>
-          </View>
-        </View>
-      </Modal>
+        onViewBag={handleViewBag}
+        onContinueShopping={() => setShowAddedModal(false)}
+      />
     </SafeAreaView>
   );
 }
