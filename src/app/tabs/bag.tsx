@@ -1,3 +1,4 @@
+import BagItemRow from "@/components/BagItemRow";
 import Header from "@/components/Header";
 import { formatCurrency } from "@/utils/money";
 import ConfirmationModal from "@/components/ConfirmationModal";
@@ -6,7 +7,6 @@ import { COLORS } from "@/theme/colors";
 import { Ionicons } from "@expo/vector-icons";
 import { StatusBar } from "expo-status-bar";
 import {
-  Image,
   TouchableOpacity,
   Pressable,
   ScrollView,
@@ -19,7 +19,6 @@ import { useBag } from "@/context/BagContext";
 import { getBagLines, getBagTotal } from "@/utils/bag";
 import { useState } from "react";
 import type { BagItem } from "@/types";
-import ReanimatedSwipeable from "react-native-gesture-handler/ReanimatedSwipeable";
 
 export default function Bag() {
   const [isRemoveModalVisible, setIsRemoveModalVisible] = useState(false);
@@ -80,116 +79,22 @@ export default function Bag() {
       ) : (
         <>
           <ScrollView showsVerticalScrollIndicator={false}>
-            {bagLines.map(({ item, product, lineTotal: itemPrice }) => {
-              return (
-                // Swipeable Card
-                <ReanimatedSwipeable
-                  key={`${item.productId}-${item.color}-${item.size}`}
-                  containerStyle={{
-                    //style for both container and delete action
-                    marginTop: 16,
-                    marginHorizontal: 20,
-                    borderRadius: 14,
-                  }}
-                  overshootRight={false} // prevents the card from stretching beyond the delete action
-                  renderRightActions={() => (
-                    // tells what to display on the right side when swiped to the left
-                    <Pressable
-                      style={styles.deleteAction}
-                      onPress={() => {
-                        setSelectedItemToRemove(item);
-                        setIsRemoveModalVisible(true);
-                      }}
-                    >
-                      <Ionicons
-                        name="trash-outline"
-                        size={22}
-                        color={COLORS.background}
-                      />
-                      <Text style={styles.deleteText}>Delete</Text>
-                    </Pressable>
-                  )}
-                >
-                  <Pressable
-                    style={styles.productContainer}
-                    onPress={() => {
-                      router.push(`/product/${item.productId}`);
-                    }}
-                  >
-                    <View style={styles.productImageContainer}>
-                      <Image
-                        source={product.image}
-                        style={styles.productImage}
-                        resizeMode="contain"
-                      />
-                    </View>
-
-                    {/* Product Details */}
-                    <View style={styles.productDetails}>
-                      <Text style={styles.productName} numberOfLines={3}>
-                        {product.name}
-                      </Text>
-                      <Text style={styles.productBrand}>
-                        Color: {item.color} · Size: {item.size}
-                      </Text>
-
-                      {/* Bottom Row */}
-                      <View style={styles.productBottomRow}>
-                        <Text style={styles.productPrice}>
-                          {formatCurrency(itemPrice)}
-                        </Text>
-
-                        {/* Quantity Controls */}
-                        <View style={styles.quantityControls}>
-                          <TouchableOpacity
-                            style={styles.quantityButton}
-                            onPress={() => {
-                              if (item.quantity > 1) {
-                                decreaseQuantity(
-                                  item.productId,
-                                  item.color,
-                                  item.size,
-                                );
-                              } else {
-                                setSelectedItemToRemove(item);
-                                setIsRemoveModalVisible(true);
-                              }
-                            }}
-                          >
-                            <Ionicons
-                              name="remove-outline"
-                              size={16}
-                              color={COLORS.primary}
-                            />
-                          </TouchableOpacity>
-
-                          <Text style={styles.quantityText}>
-                            {item.quantity}
-                          </Text>
-
-                          <TouchableOpacity
-                            style={styles.quantityButton}
-                            onPress={() =>
-                              increaseQuantity(
-                                item.productId,
-                                item.color,
-                                item.size,
-                              )
-                            }
-                          >
-                            <Ionicons
-                              name="add-outline"
-                              size={16}
-                              color={COLORS.primary}
-                            />
-                          </TouchableOpacity>
-                        </View>
-                      </View>
-                    </View>
-                  </Pressable>
-                </ReanimatedSwipeable>
-              );
-            })}
+            {bagLines.map((line) => (
+              <BagItemRow
+                key={`${line.item.productId}-${line.item.color}-${line.item.size}`}
+                line={line}
+                onIncrease={(item) =>
+                  increaseQuantity(item.productId, item.color, item.size)
+                }
+                onDecrease={(item) =>
+                  decreaseQuantity(item.productId, item.color, item.size)
+                }
+                onRequestRemove={(item) => {
+                  setSelectedItemToRemove(item);
+                  setIsRemoveModalVisible(true);
+                }}
+              />
+            ))}
           </ScrollView>
 
           {/* Bottom Summary */}

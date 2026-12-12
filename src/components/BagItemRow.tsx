@@ -1,0 +1,103 @@
+import { styles } from "@/styles/bag.styles";
+import { COLORS } from "@/theme/colors";
+import type { BagItem } from "@/types";
+import type { BagLine } from "@/utils/bag";
+import { formatCurrency } from "@/utils/money";
+import { Ionicons } from "@expo/vector-icons";
+import { router } from "expo-router";
+import { Image, Pressable, Text, TouchableOpacity, View } from "react-native";
+import ReanimatedSwipeable from "react-native-gesture-handler/ReanimatedSwipeable";
+
+type BagItemRowProps = {
+  line: BagLine;
+  onIncrease: (item: BagItem) => void;
+  onDecrease: (item: BagItem) => void;
+  // asks the screen to confirm removing this item.
+  onRequestRemove: (item: BagItem) => void;
+};
+
+// One shoe in the bag. Swipe left to delete it.
+export default function BagItemRow({
+  line,
+  onIncrease,
+  onDecrease,
+  onRequestRemove,
+}: BagItemRowProps) {
+  const { item, product, lineTotal } = line;
+
+  return (
+    <ReanimatedSwipeable
+      containerStyle={{
+        //style for both container and delete action
+        marginTop: 16,
+        marginHorizontal: 20,
+        borderRadius: 14,
+      }}
+      overshootRight={false} // prevents the card from stretching beyond the delete action
+      renderRightActions={() => (
+        // tells what to display on the right side when swiped to the left
+        <Pressable
+          style={styles.deleteAction}
+          onPress={() => onRequestRemove(item)}
+        >
+          <Ionicons name="trash-outline" size={22} color={COLORS.background} />
+          <Text style={styles.deleteText}>Delete</Text>
+        </Pressable>
+      )}
+    >
+      <Pressable
+        style={styles.productContainer}
+        onPress={() => router.push(`/product/${item.productId}`)}
+      >
+        <View style={styles.productImageContainer}>
+          <Image
+            source={product.image}
+            style={styles.productImage}
+            resizeMode="contain"
+          />
+        </View>
+
+        {/* Product Details */}
+        <View style={styles.productDetails}>
+          <Text style={styles.productName} numberOfLines={3}>
+            {product.name}
+          </Text>
+          <Text style={styles.productBrand}>
+            Color: {item.color} · Size: {item.size}
+          </Text>
+
+          {/* Bottom Row */}
+          <View style={styles.productBottomRow}>
+            <Text style={styles.productPrice}>{formatCurrency(lineTotal)}</Text>
+
+            {/* Quantity Controls */}
+            <View style={styles.quantityControls}>
+              <TouchableOpacity
+                style={styles.quantityButton}
+                onPress={() =>
+                  // the last one left asks before removing the item.
+                  item.quantity > 1 ? onDecrease(item) : onRequestRemove(item)
+                }
+              >
+                <Ionicons
+                  name="remove-outline"
+                  size={16}
+                  color={COLORS.primary}
+                />
+              </TouchableOpacity>
+
+              <Text style={styles.quantityText}>{item.quantity}</Text>
+
+              <TouchableOpacity
+                style={styles.quantityButton}
+                onPress={() => onIncrease(item)}
+              >
+                <Ionicons name="add-outline" size={16} color={COLORS.primary} />
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Pressable>
+    </ReanimatedSwipeable>
+  );
+}
