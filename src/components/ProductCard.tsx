@@ -1,4 +1,5 @@
 import { COLORS } from "@/theme/colors";
+import { formatCurrency } from "@/utils/money";
 import type { ProductCardProps } from "@/types";
 import { Ionicons } from "@expo/vector-icons";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
@@ -25,10 +26,7 @@ export default function ProductCard({
 
       <View style={styles.productBottomRow}>
         <Text style={styles.productPrice}>
-          {product.price.toLocaleString("en-ph", {
-            style: "currency",
-            currency: "PHP",
-          })}
+          {formatCurrency(product.price)}
         </Text>
 
         <Pressable

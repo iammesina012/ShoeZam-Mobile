@@ -1,4 +1,5 @@
 import CheckoutHeader from "@/components/CheckoutHeader";
+import { formatCurrency } from "@/utils/money";
 import { useAddress } from "@/context/AddressContext";
 import { useBag } from "@/context/BagContext";
 import { styles as bagStyles } from "@/styles/bag.styles";
@@ -161,10 +162,7 @@ export default function Checkout() {
         <View style={bagStyles.totalRow}>
           <Text style={bagStyles.totalLabel}>Total price</Text>
           <Text style={bagStyles.totalPrice}>
-            {totalPrice.toLocaleString("en-ph", {
-              style: "currency",
-              currency: "PHP",
-            })}
+            {formatCurrency(totalPrice)}
           </Text>
         </View>
 

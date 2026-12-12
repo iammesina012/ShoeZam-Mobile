@@ -1,4 +1,5 @@
 import Header from "@/components/Header";
+import { formatCurrency } from "@/utils/money";
 import { useWishlist } from "@/context/WishlistContext";
 import { useBag } from "@/context/BagContext";
 import { PRODUCTS } from "@/data/products";
@@ -104,10 +105,7 @@ export default function ProductDetails() {
 
           <Text style={styles.productName}>{product.name}</Text>
           <Text style={styles.productPrice}>
-            {product.price.toLocaleString("en-ph", {
-              style: "currency",
-              currency: "PHP",
-            })}
+            {formatCurrency(product.price)}
           </Text>
 
           {/* Colors */}

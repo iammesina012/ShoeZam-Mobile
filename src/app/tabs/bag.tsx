@@ -1,4 +1,5 @@
 import Header from "@/components/Header";
+import { formatCurrency } from "@/utils/money";
 import ConfirmationModal from "@/components/ConfirmationModal";
 import { styles } from "@/styles/bag.styles";
 import { COLORS } from "@/theme/colors";
@@ -152,11 +153,7 @@ export default function Bag() {
                       {/* Bottom Row */}
                       <View style={styles.productBottomRow}>
                         <Text style={styles.productPrice}>
-                          {itemPrice.toLocaleString("en-ph", {
-                            //converts a number into a formatted string, use the english ph locale
-                            style: "currency", // format the number as money, rather than ordinary number
-                            currency: "PHP", // use the peso currency
-                          })}
+                          {formatCurrency(itemPrice)}
                         </Text>
 
                         {/* Quantity Controls */}
@@ -220,10 +217,7 @@ export default function Bag() {
               </View>
 
               <Text style={styles.totalPrice}>
-                {totalPrice.toLocaleString("en-ph", {
-                  style: "currency",
-                  currency: "PHP",
-                })}
+                {formatCurrency(totalPrice)}
               </Text>
             </View>
 

@@ -1,4 +1,5 @@
 import CheckoutHeader from "@/components/CheckoutHeader";
+import { formatCurrency } from "@/utils/money";
 import { useOrders } from "@/context/OrderContext";
 import { COLORS } from "@/theme/colors";
 import type { OrderStatus } from "@/types";
@@ -41,13 +42,6 @@ const STATUS_STYLES: Record<
     label: "Cancelled",
   },
 };
-
-function formatCurrency(amount: number) {
-  return amount.toLocaleString("en-PH", {
-    style: "currency",
-    currency: "PHP",
-  });
-}
 
 export default function OrderHistory() {
   const { orders } = useOrders();
