@@ -2,7 +2,6 @@ import type { PersistenceState } from "./persistence";
 
 export type UserProfile = {
   fullName: string;
-  email: string;
   photoUri: string | null;
 };
 

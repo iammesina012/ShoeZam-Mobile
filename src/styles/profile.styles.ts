@@ -62,6 +62,10 @@ export const styles = StyleSheet.create({
     color: COLORS.fieldValue,
     fontSize: 15,
   },
+  inputReadOnly: {
+    backgroundColor: COLORS.surface,
+    color: COLORS.secondary,
+  },
   inputError: {
     borderColor: COLORS.accent,
   },

@@ -5,7 +5,6 @@ import { createContext, useContext, type ReactNode } from "react";
 
 const INITIAL_PROFILE: UserProfile = {
   fullName: "",
-  email: "",
   photoUri: null,
 };
 
@@ -31,7 +30,6 @@ function restoreProfile(savedValue: unknown): UserProfile {
       typeof savedProfile.fullName === "string"
         ? savedProfile.fullName
         : legacyFullName,
-    email: typeof savedProfile.email === "string" ? savedProfile.email : "",
     photoUri: typeof savedProfile.photoUri === "string" ? savedProfile.photoUri : null,
   };
 }

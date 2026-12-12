@@ -1,5 +1,4 @@
 import Header from "@/components/Header";
-import { EMAIL_PATTERN } from "@/utils/validation";
 import ProfileAvatar from "@/components/ProfileAvatar";
 import { useAuth } from "@/context/AuthContext";
 import { useProfile } from "@/context/ProfileContext";
@@ -37,16 +36,10 @@ export default function Profile() {
     // use the name given at registration until the user saves a different one.
     profile.fullName || getAccountFullName(session),
   );
-  const [email, setEmail] = useState(
-    // use the account email until the user saves a different one.
-    profile.email || session?.user.email || "",
-  );
   const [photoUri, setPhotoUri] = useState(profile.photoUri);
   const [showValidationErrors, setShowValidationErrors] = useState(false);
 
   const hasFullNameError = showValidationErrors && !fullName.trim();
-  const hasEmailError =
-    showValidationErrors && !EMAIL_PATTERN.test(email.trim());
 
   async function chooseProfilePhoto() {
     try {
@@ -72,16 +65,12 @@ export default function Profile() {
   function saveProfile() {
     setShowValidationErrors(true);
 
-    if (
-      !fullName.trim() ||
-      !EMAIL_PATTERN.test(email.trim())
-    ) {
+    if (!fullName.trim()) {
       return;
     }
 
     updateProfile({
       fullName: fullName.trim(),
-      email: email.trim(),
       photoUri,
     });
     Alert.alert("Profile saved", "Your changes have been saved.", [
@@ -142,24 +131,14 @@ export default function Profile() {
 
             <View style={styles.inputGroup}>
               <Text style={styles.inputLabel}>Email Address</Text>
+              {/* The email belongs to the sign-in account, so it can't be edited here. */}
               <TextInput
                 accessibilityLabel="Email Address"
-                autoCapitalize="none"
-                autoCorrect={false}
-                keyboardType="email-address"
-                onChangeText={setEmail}
-                placeholder="Enter a valid email address"
-                placeholderTextColor={COLORS.secondary}
-                style={[styles.input, hasEmailError && styles.inputError]}
-                value={email}
+                editable={false}
+                style={[styles.input, styles.inputReadOnly]}
+                value={session?.user.email ?? ""}
               />
-              {hasEmailError ? (
-                <Text accessibilityRole="alert" style={styles.fieldError}>
-                  Enter a valid email address.
-                </Text>
-              ) : null}
             </View>
-
           </View>
         </ScrollView>
 
