@@ -1,4 +1,5 @@
 import { useAuth } from "@/context/AuthContext";
+import { getFriendlyAuthError } from "@/utils/authErrors";
 import { firstParam } from "@/utils/route";
 import { COLORS } from "@/theme/colors";
 import { styles } from "@/styles/auth.styles";
@@ -37,17 +38,17 @@ export default function AuthCallback() {
     async function completeSignIn() {
       if (error || errorDescription) {
         setMessage(
-          errorDescription ??
-            "The email confirmation link could not be completed.",
+          getFriendlyAuthError(
+            new Error(errorDescription ?? ""),
+            "This link could not be used. Please request a new one.",
+          ),
         );
         setIsProcessing(false);
         return;
       }
 
       if (!code) {
-        setMessage(
-          "This confirmation link is missing its code. Request a new email and try again.",
-        );
+        setMessage("This link is incomplete. Please request a new one.");
         setIsProcessing(false);
         return;
       }
@@ -58,9 +59,10 @@ export default function AuthCallback() {
       } catch (callbackError) {
         if (!isActive) return;
         setMessage(
-          callbackError instanceof Error
-            ? callbackError.message
-            : "Unable to confirm your email address.",
+          getFriendlyAuthError(
+            callbackError,
+            "This link could not be used. Please request a new one.",
+          ),
         );
       } finally {
         if (isActive) setIsProcessing(false);
@@ -82,17 +84,16 @@ export default function AuthCallback() {
           <>
             <ActivityIndicator color={COLORS.accent} />
             <Text style={callbackStyles.message}>
-              Confirming your email...
+              Checking your link...
             </Text>
           </>
         ) : (
           <>
             <Text style={callbackStyles.title}>
-              {message ? "Email confirmation failed" : "Email confirmed"}
+              {message ? "This link didn't work" : "All set"}
             </Text>
             <Text style={callbackStyles.message}>
-              {message ??
-                "Your account is ready. Taking you to ShoeZam..."}
+              {message ?? "Taking you to ShoeZam..."}
             </Text>
             {message ? (
               <Pressable
