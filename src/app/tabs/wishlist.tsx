@@ -1,11 +1,10 @@
+import EmptyState from "@/components/EmptyState";
 import Header from "@/components/Header";
 import ProductGrid from "@/components/ProductGrid";
 import { useWishlist } from "@/context/WishlistContext";
 import { BRANDS } from "@/data/brands";
 import { PRODUCTS } from "@/data/products";
 import { styles } from "@/styles/wishlist.styles";
-import { COLORS } from "@/theme/colors";
-import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { Pressable, ScrollView, Text, View } from "react-native";
@@ -85,35 +84,22 @@ export default function Wishlist() {
       {/* Product Catalog / Empty State */}
       <View style={styles.catalogWrapper}>
         {isEmpty ? (
-          <View style={styles.emptyState}>
-            <Ionicons name="heart-outline" size={80} color={COLORS.secondary} />
-            <Text style={styles.emptyTitle}>Your wishlist is empty</Text>
-            <Text style={styles.emptyMessage}>
-              Start adding your favorite shoes to your wishlist.
-            </Text>
-            <Pressable
-              style={styles.emptyButton}
-              onPress={() => router.replace("/tabs")}
-            >
-              <Text style={styles.emptyButtonText}>Browse Products</Text>
-            </Pressable>
-          </View>
+          <EmptyState
+            icon="heart-outline"
+            title="Your wishlist is empty"
+            message="Start adding your favorite shoes to your wishlist."
+            actionLabel="Browse Products"
+            onAction={() => router.replace("/tabs")}
+          />
         ) : wishlistedProducts.length === 0 ? (
-          <View style={styles.emptyState}>
-            <Ionicons name="heart-outline" size={56} color={COLORS.secondary} />
-            <Text style={styles.emptyTitle}>
-              No {selectedBrandName} shoes saved yet
-            </Text>
-            <Text style={styles.emptyMessage}>
-              Try another brand or view all your wishlist items.
-            </Text>
-            <Pressable
-              style={styles.emptyButton}
-              onPress={() => setSelectedBrand(null)}
-            >
-              <Text style={styles.emptyButtonText}>Show All</Text>
-            </Pressable>
-          </View>
+          <EmptyState
+            icon="heart-outline"
+            iconSize={56}
+            title={`No ${selectedBrandName} shoes saved yet`}
+            message="Try another brand or view all your wishlist items."
+            actionLabel="Show All"
+            onAction={() => setSelectedBrand(null)}
+          />
         ) : (
           <ScrollView showsVerticalScrollIndicator={false}>
             <ProductGrid

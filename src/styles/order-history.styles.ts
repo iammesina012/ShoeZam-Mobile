@@ -122,38 +122,4 @@ export const styles = StyleSheet.create({
     fontWeight: "700",
   },
   // ---------- Empty State ----------
-  emptyState: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingHorizontal: 20,
-  },
-  emptyTitle: {
-    marginTop: 16,
-    color: COLORS.primary,
-    fontSize: 20,
-    fontWeight: "bold",
-    textAlign: "center",
-  },
-  emptyMessage: {
-    marginTop: 6,
-    color: COLORS.secondary,
-    fontSize: 14,
-    lineHeight: 20,
-    textAlign: "center",
-  },
-  emptyButton: {
-    backgroundColor: COLORS.primary,
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-    borderRadius: 24,
-    marginTop: 20,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  emptyButtonText: {
-    color: COLORS.background,
-    fontSize: 14,
-    fontWeight: "600",
-  },
 });

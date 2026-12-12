@@ -1,14 +1,12 @@
 import BagItemRow from "@/components/BagItemRow";
+import EmptyState from "@/components/EmptyState";
 import Header from "@/components/Header";
 import { formatCurrency } from "@/utils/money";
 import ConfirmationModal from "@/components/ConfirmationModal";
 import { styles } from "@/styles/bag.styles";
-import { COLORS } from "@/theme/colors";
-import { Ionicons } from "@expo/vector-icons";
 import { StatusBar } from "expo-status-bar";
 import {
   TouchableOpacity,
-  Pressable,
   ScrollView,
   Text,
   View,
@@ -63,19 +61,13 @@ export default function Bag() {
 
       {/* Empty state */}
       {isBagEmpty ? (
-        <View style={styles.emptyState}>
-          <Ionicons name="bag-outline" size={80} color={COLORS.secondary} />
-          <Text style={styles.emptyTitle}>Your bag is empty</Text>
-          <Text style={styles.emptyMessage}>
-            Add a pair of shoes and they’ll show up here.
-          </Text>
-          <Pressable
-            style={styles.emptyButton}
-            onPress={() => router.replace("/tabs")}
-          >
-            <Text style={styles.emptyButtonText}>Browse Products</Text>
-          </Pressable>
-        </View>
+        <EmptyState
+          icon="bag-outline"
+          title="Your bag is empty"
+          message="Add a pair of shoes and they’ll show up here."
+          actionLabel="Browse Products"
+          onAction={() => router.replace("/tabs")}
+        />
       ) : (
         <>
           <ScrollView showsVerticalScrollIndicator={false}>

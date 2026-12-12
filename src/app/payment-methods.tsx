@@ -1,4 +1,5 @@
 import CheckoutHeader from "@/components/CheckoutHeader";
+import EmptyState from "@/components/EmptyState";
 import ConfirmationModal from "@/components/ConfirmationModal";
 import { COLORS } from "@/theme/colors";
 import { styles } from "@/styles/payment-methods.styles";
@@ -45,21 +46,13 @@ export default function PaymentMethods() {
       />
 
       {savedPaymentMethods.length === 0 ? (
-        <View style={styles.emptyState}>
-          <Ionicons name="card-outline" size={80} color={COLORS.secondary} />
-          <Text style={styles.emptyTitle}>No saved payment methods</Text>
-          <Text style={styles.emptyMessage}>
-            Saved payment methods will appear here.
-          </Text>
-
-          <TouchableOpacity
-            accessibilityRole="button"
-            onPress={() => router.push("/add-payment-method")}
-            style={styles.emptyButton}
-          >
-            <Text style={styles.emptyButtonText}>Add Payment Method</Text>
-          </TouchableOpacity>
-        </View>
+        <EmptyState
+          icon="card-outline"
+          title="No saved payment methods"
+          message="Saved payment methods will appear here."
+          actionLabel="Add Payment Method"
+          onAction={() => router.push("/add-payment-method")}
+        />
       ) : (
         <>
           <ScrollView

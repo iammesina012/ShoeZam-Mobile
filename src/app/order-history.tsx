@@ -1,16 +1,10 @@
 import CheckoutHeader from "@/components/CheckoutHeader";
+import EmptyState from "@/components/EmptyState";
 import OrderCard from "@/components/OrderCard";
 import { useOrders } from "@/context/OrderContext";
-import { COLORS } from "@/theme/colors";
-import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import {
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-} from "react-native";
+import { ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { styles } from "@/styles/order-history.styles";
 
@@ -35,20 +29,13 @@ export default function OrderHistory() {
           ))}
         </ScrollView>
       ) : (
-        <View style={styles.emptyState}>
-          <Ionicons name="receipt-outline" size={80} color={COLORS.secondary} />
-          <Text style={styles.emptyTitle}>No orders yet</Text>
-          <Text style={styles.emptyMessage}>
-            Your orders will appear here.
-          </Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.replace("/tabs")}
-            style={styles.emptyButton}
-          >
-            <Text style={styles.emptyButtonText}>Continue Shopping</Text>
-          </Pressable>
-        </View>
+        <EmptyState
+          icon="receipt-outline"
+          title="No orders yet"
+          message="Your orders will appear here."
+          actionLabel="Continue Shopping"
+          onAction={() => router.replace("/tabs")}
+        />
       )}
     </SafeAreaView>
   );
