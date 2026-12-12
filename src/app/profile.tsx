@@ -82,7 +82,9 @@ export default function Profile() {
       mobileNumber: mobileNumber.trim(),
       photoUri,
     });
-    router.back();
+    Alert.alert("Profile saved", "Your changes have been saved.", [
+      { text: "OK", onPress: () => router.back() },
+    ]);
   }
 
   return (
