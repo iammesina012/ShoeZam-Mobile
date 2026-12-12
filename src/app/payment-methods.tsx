@@ -1,6 +1,7 @@
 import CheckoutHeader from "@/components/CheckoutHeader";
 import EmptyState from "@/components/EmptyState";
 import ConfirmationModal from "@/components/ConfirmationModal";
+import type { PaymentProvider } from "@/data/paymentProviders";
 import { COLORS } from "@/theme/colors";
 import { styles } from "@/styles/payment-methods.styles";
 import { Ionicons } from "@expo/vector-icons";
@@ -20,7 +21,7 @@ export default function PaymentMethods() {
   const { savedPaymentMethods, removeSavedPaymentMethod } = usePayment();
   const [paymentMethodToRemove, setPaymentMethodToRemove] = useState<{
     id: string;
-    provider: string;
+    provider: PaymentProvider;
   } | null>(null);
 
   function removeSelectedPaymentMethod() {
