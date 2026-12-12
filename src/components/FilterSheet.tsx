@@ -72,6 +72,9 @@ export default function FilterSheet({
                 return (
                   <TouchableOpacity
                     key={option}
+                    accessibilityLabel={`${section.title} ${option}`}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: isSelected }}
                     style={[
                       styles.option,
                       section.isSize && styles.sizeOption,
@@ -96,10 +99,15 @@ export default function FilterSheet({
       </ScrollView>
 
       <View style={styles.footer}>
-        <TouchableOpacity style={styles.clearButton} onPress={clearFilters}>
+        <TouchableOpacity
+          accessibilityRole="button"
+          style={styles.clearButton}
+          onPress={clearFilters}
+        >
           <Text style={styles.clearButtonText}>Clear</Text>
         </TouchableOpacity>
         <TouchableOpacity
+          accessibilityRole="button"
           style={styles.applyButton}
           onPress={() => {
             // apply the pending choices and close the filter sheet.
