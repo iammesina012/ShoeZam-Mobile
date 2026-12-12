@@ -1,8 +1,6 @@
-import AddressSummary from "@/components/AddressSummary";
 import Header from "@/components/Header";
 import ProfileAvatar from "@/components/ProfileAvatar";
 import { useAuth } from "@/context/AuthContext";
-import { useAddress } from "@/context/AddressContext";
 import { useOrders } from "@/context/OrderContext";
 import { useProfile } from "@/context/ProfileContext";
 import { styles } from "@/styles/profile.styles";
@@ -44,7 +42,6 @@ export default function Profile() {
   const { session } = useAuth();
   const { profile, updateProfile } = useProfile();
   const { orders } = useOrders();
-  const { selectedAddress } = useAddress();
   const memberSince = formatMemberSince(session?.user.created_at);
   const [fullName, setFullName] = useState(
     // use the name given at registration until the user saves a different one.
@@ -166,31 +163,6 @@ export default function Profile() {
                 style={[styles.input, styles.inputReadOnly]}
                 value={session?.user.email ?? ""}
               />
-            </View>
-
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Default Shipping Address</Text>
-              <Pressable
-                accessibilityHint="Opens your saved addresses"
-                accessibilityRole="button"
-                onPress={() => router.push("/my-addresses")}
-                style={styles.addressCard}
-              >
-                <View style={styles.addressCardText}>
-                  {selectedAddress ? (
-                    <AddressSummary address={selectedAddress} />
-                  ) : (
-                    <Text style={styles.addressCardEmpty}>
-                      No address saved yet. Tap to add one.
-                    </Text>
-                  )}
-                </View>
-                <Ionicons
-                  name="chevron-forward"
-                  size={20}
-                  color={COLORS.secondary}
-                />
-              </Pressable>
             </View>
           </View>
         </ScrollView>

@@ -93,24 +93,6 @@ export const styles = StyleSheet.create({
     backgroundColor: COLORS.surface,
     color: COLORS.secondary,
   },
-  addressCard: {
-    minHeight: 48,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    paddingVertical: 12,
-    paddingHorizontal: 14,
-    borderWidth: 1,
-    borderColor: COLORS.borderStrong,
-    borderRadius: 12,
-  },
-  addressCardText: {
-    flex: 1,
-  },
-  addressCardEmpty: {
-    color: COLORS.secondary,
-    fontSize: 15,
-  },
   inputError: {
     borderColor: COLORS.accent,
   },
