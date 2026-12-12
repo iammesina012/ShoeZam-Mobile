@@ -37,6 +37,8 @@ export default function BagItemRow({
       renderRightActions={() => (
         // tells what to display on the right side when swiped to the left
         <Pressable
+          accessibilityLabel={`Delete ${product.name} from bag`}
+          accessibilityRole="button"
           style={styles.deleteAction}
           onPress={() => onRequestRemove(item)}
         >
@@ -73,6 +75,9 @@ export default function BagItemRow({
             {/* Quantity Controls */}
             <View style={styles.quantityControls}>
               <TouchableOpacity
+                accessibilityLabel="Decrease quantity"
+                accessibilityRole="button"
+                hitSlop={8}
                 style={styles.quantityButton}
                 onPress={() =>
                   // the last one left asks before removing the item.
@@ -89,6 +94,9 @@ export default function BagItemRow({
               <Text style={styles.quantityText}>{item.quantity}</Text>
 
               <TouchableOpacity
+                accessibilityLabel="Increase quantity"
+                accessibilityRole="button"
+                hitSlop={8}
                 style={styles.quantityButton}
                 onPress={() => onIncrease(item)}
               >
