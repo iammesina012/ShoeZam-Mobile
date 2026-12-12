@@ -1,6 +1,6 @@
 import AuthField from "@/components/AuthField";
 import AuthModeSwitch from "@/components/AuthModeSwitch";
-import { EMAIL_PATTERN } from "@/utils/validation";
+import { EMAIL_PATTERN, MIN_PASSWORD_LENGTH } from "@/utils/validation";
 import { useAuth } from "@/context/AuthContext";
 import { styles } from "@/styles/auth.styles";
 import { router } from "expo-router";
@@ -18,8 +18,6 @@ import {
   SafeAreaView,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
-
-const MIN_PASSWORD_LENGTH = 8;
 
 export default function Register() {
   const insets = useSafeAreaInsets();
