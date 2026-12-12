@@ -87,7 +87,11 @@ export default function Account() {
             onPress={() => router.push("/profile")}
           />
 
-          <MenuItem icon="lock-closed-outline" label="Change Password" />
+          <MenuItem
+            comingSoon
+            icon="lock-closed-outline"
+            label="Change Password"
+          />
 
           <MenuItem
             icon="location-outline"
@@ -122,7 +126,11 @@ export default function Account() {
           </Pressable>
 
           <View style={styles.notificationsContainer}>
-            <MenuItem icon="notifications-outline" label="Notifications" />
+            <MenuItem
+              comingSoon
+              icon="notifications-outline"
+              label="Notifications"
+            />
           </View>
         </View>
 
