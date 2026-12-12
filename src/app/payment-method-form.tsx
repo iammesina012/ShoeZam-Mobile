@@ -1,4 +1,5 @@
 import CheckoutHeader from "@/components/CheckoutHeader";
+import { EMAIL_PATTERN } from "@/utils/validation";
 import { getPaymentCategory, isPaymentProvider } from "@/data/paymentProviders";
 import { usePayment } from "@/context/PaymentContext";
 import { COLORS } from "@/theme/colors";
@@ -18,8 +19,6 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function isCardProvider(provider: string) {
   return provider === "Visa" || provider === "Mastercard";

@@ -1,4 +1,5 @@
 import Header from "@/components/Header";
+import { EMAIL_PATTERN } from "@/utils/validation";
 import ProfileAvatar from "@/components/ProfileAvatar";
 import { useAuth } from "@/context/AuthContext";
 import { useProfile } from "@/context/ProfileContext";
@@ -21,8 +22,6 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function Profile() {
   const { session } = useAuth();

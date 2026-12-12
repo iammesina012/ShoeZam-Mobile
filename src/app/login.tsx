@@ -1,4 +1,5 @@
 import AuthModeSwitch from "@/components/AuthModeSwitch";
+import { EMAIL_PATTERN } from "@/utils/validation";
 import { useAuth } from "@/context/AuthContext";
 import { COLORS } from "@/theme/colors";
 import { styles } from "@/styles/auth.styles";
@@ -19,8 +20,6 @@ import {
   SafeAreaView,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function Login() {
   const insets = useSafeAreaInsets();
