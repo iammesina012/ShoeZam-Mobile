@@ -1,4 +1,5 @@
 import CheckoutHeader from "@/components/CheckoutHeader";
+import { firstParam } from "@/utils/route";
 import { EMAIL_PATTERN } from "@/utils/validation";
 import { getPaymentCategory, isPaymentProvider } from "@/data/paymentProviders";
 import { usePayment } from "@/context/PaymentContext";
@@ -87,12 +88,8 @@ export default function PaymentMethodForm() {
     provider?: string;
     methodId?: string;
   }>();
-  const providerValue = Array.isArray(routeProvider)
-    ? routeProvider[0]
-    : routeProvider;
-  const methodId = Array.isArray(routeMethodId)
-    ? routeMethodId[0]
-    : routeMethodId;
+  const providerValue = firstParam(routeProvider);
+  const methodId = firstParam(routeMethodId);
   const provider = isPaymentProvider(providerValue) ? providerValue : null;
   const {
     savedPaymentMethods,

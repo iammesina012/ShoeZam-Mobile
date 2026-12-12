@@ -1,4 +1,5 @@
 import CheckoutHeader from "@/components/CheckoutHeader";
+import { firstParam } from "@/utils/route";
 import { useAddress } from "@/context/AddressContext";
 import { styles } from "@/styles/checkout.styles";
 import type { ShippingAddress, ShippingAddressInput } from "@/types";
@@ -107,9 +108,7 @@ export default function AddressForm() {
   const { addressId: routeAddressId } = useLocalSearchParams<{
     addressId?: string;
   }>();
-  const addressId = Array.isArray(routeAddressId)
-    ? routeAddressId[0]
-    : routeAddressId;
+  const addressId = firstParam(routeAddressId);
 
   return <AddressFormFields key={addressId ?? "new"} addressId={addressId} />;
 }

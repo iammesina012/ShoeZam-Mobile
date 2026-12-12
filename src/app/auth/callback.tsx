@@ -1,4 +1,5 @@
 import { useAuth } from "@/context/AuthContext";
+import { firstParam } from "@/utils/route";
 import { COLORS } from "@/theme/colors";
 import { styles } from "@/styles/auth.styles";
 import { router, useLocalSearchParams } from "expo-router";
@@ -12,10 +13,6 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-
-function firstParam(value?: string | string[]) {
-  return Array.isArray(value) ? value[0] : value;
-}
 
 export default function AuthCallback() {
   const { exchangeCodeForSession } = useAuth();
