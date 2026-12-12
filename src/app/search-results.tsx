@@ -49,6 +49,8 @@ export default function SearchResults() {
       {/* back button, search bar, and bag. */}
       <View style={styles.shopHeader}>
         <TouchableOpacity
+          accessibilityLabel="Go back"
+          accessibilityRole="button"
           style={styles.headerButton}
           onPress={() => router.back()}
         >
@@ -67,6 +69,8 @@ export default function SearchResults() {
         />
 
         <TouchableOpacity
+          accessibilityLabel="Open shopping bag"
+          accessibilityRole="button"
           style={styles.headerButton}
           onPress={() => router.push("/tabs/bag")}
         >
