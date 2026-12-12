@@ -27,6 +27,8 @@ export default function SortSheet({
       {options.map((option) => (
         <TouchableOpacity
           key={option.value}
+          accessibilityRole="button"
+          accessibilityState={{ selected: selectedValue === option.value }}
           style={styles.option}
           onPress={() => {
             // apply the selected sort option and close the sheet.
