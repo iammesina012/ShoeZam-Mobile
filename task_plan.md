@@ -67,7 +67,8 @@ Rules for every code step: one change, then `npx tsc --noEmit` and `npx expo lin
 - [x] Empty states: every screen uses the shared `EmptyState` (centered, same fonts, colors and icon size).
 
 ### Later (needs a decision first)
-- [ ] Google sign-in (needs a development build and Google Cloud setup).
+- [x] Google sign-in code: `signInWithGoogle` in the auth context and a "Continue with Google" button on Login and Register. Uses Supabase browser sign-in, so no new packages and no development build needed.
+- [ ] Google sign-in setup (user does this in Google Cloud and Supabase), then test it for real. Until then Supabase answers "provider is not enabled".
 - [ ] Move bag, wishlist, addresses, orders and saved payments into Supabase tables with row-level security.
 - [ ] Real product descriptions (still placeholder text).
 - [ ] Remove unused dependencies (verify peer dependencies first).
