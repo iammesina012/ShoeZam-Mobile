@@ -112,6 +112,7 @@ function RootNavigator() {
         <Stack.Screen name="order-history" />
         <Stack.Screen name="order-confirmation" />
         <Stack.Screen name="profile" />
+        <Stack.Screen name="change-password" />
         <Stack.Screen name="help-center" />
         <Stack.Screen name="checkout" />
         <Stack.Screen name="search-results" />
