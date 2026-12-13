@@ -19,6 +19,14 @@ export function getFriendlyAuthError(error: unknown, fallback: string) {
       : "Too many attempts. Please wait a few minutes and try again.";
   }
 
+  if (text.includes("provider is not enabled") || text.includes("unsupported provider")) {
+    return "Google sign-in isn't available right now. Please sign in with your email instead.";
+  }
+
+  if (text.includes("access_denied") || text.includes("access denied")) {
+    return "Google sign-in was cancelled. You can try again or use your email.";
+  }
+
   if (text.includes("invalid login credentials")) {
     return "Incorrect email or password.";
   }
