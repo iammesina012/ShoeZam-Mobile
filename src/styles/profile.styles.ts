@@ -96,6 +96,11 @@ export const styles = StyleSheet.create({
   inputError: {
     borderColor: COLORS.accent,
   },
+  successNotice: {
+    color: COLORS.primary,
+    fontSize: 14,
+    fontWeight: "600",
+  },
   fieldError: {
     color: COLORS.accent,
     fontSize: 12,

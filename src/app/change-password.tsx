@@ -8,7 +8,6 @@ import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import {
-  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -25,6 +24,7 @@ export default function ChangePassword() {
   const [showValidationErrors, setShowValidationErrors] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isDone, setIsDone] = useState(false);
 
   const hasPasswordError =
     showValidationErrors && password.length < MIN_PASSWORD_LENGTH;
@@ -43,9 +43,11 @@ export default function ChangePassword() {
 
     try {
       await updatePassword(password);
-      Alert.alert("Password updated", "Your password has been changed.", [
-        { text: "OK", onPress: () => router.back() },
-      ]);
+      // Shown on the screen itself, because Alert.alert doesn't show on the web.
+      setPassword("");
+      setConfirmPassword("");
+      setShowValidationErrors(false);
+      setIsDone(true);
     } catch (error) {
       setAuthError(
         getFriendlyAuthError(
@@ -105,6 +107,12 @@ export default function ChangePassword() {
               value={confirmPassword}
             />
 
+            {isDone ? (
+              <Text accessibilityRole="alert" style={styles.successNotice}>
+                Your password has been changed.
+              </Text>
+            ) : null}
+
             {authError ? (
               <Text accessibilityRole="alert" style={styles.fieldError}>
                 {authError}
@@ -118,11 +126,15 @@ export default function ChangePassword() {
             accessibilityRole="button"
             accessibilityState={{ disabled: isSubmitting }}
             disabled={isSubmitting}
-            onPress={handleChangePassword}
+            onPress={isDone ? () => router.back() : handleChangePassword}
             style={[styles.saveButton, isSubmitting && styles.saveButtonDisabled]}
           >
             <Text style={styles.saveButtonText}>
-              {isSubmitting ? "Updating..." : "Update Password"}
+              {isSubmitting
+                ? "Updating..."
+                : isDone
+                  ? "Done"
+                  : "Update Password"}
             </Text>
           </TouchableOpacity>
         </SafeAreaView>
