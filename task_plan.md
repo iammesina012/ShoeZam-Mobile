@@ -69,8 +69,8 @@ Rules for every code step: one change, then `npx tsc --noEmit` and `npx expo lin
 ### Later (needs a decision first)
 - [x] Google sign-in code: `signInWithGoogle` in the auth context and a "Continue with Google" button on Login and Register. Uses Supabase browser sign-in, so no new packages and no development build needed.
 - [ ] Google sign-in setup (user does this in Google Cloud and Supabase), then test it for real. Until then Supabase answers "provider is not enabled".
-- [ ] Move bag, wishlist, addresses, orders and saved payments into Supabase tables with row-level security. Done so far: `profiles` table (name only), `addresses` table, `wishlist` table, `orders` + `order_items` tables, `payment_methods` table, `bag_items` table (all tables done).
-- [ ] Together with the tables: add a `profiles` table, and make Login with Google only work for registered users (no profile row: sign out and show "No account found, please register first"). Today Google sign-in creates an account silently from either screen. Decided on 2026-12-13 to do it with the tables step, not before.
+- [x] Move bag, wishlist, addresses, orders and saved payments into Supabase tables with row-level security. Done so far: `profiles` table (name only), `addresses` table, `wishlist` table, `orders` + `order_items` tables, `payment_methods` table, `bag_items` table (all tables done).
+- [x] Together with the tables: add a `profiles` table, and make Login with Google only work for registered users (no profile row: sign out and show "No account found, please register first"). Today Google sign-in creates an account silently from either screen. Decided on 2026-12-13 to do it with the tables step, not before.
 - [ ] Real product descriptions (still placeholder text).
 - [ ] Remove unused dependencies (verify peer dependencies first).
 - [ ] Add tests for the shared helpers.
