@@ -3,6 +3,7 @@
 Last updated: 2026-12-13. Newest information first inside each section.
 
 ## Done
+- 2026-12-13: Empty states made consistent. Checked every empty state in the app: 5 used the shared `EmptyState`, 8 were hand-built and 4 of those sat near the top instead of the middle (Shop, Brand with filters, Search, Edit Address not found). All now use `EmptyState`, with an icon, a title and a message, and the old copied styles were removed. Measured in the web build: gap above equals gap below on every screen checked.
 - 2026-12-13: Fixed Change Password bug found in real testing: after the first change the button stayed "Done", so the second press just went back to Account. Typing in either field now switches it back to "Update Password". Tested two changes in a row on the web.
 - 2026-12-13: Profile save now shows "Your profile has been saved." on the screen and the button becomes Done (popups do nothing on the web). Tested on the web.
 - 2026-12-13: Change Password: `change-password` screen, menu item enabled on the Account screen. The result shows on the screen instead of a popup (popups do nothing on the web).
