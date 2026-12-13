@@ -1,8 +1,9 @@
 # ShoeZam progress log
 
-Last updated: 2026-12-12. Newest information first inside each section.
+Last updated: 2026-12-13. Newest information first inside each section.
 
 ## Done
+- 2026-12-13: Forgot password confirmed working on the web with a real email. Fixed the console warning "button cannot be a descendant of button" (product card is now a link, the heart stays a button).
 - Full codebase review, then the approved plan (Stages 0 to 7 in `task_plan.md`): bug fixes, less duplicated code, smaller screens, accessibility labels, "Coming soon" markers, cleaner types and theme, README and config. About 60 small commits, each checked with typecheck and lint.
 - Fixed the white screen after login/logout (route guards now say where to go).
 - Profile: name prefilled from registration; username and mobile number removed; email read-only; stats card with Member since and Orders.
@@ -11,13 +12,12 @@ Last updated: 2026-12-12. Newest information first inside each section.
 - Everything is pushed to GitHub (`main`). Rewrote two early commit messages to drop the Co-Authored-By line before pushing.
 
 ## Next
-1. Retest forgot password with a real email once the Supabase email limit resets.
-2. Resend confirmation email button.
-3. Change Password on the Account screen.
-4. Then decide: Google sign-in, Supabase tables, product descriptions, app icon, tests.
+1. Resend confirmation email button.
+2. Change Password on the Account screen.
+3. Then decide: Google sign-in, Supabase tables, product descriptions, app icon, tests.
 
 ## Problems and open items
-- **Forgot password is not verified with a real email yet.** Reset link opened to "PKCE code verifier not found". The link must open in the same browser and on the same address (`localhost:8081`) where the reset was requested. Only tested with fake responses so far.
+- Forgot password works on the web. The earlier "PKCE code verifier not found" error happens when the link is opened in a different browser or address than where the reset was requested. The "Requiring unknown module" crash was a stale Metro server; fixed with `npx expo start --clear`. Not yet tried on a phone.
 - **Supabase email limit.** The built-in sender allows 2 emails per hour for the whole project. It was hit on 2026-12-12 (about 10:45 PM Philippines time). Fix: set up custom SMTP (Authentication, Emails, SMTP Settings).
 - **Check Supabase redirect settings.** Authentication, URL Configuration: Site URL `http://localhost:8081`; Redirect URLs `http://localhost:8081/**`, `shoezam://**` (and `exp://**` for Expo Go). Not confirmed by the user yet.
 - Brave browser kept closing when typing in a field (not caused by the app, cause unknown). Workaround: paste the text or use another browser.

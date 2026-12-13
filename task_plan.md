@@ -59,7 +59,8 @@ Rules for every code step: one change, then `npx tsc --noEmit` and `npx expo lin
 - [x] Profile stats card (Member since, Orders). The default address card and wishlist count were tried and removed on purpose.
 - [x] Forgot password: send reset email, forgot screen, login link, reset screen, recovery tracking, resend cooldown.
 - [x] Plain-language error messages on login, register, forgot, reset and the email link screen.
-- [ ] Verify forgot password end to end with a real email (see "Problems" in `progress.md`).
+- [x] Verify forgot password end to end with a real email (the user confirmed the reset works on the web, 2026-12-13).
+- [x] Fix the "button inside a button" console warning on product cards (the card is now a link).
 - [ ] Resend confirmation email button after registering.
 - [ ] Change Password (Account screen), reusing the reset password code.
 
