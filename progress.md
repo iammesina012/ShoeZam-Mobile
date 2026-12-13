@@ -3,7 +3,8 @@
 Last updated: 2026-12-13. Newest information first inside each section.
 
 ## Done
-- 2026-12-13: Supabase tables, step 1: created the `profiles` table in the Mobile App project (supabase/profiles.sql). Applied with the user's OK and checked: 3 users, 3 profile rows, row-level security on, 3 policies, sign-up trigger in place. The app does not use the table yet.
+- 2026-12-13: Supabase tables, step 1: created the `profiles` table in the Mobile App project (supabase/profiles.sql). Applied with the user's OK and checked: 3 users, 3 profile rows, row-level security on, 3 policies, sign-up trigger in place. 
+- 2026-12-13: Supabase tables, step 1b: the profile name now loads from and saves to the `profiles` table. The photo stays on the device. Saving waits for Supabase, the button is disabled while saving, and a failed save shows "We couldn't save your profile..." and keeps the old name. Tested on the web with fake responses: name loads from the table, save sends the user id and name, failed save shows the error. Not yet tested against the real table.
 - 2026-12-13: Google sign-in code: `signInWithGoogle` (web redirects the page; phone opens an in-app browser and finishes with the code), friendly Google errors, shared `GoogleSignInButton` ("or" divider + button) on Login and Register. Checked on the web: the button sends the browser to Supabase, which answers "provider is not enabled" because Google is not turned on yet.
 - 2026-12-13: Profile: Save Changes is disabled until the name or photo is different from what is saved, and goes back to disabled after saving. The Done button was removed; the "saved" message stays. Tested on the web.
 - 2026-12-13: Empty states sat too low on a phone (the status bar and header take more room at the top than the bottom has). First tried a component that measures itself, which was far too complicated and unreliable, so it was removed. Now `EmptyState` just has `paddingBottom: 40` to lift the content a little. Needs a look on the phone; adjust the number if it still looks off.
@@ -23,7 +24,8 @@ Last updated: 2026-12-13. Newest information first inside each section.
 ## Next
 1. Try resend confirmation and Change Password with a real account (watch the Supabase email limit).
 2. Turn on Google in Google Cloud and Supabase (user), then test Google sign-in on web and on the phone.
-3. Then decide: Supabase tables, product descriptions, app icon, tests.
+3. Supabase tables, next ones: addresses, wishlist, orders, saved payment methods, bag (one at a time). Then the Google login for registered users only.
+4. Then decide: product descriptions, app icon, tests.
 
 ## Problems and open items
 - `Alert.alert` does nothing in the web build. Screens that must work on the web show messages on the screen instead. Still using `Alert.alert`: the photo picker error on Profile, and the sign-out error on the Account screen.
