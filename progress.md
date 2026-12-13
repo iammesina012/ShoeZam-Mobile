@@ -3,6 +3,7 @@
 Last updated: 2026-12-13. Newest information first inside each section.
 
 ## Done
+- 2026-12-13: Profile: Save Changes is disabled until the name or photo is different from what is saved, and goes back to disabled after saving. The Done button was removed; the "saved" message stays. Tested on the web.
 - 2026-12-13: Empty states sat too low on a phone (the status bar and header take more room at the top than the bottom has). First tried a component that measures itself, which was far too complicated and unreliable, so it was removed. Now `EmptyState` just has `paddingBottom: 40` to lift the content a little. Needs a look on the phone; adjust the number if it still looks off.
 - 2026-12-13: Empty states made consistent. Checked every empty state in the app: 5 used the shared `EmptyState`, 8 were hand-built and 4 of those sat near the top instead of the middle (Shop, Brand with filters, Search, Edit Address not found). All now use `EmptyState`, with an icon, a title and a message, and the old copied styles were removed. Measured in the web build: gap above equals gap below on every screen checked.
 - 2026-12-13: Fixed Change Password bug found in real testing: after the first change the button stayed "Done", so the second press just went back to Account. Typing in either field now switches it back to "Update Password". Tested two changes in a row on the web.
