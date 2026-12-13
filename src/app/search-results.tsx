@@ -1,4 +1,5 @@
 import { PRODUCTS } from "@/data/products";
+import EmptyState from "@/components/EmptyState";
 import SearchBar from "@/components/SearchBar";
 import CatalogControls from "@/components/CatalogControls";
 import ProductGrid from "@/components/ProductGrid";
@@ -88,20 +89,20 @@ export default function SearchResults() {
         onSortChange={setSortOption}
       />
 
-      <ScrollView showsVerticalScrollIndicator={false}>
-        {/* Product Catalog */}
-        <View style={styles.productCatalogSection}>
-          <ProductGrid products={sortedProducts} style={styles.productGrid} />
-          {sortedProducts.length === 0 && (
-            <View style={styles.emptyState}>
-              <Text style={styles.emptyTitle}>No products found</Text>
-              <Text style={styles.emptyMessage}>
-                Try a different product name or brand.
-              </Text>
-            </View>
-          )}
-        </View>
-      </ScrollView>
+      {sortedProducts.length > 0 ? (
+        <ScrollView showsVerticalScrollIndicator={false}>
+          {/* Product Catalog */}
+          <View style={styles.productCatalogSection}>
+            <ProductGrid products={sortedProducts} style={styles.productGrid} />
+          </View>
+        </ScrollView>
+      ) : (
+        <EmptyState
+          icon="search-outline"
+          title="No products found"
+          message="Try a different product name or brand."
+        />
+      )}
 
     </SafeAreaView>
   );
