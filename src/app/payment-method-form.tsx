@@ -52,6 +52,8 @@ export default function PaymentMethodForm() {
   );
   const [identifier, setIdentifier] = useState("");
   const [showValidationErrors, setShowValidationErrors] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const isEditing = methodId !== undefined;
 
   if (
@@ -90,7 +92,7 @@ export default function PaymentMethodForm() {
   const hasIdentifierError =
     showValidationErrors && !isValidIdentifier(selectedProvider, identifier);
 
-  function savePaymentMethod() {
+  async function savePaymentMethod() {
     setShowValidationErrors(true);
 
     if (
@@ -107,13 +109,24 @@ export default function PaymentMethodForm() {
       maskedIdentifier: maskIdentifier(selectedProvider, identifier),
     };
 
-    if (methodBeingEdited) {
-      updateSavedPaymentMethod(methodBeingEdited.id, updatedMethod);
-    } else {
-      addSavedPaymentMethod(updatedMethod);
-    }
+    setSaveError(null);
+    setIsSaving(true);
 
-    router.back();
+    try {
+      if (methodBeingEdited) {
+        await updateSavedPaymentMethod(methodBeingEdited.id, updatedMethod);
+      } else {
+        await addSavedPaymentMethod(updatedMethod);
+      }
+
+      router.back();
+    } catch (error) {
+      console.error("Unable to save the payment method:", error);
+      setSaveError(
+        "We couldn’t save your payment method. Check your internet connection and try again.",
+      );
+      setIsSaving(false);
+    }
   }
 
   return (
@@ -201,10 +214,17 @@ export default function PaymentMethodForm() {
         </ScrollView>
 
         <SafeAreaView edges={["bottom"]} style={styles.footer}>
+          {saveError ? (
+            <Text accessibilityRole="alert" style={styles.saveError}>
+              {saveError}
+            </Text>
+          ) : null}
           <TouchableOpacity
             accessibilityRole="button"
+            accessibilityState={{ disabled: isSaving }}
+            disabled={isSaving}
             onPress={savePaymentMethod}
-            style={styles.saveButton}
+            style={[styles.saveButton, isSaving && styles.saveButtonDisabled]}
           >
             <Text style={styles.saveButtonText}>
               {isEditing ? "Save Changes" : "Save Payment Method"}

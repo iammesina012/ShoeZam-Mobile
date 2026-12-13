@@ -23,13 +23,24 @@ export default function PaymentMethods() {
     id: string;
     provider: PaymentProvider;
   } | null>(null);
+  const [removeError, setRemoveError] = useState<string | null>(null);
 
-  function removeSelectedPaymentMethod() {
-    if (paymentMethodToRemove) {
-      removeSavedPaymentMethod(paymentMethodToRemove.id);
-    }
-
+  async function removeSelectedPaymentMethod() {
+    const method = paymentMethodToRemove;
     setPaymentMethodToRemove(null);
+
+    if (!method) return;
+
+    setRemoveError(null);
+
+    try {
+      await removeSavedPaymentMethod(method.id);
+    } catch (error) {
+      console.error("Unable to remove the payment method:", error);
+      setRemoveError(
+        "We couldn’t remove your payment method. Check your internet connection and try again.",
+      );
+    }
   }
 
   return (
@@ -124,6 +135,11 @@ export default function PaymentMethods() {
           </ScrollView>
 
           <SafeAreaView edges={["bottom"]} style={styles.footer}>
+            {removeError ? (
+              <Text accessibilityRole="alert" style={styles.removeError}>
+                {removeError}
+              </Text>
+            ) : null}
             <TouchableOpacity
               accessibilityRole="button"
               onPress={() => router.push("/add-payment-method")}

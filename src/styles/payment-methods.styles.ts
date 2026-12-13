@@ -72,6 +72,13 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 8,
   },
+  removeError: {
+    color: COLORS.accent,
+    fontSize: 13,
+    lineHeight: 18,
+    textAlign: "center",
+    marginBottom: 12,
+  },
   addButtonText: {
     color: COLORS.background,
     fontSize: 15,

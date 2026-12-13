@@ -68,6 +68,16 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  saveButtonDisabled: {
+    opacity: 0.6,
+  },
+  saveError: {
+    color: COLORS.accent,
+    fontSize: 13,
+    lineHeight: 18,
+    textAlign: "center",
+    marginBottom: 12,
+  },
   saveButtonText: {
     color: COLORS.background,
     fontSize: 15,
