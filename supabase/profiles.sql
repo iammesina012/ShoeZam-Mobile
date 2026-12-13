@@ -34,6 +34,12 @@ create policy "Users can update their own profile"
   using (auth.uid() = id)
   with check (auth.uid() = id);
 
+-- Permissions: this project does not hand them out automatically. Without these
+-- lines every request fails with "permission denied". Only signed-in users get
+-- access, and the row-level security rules above still limit them to their own rows.
+revoke all on public.profiles from anon, authenticated;
+grant select, insert, update on public.profiles to authenticated;
+
 -- 3. A profile row is created automatically whenever someone signs up
 --    (by email or with Google). The name comes from the sign-up form
 --    ("full_name") or from Google ("name").

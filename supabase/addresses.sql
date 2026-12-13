@@ -44,3 +44,9 @@ create policy "Users can update their own addresses"
   to authenticated
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
+
+-- Permissions: this project does not hand them out automatically. Without these
+-- lines every request fails with "permission denied". Only signed-in users get
+-- access, and the row-level security rules above still limit them to their own rows.
+revoke all on public.addresses from anon, authenticated;
+grant select, insert, update on public.addresses to authenticated;
