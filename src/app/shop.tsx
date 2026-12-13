@@ -1,4 +1,5 @@
 import CatalogControls from "@/components/CatalogControls";
+import EmptyState from "@/components/EmptyState";
 import Header from "@/components/Header";
 import ProductGrid from "@/components/ProductGrid";
 import { PRODUCTS } from "@/data/products";
@@ -7,7 +8,7 @@ import { styles } from "@/styles/catalog.styles";
 import { CATALOG_SORT_OPTIONS } from "@/utils/catalog";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { ScrollView, Text, View } from "react-native";
+import { ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function ShopAll() {
@@ -42,17 +43,17 @@ export default function ShopAll() {
         onSortChange={setSortOption}
       />
 
-      <ScrollView showsVerticalScrollIndicator={false}>
-        {sortedProducts.length > 0 ? (
+      {sortedProducts.length > 0 ? (
+        <ScrollView showsVerticalScrollIndicator={false}>
           <ProductGrid products={sortedProducts} style={styles.productGrid} />
-        ) : (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyMessage}>
-              No products match your filters.
-            </Text>
-          </View>
-        )}
-      </ScrollView>
+        </ScrollView>
+      ) : (
+        <EmptyState
+          icon="search-outline"
+          title="No products found"
+          message="No products match your filters. Try changing or clearing them."
+        />
+      )}
     </SafeAreaView>
   );
 }
