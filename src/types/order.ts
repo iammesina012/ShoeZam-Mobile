@@ -30,6 +30,7 @@ export type NewOrder = Pick<Order, "paymentMethod" | "items" | "total">;
 
 export type OrderContextType = {
   orders: Order[];
-  createOrder: (order: NewOrder) => void;
+  // saves the order to Supabase; throws if the save fails.
+  createOrder: (order: NewOrder) => Promise<void>;
   persistence: PersistenceState;
 };

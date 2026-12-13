@@ -1,27 +1,162 @@
-import type { NewOrder, Order, OrderContextType } from "@/types";
-import { usePersistentState } from "@/hooks/usePersistentState";
-import { useUserStorageKey } from "@/hooks/useUserStorageKey";
-import { restoreOrders } from "@/utils/restore";
-import { createContext, useContext, type ReactNode } from "react";
+import { useAuth } from "@/context/AuthContext";
+import { PRODUCTS } from "@/data/products";
+import { getSupabaseClient } from "@/lib/supabase";
+import type {
+  NewOrder,
+  Order,
+  OrderContextType,
+  OrderStatus,
+  PersistenceState,
+} from "@/types";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
 
 const OrderContext = createContext<OrderContextType | undefined>(undefined);
-const STORAGE_KEY = "shoezam:orders:v1";
+
+// Rows of the Supabase "orders" and "order_items" tables.
+type OrderItemRow = {
+  product_id: string;
+  product_name: string;
+  color: string;
+  size: string;
+  quantity: number;
+  unit_price: number;
+};
+
+type OrderRow = {
+  id: string;
+  status: OrderStatus;
+  payment_method: string;
+  total: number;
+  created_at: string;
+  order_items?: OrderItemRow[];
+};
+
+const ORDER_COLUMNS =
+  "id, status, payment_method, total, created_at, order_items(product_id, product_name, color, size, quantity, unit_price)";
+
+// The pictures are files inside the app, so an item only stores its product
+// id and the picture is looked up again here.
+function getProductImage(productId: string) {
+  return (
+    PRODUCTS.find((product) => product.id === productId)?.image ??
+    PRODUCTS[0].image
+  );
+}
+
+// Orders show a short number made from the start of the id, like SZ-3F9A12BC.
+function toOrder(row: OrderRow, items: OrderItemRow[]): Order {
+  return {
+    id: `SZ-${row.id.slice(0, 8).toUpperCase()}`,
+    date: row.created_at,
+    status: row.status,
+    paymentMethod: row.payment_method,
+    total: Number(row.total),
+    items: items.map((item) => ({
+      productId: item.product_id,
+      productName: item.product_name,
+      image: getProductImage(item.product_id),
+      color: item.color,
+      size: item.size,
+      quantity: item.quantity,
+      unitPrice: Number(item.unit_price),
+    })),
+  };
+}
+
+type OrderLoad = { userId: string | null; status: "ready" | "error" };
 
 export function OrderProvider({ children }: { children: ReactNode }) {
-  const storageKey = useUserStorageKey(STORAGE_KEY);
-  const {
-    value: orders,
-    setValue: setOrders,
-    persistence,
-  } = usePersistentState<Order[]>(storageKey, [], restoreOrders);
+  const { session } = useAuth();
+  const userId = session?.user.id ?? null;
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [orderLoad, setOrderLoad] = useState<OrderLoad>({
+    userId: null,
+    status: "ready",
+  });
+  const [loadAttempt, setLoadAttempt] = useState(0);
 
-  function createOrder(order: NewOrder) {
-    const newOrder: Order = {
-      ...order,
-      id: `SZ-${Date.now()}`,
-      date: new Date().toISOString(),
-      status: "placed",
+  useEffect(() => {
+    if (!userId) return;
+
+    let isActive = true;
+
+    async function loadOrders() {
+      const { data, error } = await getSupabaseClient()
+        .from("orders")
+        .select(ORDER_COLUMNS)
+        .order("created_at", { ascending: false });
+
+      if (!isActive) return;
+
+      if (error) {
+        console.error("Unable to load the orders from Supabase:", error);
+        setOrderLoad({ userId, status: "error" });
+        return;
+      }
+
+      setOrders(
+        (data as OrderRow[]).map((row) => toOrder(row, row.order_items ?? [])),
+      );
+      setOrderLoad({ userId, status: "ready" });
+    }
+
+    void loadOrders();
+
+    return () => {
+      isActive = false;
     };
+  }, [userId, loadAttempt]);
+
+  // Loading until the orders of the signed-in user have been fetched.
+  const orderStatus = !userId
+    ? "ready"
+    : orderLoad.userId === userId
+      ? orderLoad.status
+      : "loading";
+
+  const persistence: PersistenceState = {
+    status: orderStatus,
+    error: orderStatus === "error" ? "load" : null,
+    retry: () => {
+      setOrderLoad({ userId: null, status: "ready" });
+      setLoadAttempt((attempt) => attempt + 1);
+    },
+  };
+
+  // Placing an order is done by the database function place_order, which saves
+  // the order and its items together. It throws if that fails.
+  async function createOrder(order: NewOrder) {
+    const { data, error } = await getSupabaseClient().rpc("place_order", {
+      p_payment_method: order.paymentMethod,
+      p_items: order.items.map((item) => ({
+        product_id: item.productId,
+        product_name: item.productName,
+        color: item.color,
+        size: item.size,
+        quantity: item.quantity,
+        unit_price: item.unitPrice,
+      })),
+    });
+
+    if (error) throw error;
+
+    const newOrder = toOrder(
+      data as OrderRow,
+      order.items.map((item) => ({
+        product_id: item.productId,
+        product_name: item.productName,
+        color: item.color,
+        size: item.size,
+        quantity: item.quantity,
+        unit_price: item.unitPrice,
+      })),
+    );
 
     setOrders((currentOrders) => [newOrder, ...currentOrders]);
   }
