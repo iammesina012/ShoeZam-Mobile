@@ -13,7 +13,9 @@ export default function ProductCard({
   return (
     <Pressable
       accessibilityLabel={`${product.name}, ${formatCurrency(product.price)}`}
-      accessibilityRole="button"
+      // a link, not a button: the card opens the product page, and the wishlist
+      // heart inside it is the real button (a button can't contain a button on web).
+      accessibilityRole="link"
       style={styles.productCard}
       onPress={onPress}
     >
