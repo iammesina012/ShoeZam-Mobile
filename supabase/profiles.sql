@@ -8,6 +8,8 @@
 create table if not exists public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
   full_name text not null default '',
+  -- false for a Google user who has not registered yet (see registered.sql).
+  registered boolean not null default false,
   created_at timestamptz not null default now()
 );
 
@@ -50,14 +52,15 @@ security definer
 set search_path = ''
 as $$
 begin
-  insert into public.profiles (id, full_name)
+  insert into public.profiles (id, full_name, registered)
   values (
     new.id,
     coalesce(
       new.raw_user_meta_data ->> 'full_name',
       new.raw_user_meta_data ->> 'name',
       ''
-    )
+    ),
+    coalesce(new.raw_app_meta_data ->> 'provider', '') = 'email'
   )
   on conflict (id) do nothing;
   return new;
@@ -70,9 +73,10 @@ create trigger on_auth_user_created
   for each row execute function public.handle_new_user();
 
 -- 4. Give a profile row to the users who signed up before this table existed.
-insert into public.profiles (id, full_name)
+insert into public.profiles (id, full_name, registered)
 select
   id,
-  coalesce(raw_user_meta_data ->> 'full_name', raw_user_meta_data ->> 'name', '')
+  coalesce(raw_user_meta_data ->> 'full_name', raw_user_meta_data ->> 'name', ''),
+  true
 from auth.users
 on conflict (id) do nothing;
