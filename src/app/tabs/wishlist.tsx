@@ -94,7 +94,6 @@ export default function Wishlist() {
         ) : wishlistedProducts.length === 0 ? (
           <EmptyState
             icon="heart-outline"
-            iconSize={56}
             title={`No ${selectedBrandName} shoes saved yet`}
             message="Try another brand or view all your wishlist items."
             actionLabel="Show All"
