@@ -3,6 +3,8 @@
 Last updated: 2026-12-13. Newest information first inside each section.
 
 ## Done
+- 2026-12-13: Supabase tables, step 3: `wishlist` table created (supabase/wishlist.sql, with the permission lines this time), applied with the user's OK and checked (RLS on, 3 policies, signed-in users can select/insert/delete, anon nothing). The app loads the hearts from it; tapping a heart changes it at once and saves in the background, and a failed save puts the heart back and shows a toast with a warning icon. Old hearts saved on the phone are not copied. Tested on the web with fake responses. Not yet tested against the real table.
+- 2026-12-13: Found with a real account that the `profiles` and `addresses` tables gave "permission denied" (403): this project does not grant table permissions by itself. Fixed with grant/revoke lines (also added to the SQL files). The error screen now says "We couldn't load your account. Check your internet connection and try again." Adding an address works against the real table.
 - 2026-12-13: Supabase tables, step 2: `addresses` table created (supabase/addresses.sql), applied with the user's OK and checked (RLS on, 3 policies, 11 columns). The app now loads addresses from it and add/edit wait for the save and show an error if it fails. Which address is selected for checkout stays on the device. Old addresses saved on the phone are not copied over. Tested on the web with fake responses: list loads from the table, add (also after a failed try) and edit send the right data. Not yet tested against the real table.
 - 2026-12-13: Supabase tables, step 1: created the `profiles` table in the Mobile App project (supabase/profiles.sql). Applied with the user's OK and checked: 3 users, 3 profile rows, row-level security on, 3 policies, sign-up trigger in place. 
 - 2026-12-13: Supabase tables, step 1b: the profile name now loads from and saves to the `profiles` table. The photo stays on the device. Saving waits for Supabase, the button is disabled while saving, and a failed save shows "We couldn't save your profile..." and keeps the old name. Tested on the web with fake responses: name loads from the table, save sends the user id and name, failed save shows the error. Not yet tested against the real table.
@@ -25,7 +27,7 @@ Last updated: 2026-12-13. Newest information first inside each section.
 ## Next
 1. Try resend confirmation and Change Password with a real account (watch the Supabase email limit).
 2. Turn on Google in Google Cloud and Supabase (user), then test Google sign-in on web and on the phone.
-3. Supabase tables, next ones: wishlist, orders, saved payment methods, bag (one at a time). Then the Google login for registered users only.
+3. Supabase tables, next ones: orders, saved payment methods, bag (one at a time). Then the Google login for registered users only.
 4. Then decide: product descriptions, app icon, tests.
 
 ## Problems and open items
