@@ -5,7 +5,6 @@ import type {
   OrderItem,
   OrderStatus,
   SavedPaymentMethod,
-  ShippingAddress,
 } from "@/types";
 
 // These functions check data read from device storage. Anything with the
@@ -54,35 +53,8 @@ export function restoreWishlistIds(storedValue: unknown): string[] {
   return restoreList(storedValue, isString);
 }
 
-function isShippingAddress(item: unknown): item is ShippingAddress {
-  return (
-    isRecord(item) &&
-    isString(item.id) &&
-    isString(item.fullName) &&
-    isString(item.phoneNumber) &&
-    isString(item.addressLine1) &&
-    isString(item.addressLine2) &&
-    isString(item.city) &&
-    isString(item.province) &&
-    isString(item.barangay) &&
-    isString(item.postalCode)
-  );
-}
-
-export function restoreAddressData(storedValue: unknown): {
-  addresses: ShippingAddress[];
-  selectedAddressId: string | null;
-} {
-  if (!isRecord(storedValue)) {
-    return { addresses: [], selectedAddressId: null };
-  }
-
-  const addresses = restoreList(storedValue.addresses, isShippingAddress);
-  const selectedAddressId = isString(storedValue.selectedAddressId)
-    ? storedValue.selectedAddressId
-    : null;
-
-  return { addresses, selectedAddressId };
+export function restoreSelectedAddressId(storedValue: unknown): string | null {
+  return isString(storedValue) ? storedValue : null;
 }
 
 function isOrderItem(item: unknown): item is OrderItem {

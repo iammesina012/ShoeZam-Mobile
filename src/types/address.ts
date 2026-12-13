@@ -18,8 +18,12 @@ export type AddressContextType = {
   addresses: ShippingAddress[];
   selectedAddressId: string | null;
   selectedAddress: ShippingAddress | null;
-  addAddress: (address: ShippingAddressInput) => void;
-  updateAddress: (addressId: string, address: ShippingAddressInput) => void;
+  // add and update save to Supabase and throw if the save fails.
+  addAddress: (address: ShippingAddressInput) => Promise<void>;
+  updateAddress: (
+    addressId: string,
+    address: ShippingAddressInput,
+  ) => Promise<void>;
   selectAddress: (addressId: string) => void;
   persistence: PersistenceState;
 };
