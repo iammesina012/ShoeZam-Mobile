@@ -1,5 +1,6 @@
 import AddressSummary from "@/components/AddressSummary";
 import CheckoutHeader from "@/components/CheckoutHeader";
+import EmptyState from "@/components/EmptyState";
 import { useAddress } from "@/context/AddressContext";
 import { styles } from "@/styles/checkout.styles";
 import { COLORS } from "@/theme/colors";
@@ -31,17 +32,11 @@ export default function MyAddresses() {
         showsVerticalScrollIndicator={false}
       >
         {addresses.length === 0 ? (
-          <View style={styles.emptyState}>
-            <Ionicons
-              name="location-outline"
-              size={80}
-              color={COLORS.secondary}
-            />
-            <Text style={styles.emptyTitle}>No addresses yet</Text>
-            <Text style={styles.emptyMessage}>
-              Add an address to make checkout easier.
-            </Text>
-          </View>
+          <EmptyState
+            icon="location-outline"
+            title="No addresses yet"
+            message="Add an address to make checkout easier."
+          />
         ) : (
           addresses.map((address) => (
             <View key={address.id} style={styles.addressCard}>
