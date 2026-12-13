@@ -1,4 +1,5 @@
 import AuthField from "@/components/AuthField";
+import GoogleSignInButton from "@/components/GoogleSignInButton";
 import AuthModeSwitch from "@/components/AuthModeSwitch";
 import { getFriendlyAuthError } from "@/utils/authErrors";
 import { EMAIL_PATTERN } from "@/utils/validation";
@@ -142,6 +143,8 @@ export default function Login() {
                 {isSubmitting ? "Signing In..." : "Sign In"}
               </Text>
             </Pressable>
+
+            <GoogleSignInButton onError={setAuthError} />
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
