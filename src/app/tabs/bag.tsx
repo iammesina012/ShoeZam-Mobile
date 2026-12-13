@@ -23,8 +23,24 @@ export default function Bag() {
   const [selectedItemToRemove, setSelectedItemToRemove] =
     useState<BagItem | null>(null);
 
+  const [bagError, setBagError] = useState<string | null>(null);
+
   const { bagItems, increaseQuantity, decreaseQuantity, removeFromBag } =
     useBag();
+
+  // Runs one bag change. If saving it fails, a message is shown instead of nothing.
+  async function changeBag(change: () => Promise<void>) {
+    setBagError(null);
+
+    try {
+      await change();
+    } catch (error) {
+      console.error("Unable to update the bag:", error);
+      setBagError(
+        "We couldn’t update your bag. Check your internet connection and try again.",
+      );
+    }
+  }
   // items whose product no longer exists are left out of the lines and total.
   const bagLines = getBagLines(bagItems);
   const isBagEmpty = bagLines.length === 0;
@@ -48,11 +64,8 @@ export default function Bag() {
         }}
         onConfirm={() => {
           if (selectedItemToRemove) {
-            removeFromBag(
-              selectedItemToRemove.productId,
-              selectedItemToRemove.color,
-              selectedItemToRemove.size,
-            );
+            const { productId, color, size } = selectedItemToRemove;
+            void changeBag(() => removeFromBag(productId, color, size));
           }
           setIsRemoveModalVisible(false);
           setSelectedItemToRemove(null);
@@ -76,10 +89,14 @@ export default function Bag() {
                 key={`${line.item.productId}-${line.item.color}-${line.item.size}`}
                 line={line}
                 onIncrease={(item) =>
-                  increaseQuantity(item.productId, item.color, item.size)
+                  void changeBag(() =>
+                    increaseQuantity(item.productId, item.color, item.size),
+                  )
                 }
                 onDecrease={(item) =>
-                  decreaseQuantity(item.productId, item.color, item.size)
+                  void changeBag(() =>
+                    decreaseQuantity(item.productId, item.color, item.size),
+                  )
                 }
                 onRequestRemove={(item) => {
                   setSelectedItemToRemove(item);
@@ -91,6 +108,11 @@ export default function Bag() {
 
           {/* Bottom Summary */}
           <View style={styles.summary}>
+            {bagError ? (
+              <Text accessibilityRole="alert" style={styles.bagError}>
+                {bagError}
+              </Text>
+            ) : null}
             <View style={styles.totalRow}>
               <View>
                 <Text style={styles.totalLabel}>Total price</Text>

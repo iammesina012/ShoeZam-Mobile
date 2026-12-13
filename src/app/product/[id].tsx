@@ -33,6 +33,8 @@ export default function ProductDetails() {
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
   const [showOptionsError, setShowOptionsError] = useState(false);
   const [showAddedModal, setShowAddedModal] = useState(false);
+  const [isAdding, setIsAdding] = useState(false);
+  const [addError, setAddError] = useState<string | null>(null);
 
   // Find the product for this route
   const product = PRODUCTS.find((shoe) => shoe.id === id);
@@ -52,14 +54,26 @@ export default function ProductDetails() {
   const productId = product.id;
 
   // Button handlers
-  function handleAddToBag() {
+  async function handleAddToBag() {
     if (!selectedColor || !selectedSize) {
       setShowOptionsError(true);
       return;
     }
 
-    addToBag(productId, selectedColor, selectedSize);
-    setShowAddedModal(true);
+    setAddError(null);
+    setIsAdding(true);
+
+    try {
+      await addToBag(productId, selectedColor, selectedSize);
+      setShowAddedModal(true);
+    } catch (error) {
+      console.error("Unable to add the product to the bag:", error);
+      setAddError(
+        "We couldn’t add this to your bag. Check your internet connection and try again.",
+      );
+    } finally {
+      setIsAdding(false);
+    }
   }
 
   function handleViewBag() {
@@ -157,8 +171,14 @@ export default function ProductDetails() {
       </ScrollView>
 
       <SafeAreaView edges={["bottom"]} style={styles.addToBagFooter}>
+        {addError ? (
+          <Text accessibilityRole="alert" style={styles.addToBagError}>
+            {addError}
+          </Text>
+        ) : null}
         <TouchableOpacity
-          style={styles.addToBagButton}
+          style={[styles.addToBagButton, isAdding && { opacity: 0.6 }]}
+          disabled={isAdding}
           onPress={handleAddToBag}
         >
           <Ionicons name="bag-outline" size={24} color={COLORS.background} />

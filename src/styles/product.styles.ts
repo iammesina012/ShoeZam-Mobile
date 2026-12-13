@@ -141,6 +141,14 @@ export const styles = StyleSheet.create({
   addToBagFooter: {
     backgroundColor: COLORS.background,
   },
+  addToBagError: {
+    color: COLORS.accent,
+    fontSize: 13,
+    lineHeight: 18,
+    textAlign: "center",
+    marginHorizontal: 20,
+    marginTop: 10,
+  },
   // ---------- Add to Bag Confirmation Modal ----------
   addedModalOverlay: {
     position: "absolute",

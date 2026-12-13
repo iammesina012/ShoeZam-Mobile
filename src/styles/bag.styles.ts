@@ -120,6 +120,13 @@ export const styles = StyleSheet.create({
     color: COLORS.accent,
   },
 
+  bagError: {
+    color: COLORS.accent,
+    fontSize: 13,
+    lineHeight: 18,
+    textAlign: "center",
+    marginBottom: 12,
+  },
   checkoutButton: {
     backgroundColor: COLORS.accent,
     borderRadius: 4,
