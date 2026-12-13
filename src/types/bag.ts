@@ -9,10 +9,23 @@ export type BagItem = {
 
 export type BagContextType = {
   bagItems: BagItem[];
-  addToBag: (productId: string, color: string, size: string) => void;
-  increaseQuantity: (productId: string, color: string, size: string) => void;
-  decreaseQuantity: (productId: string, color: string, size: string) => void;
-  removeFromBag: (productId: string, color: string, size: string) => void;
+  // These save to Supabase and throw if the save fails.
+  addToBag: (productId: string, color: string, size: string) => Promise<void>;
+  increaseQuantity: (
+    productId: string,
+    color: string,
+    size: string,
+  ) => Promise<void>;
+  decreaseQuantity: (
+    productId: string,
+    color: string,
+    size: string,
+  ) => Promise<void>;
+  removeFromBag: (
+    productId: string,
+    color: string,
+    size: string,
+  ) => Promise<void>;
   clearBag: () => void;
   persistence: PersistenceState;
 };

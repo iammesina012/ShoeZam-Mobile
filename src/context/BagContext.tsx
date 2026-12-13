@@ -1,11 +1,26 @@
-import type { BagContextType, BagItem } from "@/types";
-import { usePersistentState } from "@/hooks/usePersistentState";
-import { useUserStorageKey } from "@/hooks/useUserStorageKey";
-import { restoreBagItems } from "@/utils/restore";
-import { createContext, useContext, type ReactNode } from "react";
+import { useAuth } from "@/context/AuthContext";
+import { getSupabaseClient } from "@/lib/supabase";
+import type { BagContextType, BagItem, PersistenceState } from "@/types";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
 const BagContext = createContext<BagContextType | undefined>(undefined);
-const STORAGE_KEY = "shoezam:bag:v1";
+
+// A row of the Supabase "bag_items" table.
+type BagRow = {
+  product_id: string;
+  color: string;
+  size: string;
+  quantity: number;
+};
+
+type BagLoad = { userId: string | null; status: "ready" | "error" };
 
 // a bag item is identified by its product, color, and size together.
 function isSameBagItem(
@@ -20,63 +35,163 @@ function isSameBagItem(
 }
 
 export function BagProvider({ children }: { children: ReactNode }) {
-  const storageKey = useUserStorageKey(STORAGE_KEY);
-  const {
-    value: bagItems,
-    setValue: setBagItems,
-    persistence,
-  } = usePersistentState<BagItem[]>(storageKey, [], restoreBagItems);
+  const { session } = useAuth();
+  const userId = session?.user.id ?? null;
+  const [bagItems, setBagItems] = useState<BagItem[]>([]);
+  // The newest bag, readable at any moment. Bag changes run one after another
+  // (see updateLine), so each one starts from the result of the one before.
+  const latestBag = useRef<BagItem[]>([]);
+  const updateQueue = useRef<Promise<unknown>>(Promise.resolve());
+  const [bagLoad, setBagLoad] = useState<BagLoad>({
+    userId: null,
+    status: "ready",
+  });
+  const [loadAttempt, setLoadAttempt] = useState(0);
 
-  function addToBag(productId: string, color: string, size: string) {
-    setBagItems((currentBagItems) => {
-      const isSameOption = (item: BagItem) =>
-        isSameBagItem(item, productId, color, size);
+  function showBag(items: BagItem[]) {
+    latestBag.current = items;
+    setBagItems(items);
+  }
 
-      // if this exact shoe option is already in the bag, increase its quantity.
-      if (currentBagItems.some(isSameOption)) {
-        return currentBagItems.map((item) =>
-          isSameOption(item) ? { ...item, quantity: item.quantity + 1 } : item,
-        );
+  useEffect(() => {
+    if (!userId) return;
+
+    let isActive = true;
+
+    async function loadBag() {
+      const { data, error } = await getSupabaseClient()
+        .from("bag_items")
+        .select("product_id, color, size, quantity")
+        .order("created_at", { ascending: true });
+
+      if (!isActive) return;
+
+      if (error) {
+        console.error("Unable to load the bag from Supabase:", error);
+        setBagLoad({ userId, status: "error" });
+        return;
       }
 
-      // otherwise add it with quantity 1.
-      return [...currentBagItems, { productId, color, size, quantity: 1 }];
-    });
+      showBag(
+        (data as BagRow[]).map((row) => ({
+          productId: row.product_id,
+          color: row.color,
+          size: row.size,
+          quantity: row.quantity,
+        })),
+      );
+      setBagLoad({ userId, status: "ready" });
+    }
+
+    void loadBag();
+
+    return () => {
+      isActive = false;
+    };
+  }, [userId, loadAttempt]);
+
+  // Loading until the bag of the signed-in user has been fetched.
+  const bagStatus = !userId
+    ? "ready"
+    : bagLoad.userId === userId
+      ? bagLoad.status
+      : "loading";
+
+  const persistence: PersistenceState = {
+    status: bagStatus,
+    error: bagStatus === "error" ? "load" : null,
+    retry: () => {
+      setBagLoad({ userId: null, status: "ready" });
+      setLoadAttempt((attempt) => attempt + 1);
+    },
+  };
+
+  // Changes one bag line: works out its new quantity, saves it to Supabase and
+  // only then shows it. A quantity of 0 removes the line. It throws if the
+  // save fails, and the bag stays as it was.
+  function updateLine(
+    productId: string,
+    color: string,
+    size: string,
+    getNewQuantity: (currentQuantity: number) => number,
+  ): Promise<void> {
+    const run = async () => {
+      const currentBag = latestBag.current;
+      const existing = currentBag.find((item) =>
+        isSameBagItem(item, productId, color, size),
+      );
+      const newQuantity = getNewQuantity(existing?.quantity ?? 0);
+
+      if (!existing && newQuantity <= 0) return;
+
+      const table = getSupabaseClient().from("bag_items");
+
+      if (newQuantity <= 0) {
+        const { error } = await table
+          .delete()
+          .eq("product_id", productId)
+          .eq("color", color)
+          .eq("size", size);
+
+        if (error) throw error;
+
+        showBag(
+          currentBag.filter(
+            (item) => !isSameBagItem(item, productId, color, size),
+          ),
+        );
+        return;
+      }
+
+      const { error } = await table.upsert(
+        { product_id: productId, color, size, quantity: newQuantity },
+        { onConflict: "user_id,product_id,color,size" },
+      );
+
+      if (error) throw error;
+
+      showBag(
+        existing
+          ? currentBag.map((item) =>
+              isSameBagItem(item, productId, color, size)
+                ? { ...item, quantity: newQuantity }
+                : item,
+            )
+          : [
+              ...currentBag,
+              { productId, color, size, quantity: newQuantity },
+            ],
+      );
+    };
+
+    const result = updateQueue.current.then(run);
+    // A failed change must not stop the changes queued after it.
+    updateQueue.current = result.catch(() => undefined);
+    return result;
+  }
+
+  function addToBag(productId: string, color: string, size: string) {
+    return updateLine(productId, color, size, (quantity) => quantity + 1);
   }
 
   function increaseQuantity(productId: string, color: string, size: string) {
-    setBagItems((currentBagItems) =>
-      currentBagItems.map((item) =>
-        isSameBagItem(item, productId, color, size)
-          ? { ...item, quantity: item.quantity + 1 }
-          : item,
-      ),
+    return updateLine(productId, color, size, (quantity) =>
+      quantity > 0 ? quantity + 1 : 0,
     );
   }
 
   function decreaseQuantity(productId: string, color: string, size: string) {
-    setBagItems((currentBagItems) =>
-      currentBagItems.flatMap((item) => {
-        if (!isSameBagItem(item, productId, color, size)) return [item];
-
-        // removing the last one takes the item out of the bag.
-        if (item.quantity <= 1) return [];
-
-        return [{ ...item, quantity: item.quantity - 1 }];
-      }),
-    );
+    return updateLine(productId, color, size, (quantity) => quantity - 1);
   }
 
   function removeFromBag(productId: string, color: string, size: string) {
-    setBagItems((currentBagItems) =>
-      currentBagItems.filter(
-        (item) => !isSameBagItem(item, productId, color, size),
-      ),
-    );
+    return updateLine(productId, color, size, () => 0);
   }
 
+  // Used after an order is placed. The database already emptied the bag when it
+  // saved the order (place_order), so this only clears the copy in the app.
   function clearBag() {
-    setBagItems([]);
+    showBag([]);
   }
 
   return (
