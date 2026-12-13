@@ -48,6 +48,8 @@ export default function Profile() {
     profile.fullName || getAccountFullName(session),
   );
   const [photoUri, setPhotoUri] = useState(profile.photoUri);
+  // true after saving, until the user edits something again.
+  const [isSaved, setIsSaved] = useState(false);
   const [showValidationErrors, setShowValidationErrors] = useState(false);
 
   const hasFullNameError = showValidationErrors && !fullName.trim();
@@ -63,6 +65,7 @@ export default function Profile() {
 
       if (!result.canceled) {
         setPhotoUri(result.assets[0].uri);
+        setIsSaved(false);
       }
     } catch (error) {
       console.error("Unable to select a profile photo:", error);
@@ -84,9 +87,8 @@ export default function Profile() {
       fullName: fullName.trim(),
       photoUri,
     });
-    Alert.alert("Profile saved", "Your changes have been saved.", [
-      { text: "OK", onPress: () => router.back() },
-    ]);
+    // Shown on the screen itself, because Alert.alert doesn't show on the web.
+    setIsSaved(true);
   }
 
   return (
@@ -141,7 +143,10 @@ export default function Profile() {
               <TextInput
                 accessibilityLabel="Full Name"
                 autoCapitalize="words"
-                onChangeText={setFullName}
+                onChangeText={(text) => {
+                  setFullName(text);
+                  setIsSaved(false);
+                }}
                 placeholder="Enter your full name"
                 placeholderTextColor={COLORS.secondary}
                 style={[styles.input, hasFullNameError && styles.inputError]}
@@ -164,16 +169,24 @@ export default function Profile() {
                 value={session?.user.email ?? ""}
               />
             </View>
+
+            {isSaved ? (
+              <Text accessibilityRole="alert" style={styles.successNotice}>
+                Your profile has been saved.
+              </Text>
+            ) : null}
           </View>
         </ScrollView>
 
         <SafeAreaView edges={["bottom"]} style={styles.footer}>
           <TouchableOpacity
             accessibilityRole="button"
-            onPress={saveProfile}
+            onPress={isSaved ? () => router.back() : saveProfile}
             style={styles.saveButton}
           >
-            <Text style={styles.saveButtonText}>Save Changes</Text>
+            <Text style={styles.saveButtonText}>
+              {isSaved ? "Done" : "Save Changes"}
+            </Text>
           </TouchableOpacity>
         </SafeAreaView>
       </KeyboardAvoidingView>
