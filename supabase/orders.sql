@@ -98,9 +98,13 @@ begin
     (item ->> 'unit_price')::numeric
   from jsonb_array_elements(p_items) as item;
 
+  -- The bag is emptied in the same step (bag.sql creates the bag_items table), so an
+  -- order can never be saved while its items are still sitting in the bag.
+  delete from public.bag_items where user_id = v_user_id;
+
   return v_order;
 end;
-$$;
+$;
 
 -- 5. Permissions: this project does not hand them out automatically.
 --    Signed-in users can read their orders and call place_order. Nobody else gets anything.
