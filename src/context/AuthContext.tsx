@@ -1,6 +1,7 @@
 import { getSupabaseClient, supabaseClient, supabaseConfigError } from "@/lib/supabase";
 import type { Session } from "@supabase/supabase-js";
 import * as Linking from "expo-linking";
+import * as WebBrowser from "expo-web-browser";
 import {
   createContext,
   useCallback,
@@ -32,6 +33,7 @@ type AuthContextValue = {
   isPasswordRecovery: boolean;
   updatePassword: (newPassword: string) => Promise<void>;
   exchangeCodeForSession: (code: string) => Promise<void>;
+  signInWithGoogle: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -190,6 +192,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (error) throw error;
   }, []);
 
+  const signInWithGoogle = useCallback(async () => {
+    const client = getSupabaseClient();
+    const redirectTo = Linking.createURL("auth/callback");
+    const isWeb = Platform.OS === "web";
+    const { data, error } = await client.auth.signInWithOAuth({
+      provider: "google",
+      // on a phone we open Google ourselves; on the web Supabase redirects the page.
+      options: { redirectTo, skipBrowserRedirect: !isWeb },
+    });
+
+    if (error) throw error;
+    // on the web the page leaves for Google and returns to the auth/callback screen.
+    if (isWeb) return;
+
+    const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+    // the user closed the browser without finishing.
+    if (result.type !== "success") return;
+
+    const { code, error_description: errorDescription } =
+      Linking.parse(result.url).queryParams ?? {};
+
+    if (typeof errorDescription === "string") throw new Error(errorDescription);
+    if (typeof code !== "string") throw new Error("Google sign-in did not finish.");
+
+    await exchangeCodeForSession(code);
+  }, [exchangeCodeForSession]);
+
   return (
     <AuthContext.Provider
       value={{
@@ -206,6 +235,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isPasswordRecovery,
         updatePassword,
         exchangeCodeForSession,
+        signInWithGoogle,
       }}
     >
       {children}
