@@ -85,9 +85,9 @@ export default function Account() {
           />
 
           <MenuItem
-            comingSoon
             icon="lock-closed-outline"
             label="Change Password"
+            onPress={() => router.push("/change-password")}
           />
 
           <MenuItem
