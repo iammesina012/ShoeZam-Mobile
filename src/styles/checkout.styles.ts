@@ -132,27 +132,6 @@ export const styles = StyleSheet.create({
   editButton: {
     padding: 8,
   },
-  emptyState: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 20,
-    paddingVertical: 48,
-  },
-  emptyTitle: {
-    color: COLORS.primary,
-    fontSize: 20,
-    fontWeight: "bold",
-    textAlign: "center",
-    marginTop: 16,
-  },
-  emptyMessage: {
-    color: COLORS.secondary,
-    fontSize: 14,
-    lineHeight: 20,
-    marginTop: 6,
-    textAlign: "center",
-  },
   addAddressButton: {
     minHeight: 52,
     borderRadius: 12,

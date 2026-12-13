@@ -12,7 +12,6 @@ import { StatusBar } from "expo-status-bar";
 import {
   ScrollView,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -137,20 +136,5 @@ const styles = StyleSheet.create({
     marginTop: 14,
     paddingHorizontal: 20,
     rowGap: 20,
-  },
-  emptyState: {
-    alignItems: "center",
-    paddingHorizontal: 20,
-    paddingVertical: 48,
-  },
-  emptyTitle: {
-    fontSize: 18,
-    fontWeight: "bold",
-    color: COLORS.primary,
-  },
-  emptyMessage: {
-    marginTop: 8,
-    color: COLORS.secondary,
-    textAlign: "center",
   },
 });

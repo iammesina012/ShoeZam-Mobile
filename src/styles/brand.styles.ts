@@ -14,15 +14,4 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 20,
     rowGap: 20,
   },
-  emptyState: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingHorizontal: 20,
-  },
-  emptyMessage: {
-    color: COLORS.secondary,
-    fontSize: 14,
-    textAlign: "center",
-  },
 });
