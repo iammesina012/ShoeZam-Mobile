@@ -87,7 +87,10 @@ export default function ChangePassword() {
               icon="lock-closed-outline"
               isPassword
               label="New Password"
-              onChangeText={setPassword}
+              onChangeText={(text) => {
+                setPassword(text);
+                setIsDone(false);
+              }}
               placeholder={`At least ${MIN_PASSWORD_LENGTH} characters`}
               returnKeyType="next"
               value={password}
@@ -101,7 +104,10 @@ export default function ChangePassword() {
               icon="lock-closed-outline"
               isPassword
               label="Confirm New Password"
-              onChangeText={setConfirmPassword}
+              onChangeText={(text) => {
+                setConfirmPassword(text);
+                setIsDone(false);
+              }}
               placeholder="Re-enter your new password"
               returnKeyType="done"
               value={confirmPassword}
