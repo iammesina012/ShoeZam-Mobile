@@ -1,14 +1,7 @@
 import { COLORS } from "@/theme/colors";
 import { Ionicons } from "@expo/vector-icons";
-import type { ComponentProps, ComponentRef } from "react";
-import { useRef, useState } from "react";
-import {
-  Pressable,
-  StyleSheet,
-  Text,
-  useWindowDimensions,
-  View,
-} from "react-native";
+import type { ComponentProps } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 type EmptyStateProps = {
   icon: ComponentProps<typeof Ionicons>["name"];
@@ -20,9 +13,7 @@ type EmptyStateProps = {
   onAction?: () => void;
 };
 
-// Icon, title and message for screens with nothing to show.
-// It is centered on the whole screen, not just the space under the header,
-// so the space above and below it looks equal on a phone.
+// Centered icon, title and message for screens with nothing to show.
 export default function EmptyState({
   icon,
   iconSize = 80,
@@ -31,24 +22,8 @@ export default function EmptyState({
   actionLabel,
   onAction,
 }: EmptyStateProps) {
-  const { height: windowHeight } = useWindowDimensions();
-  const containerRef = useRef<ComponentRef<typeof View>>(null);
-  // extra space at the bottom that pushes the content up to the screen's middle.
-  const [lift, setLift] = useState(0);
-
-  function centerOnScreen() {
-    containerRef.current?.measureInWindow((_x, y, _width, height) => {
-      const areaCenter = y + height / 2;
-      setLift(Math.max(0, Math.round((areaCenter - windowHeight / 2) * 2)));
-    });
-  }
-
   return (
-    <View
-      ref={containerRef}
-      onLayout={centerOnScreen}
-      style={[styles.container, { paddingBottom: lift }]}
-    >
+    <View style={styles.container}>
       <Ionicons name={icon} size={iconSize} color={COLORS.secondary} />
       <Text style={styles.title}>{title}</Text>
       <Text style={styles.message}>{message}</Text>
@@ -71,6 +46,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: 20,
+    // lifts the content a little, because the header above takes more room than the bottom.
+    paddingBottom: 40,
   },
   title: {
     fontSize: 20,
