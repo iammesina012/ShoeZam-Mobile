@@ -1,4 +1,5 @@
 import CheckoutHeader from "@/components/CheckoutHeader";
+import EmptyState from "@/components/EmptyState";
 import { firstParam } from "@/utils/route";
 import { useAddress } from "@/context/AddressContext";
 import { styles } from "@/styles/checkout.styles";
@@ -198,9 +199,13 @@ function AddressFormFields({ addressId }: { addressId?: string }) {
       >
         <StatusBar style="dark" />
         <CheckoutHeader title="Edit Address" />
-        <Text style={[styles.emptyMessage, { margin: 24 }]}>
-          This address could not be found.
-        </Text>
+        <EmptyState
+          icon="location-outline"
+          title="Address not found"
+          message="This address could not be found."
+          actionLabel="Back to Addresses"
+          onAction={() => router.back()}
+        />
       </SafeAreaView>
     );
   }
