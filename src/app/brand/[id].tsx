@@ -32,7 +32,7 @@ export default function BrandCollection() {
     <SafeAreaView edges={["top", "left", "right"]} style={styles.screen}>
       <StatusBar style="dark" />
       <Header
-        title={brand?.name ?? "Brand not found"}
+        title={brand?.name ?? "Brand"}
         centerTitle
         showBack
         showBag
