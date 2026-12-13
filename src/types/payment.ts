@@ -6,12 +6,13 @@ export type PaymentContextType = {
   selectedPaymentMethodId: PaymentMethodId;
   selectPaymentMethod: (paymentMethodId: PaymentMethodId) => void;
   savedPaymentMethods: SavedPaymentMethod[];
-  addSavedPaymentMethod: (method: NewSavedPaymentMethod) => void;
+  // These save to Supabase and throw if the save fails.
+  addSavedPaymentMethod: (method: NewSavedPaymentMethod) => Promise<void>;
   updateSavedPaymentMethod: (
     methodId: string,
     method: NewSavedPaymentMethod,
-  ) => void;
-  removeSavedPaymentMethod: (methodId: string) => void;
+  ) => Promise<void>;
+  removeSavedPaymentMethod: (methodId: string) => Promise<void>;
   persistence: PersistenceState;
 };
 

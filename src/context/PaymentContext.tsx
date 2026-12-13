@@ -1,19 +1,63 @@
+import { useAuth } from "@/context/AuthContext";
 import { usePersistentState } from "@/hooks/usePersistentState";
 import { useUserStorageKey } from "@/hooks/useUserStorageKey";
-import { restoreSavedPaymentMethods } from "@/utils/restore";
+import { getSupabaseClient } from "@/lib/supabase";
 import { PAYMENT_METHODS, type PaymentMethodId } from "@/data/paymentMethods";
+import type {
+  PaymentProvider as MethodProvider,
+  SavedPaymentCategory,
+} from "@/data/paymentProviders";
 import type {
   NewSavedPaymentMethod,
   PaymentContextType,
   PersistenceState,
   SavedPaymentMethod,
 } from "@/types";
-import { createContext, useContext, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
 
 const PaymentContext = createContext<PaymentContextType | undefined>(undefined);
 const STORAGE_KEY = "shoezam:payment-method:v1";
-const SAVED_METHODS_STORAGE_KEY = "shoezam:saved-payment-methods:v1";
 const DEFAULT_PAYMENT_METHOD_ID: PaymentMethodId = "cash-on-delivery";
+
+// A row of the Supabase "payment_methods" table. It only holds a masked
+// identifier, never a full card or account number.
+type PaymentMethodRow = {
+  id: string;
+  provider: MethodProvider;
+  category: SavedPaymentCategory;
+  account_name: string;
+  masked_identifier: string;
+};
+
+const PAYMENT_METHOD_COLUMNS =
+  "id, provider, category, account_name, masked_identifier";
+
+function toSavedMethod(row: PaymentMethodRow): SavedPaymentMethod {
+  return {
+    id: row.id,
+    provider: row.provider,
+    category: row.category,
+    accountName: row.account_name,
+    maskedIdentifier: row.masked_identifier,
+  };
+}
+
+function toRow(method: NewSavedPaymentMethod) {
+  return {
+    provider: method.provider,
+    category: method.category,
+    account_name: method.accountName,
+    masked_identifier: method.maskedIdentifier,
+  };
+}
+
+type SavedMethodsLoad = { userId: string | null; status: "ready" | "error" };
 
 function restorePaymentMethod(storedValue: unknown): PaymentMethodId {
   const savedMethod = PAYMENT_METHODS.find(
@@ -24,8 +68,11 @@ function restorePaymentMethod(storedValue: unknown): PaymentMethodId {
 }
 
 export function PaymentProvider({ children }: { children: ReactNode }) {
+  const { session } = useAuth();
+  const userId = session?.user.id ?? null;
   const storageKey = useUserStorageKey(STORAGE_KEY);
-  const savedMethodsStorageKey = useUserStorageKey(SAVED_METHODS_STORAGE_KEY);
+  // Which method is selected at checkout is a choice for this device only.
+  // The saved methods live in Supabase.
   const {
     value: selectedPaymentMethodId,
     setValue: setSelectedPaymentMethodId,
@@ -35,30 +82,68 @@ export function PaymentProvider({ children }: { children: ReactNode }) {
     DEFAULT_PAYMENT_METHOD_ID,
     restorePaymentMethod,
   );
-  const {
-    value: savedPaymentMethods,
-    setValue: setSavedPaymentMethods,
-    persistence: savedMethodsPersistence,
-  } = usePersistentState<SavedPaymentMethod[]>(
-    savedMethodsStorageKey,
-    [],
-    restoreSavedPaymentMethods,
-  );
+  const [savedPaymentMethods, setSavedPaymentMethods] = useState<
+    SavedPaymentMethod[]
+  >([]);
+  const [savedMethodsLoad, setSavedMethodsLoad] = useState<SavedMethodsLoad>({
+    userId: null,
+    status: "ready",
+  });
+  const [loadAttempt, setLoadAttempt] = useState(0);
+
+  useEffect(() => {
+    if (!userId) return;
+
+    let isActive = true;
+
+    async function loadSavedMethods() {
+      const { data, error } = await getSupabaseClient()
+        .from("payment_methods")
+        .select(PAYMENT_METHOD_COLUMNS)
+        .order("created_at", { ascending: false });
+
+      if (!isActive) return;
+
+      if (error) {
+        console.error("Unable to load the payment methods from Supabase:", error);
+        setSavedMethodsLoad({ userId, status: "error" });
+        return;
+      }
+
+      setSavedPaymentMethods((data as PaymentMethodRow[]).map(toSavedMethod));
+      setSavedMethodsLoad({ userId, status: "ready" });
+    }
+
+    void loadSavedMethods();
+
+    return () => {
+      isActive = false;
+    };
+  }, [userId, loadAttempt]);
+
+  // Loading until the saved methods of the signed-in user have been fetched.
+  const savedMethodsStatus = !userId
+    ? "ready"
+    : savedMethodsLoad.userId === userId
+      ? savedMethodsLoad.status
+      : "loading";
 
   const persistence: PersistenceState = {
     error:
-      selectedMethodPersistence.error ?? savedMethodsPersistence.error,
+      selectedMethodPersistence.error ??
+      (savedMethodsStatus === "error" ? "load" : null),
     status:
       selectedMethodPersistence.status === "error" ||
-      savedMethodsPersistence.status === "error"
+      savedMethodsStatus === "error"
         ? "error"
         : selectedMethodPersistence.status === "loading" ||
-            savedMethodsPersistence.status === "loading"
+            savedMethodsStatus === "loading"
           ? "loading"
           : "ready",
     retry() {
       selectedMethodPersistence.retry();
-      savedMethodsPersistence.retry();
+      setSavedMethodsLoad({ userId: null, status: "ready" });
+      setLoadAttempt((attempt) => attempt + 1);
     },
   };
 
@@ -73,30 +158,50 @@ export function PaymentProvider({ children }: { children: ReactNode }) {
     setSelectedPaymentMethodId(paymentMethodId);
   }
 
-  function addSavedPaymentMethod(method: NewSavedPaymentMethod) {
-    const savedMethod: SavedPaymentMethod = {
-      ...method,
-      id: `saved-payment-${Date.now()}`,
-    };
+  // Adding, updating and removing wait for Supabase and throw if it fails,
+  // so the screen can show an error instead of carrying on.
+  async function addSavedPaymentMethod(method: NewSavedPaymentMethod) {
+    const { data, error } = await getSupabaseClient()
+      .from("payment_methods")
+      .insert(toRow(method))
+      .select(PAYMENT_METHOD_COLUMNS)
+      .single();
 
-    setSavedPaymentMethods((currentMethods) => [savedMethod, ...currentMethods]);
+    if (error) throw error;
+
+    setSavedPaymentMethods((currentMethods) => [
+      toSavedMethod(data as PaymentMethodRow),
+      ...currentMethods,
+    ]);
   }
 
-  function removeSavedPaymentMethod(methodId: string) {
+  async function removeSavedPaymentMethod(methodId: string) {
+    const { error } = await getSupabaseClient()
+      .from("payment_methods")
+      .delete()
+      .eq("id", methodId);
+
+    if (error) throw error;
+
     setSavedPaymentMethods((currentMethods) =>
       currentMethods.filter((method) => method.id !== methodId),
     );
   }
 
-  function updateSavedPaymentMethod(
+  async function updateSavedPaymentMethod(
     methodId: string,
     updatedMethod: NewSavedPaymentMethod,
   ) {
+    const { error } = await getSupabaseClient()
+      .from("payment_methods")
+      .update(toRow(updatedMethod))
+      .eq("id", methodId);
+
+    if (error) throw error;
+
     setSavedPaymentMethods((currentMethods) =>
       currentMethods.map((method) =>
-        method.id === methodId
-          ? { ...updatedMethod, id: methodId }
-          : method,
+        method.id === methodId ? { ...updatedMethod, id: methodId } : method,
       ),
     );
   }

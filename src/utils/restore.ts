@@ -1,5 +1,4 @@
-import { isPaymentProvider } from "@/data/paymentProviders";
-import type { BagItem, SavedPaymentMethod } from "@/types";
+import type { BagItem } from "@/types";
 
 // These functions check data read from device storage. Anything with the
 // wrong shape is dropped, so old or damaged data can't crash the app.
@@ -37,21 +36,4 @@ export function restoreBagItems(storedValue: unknown): BagItem[] {
 
 export function restoreSelectedAddressId(storedValue: unknown): string | null {
   return isString(storedValue) ? storedValue : null;
-}
-
-function isSavedPaymentMethod(item: unknown): item is SavedPaymentMethod {
-  return (
-    isRecord(item) &&
-    isString(item.id) &&
-    isPaymentProvider(item.provider) &&
-    (item.category === "ewallet" || item.category === "card") &&
-    isString(item.accountName) &&
-    isString(item.maskedIdentifier)
-  );
-}
-
-export function restoreSavedPaymentMethods(
-  storedValue: unknown,
-): SavedPaymentMethod[] {
-  return restoreList(storedValue, isSavedPaymentMethod);
 }
