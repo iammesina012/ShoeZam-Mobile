@@ -67,7 +67,7 @@ export default function BrandCollection() {
               <EmptyState
                 icon="search-outline"
                 title="No products found"
-                message="No products match your filters. Try changing or clearing them."
+                message="Try changing or clearing your filters."
               />
             )}
           </>
