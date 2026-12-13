@@ -49,11 +49,14 @@ export default function Profile() {
   // shows the "saved" message after saving, until the user edits something again.
   const [isSaved, setIsSaved] = useState(false);
   const [showValidationErrors, setShowValidationErrors] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const hasFullNameError = showValidationErrors && !fullName.trim();
   // Save Changes stays disabled until the name or photo is different from what is saved.
   const hasChanges =
     fullName.trim() !== savedFullName || photoUri !== profile.photoUri;
+  const canSave = hasChanges && !isSaving;
 
   async function chooseProfilePhoto() {
     try {
@@ -67,6 +70,7 @@ export default function Profile() {
       if (!result.canceled) {
         setPhotoUri(result.assets[0].uri);
         setIsSaved(false);
+        setSaveError(null);
       }
     } catch (error) {
       console.error("Unable to select a profile photo:", error);
@@ -77,19 +81,29 @@ export default function Profile() {
     }
   }
 
-  function saveProfile() {
+  async function saveProfile() {
     setShowValidationErrors(true);
 
     if (!fullName.trim()) {
       return;
     }
 
-    updateProfile({
-      fullName: fullName.trim(),
-      photoUri,
-    });
-    // Shown on the screen itself, because Alert.alert doesn't show on the web.
-    setIsSaved(true);
+    setSaveError(null);
+    setIsSaving(true);
+
+    try {
+      await updateProfile({
+        fullName: fullName.trim(),
+        photoUri,
+      });
+      // Shown on the screen itself, because Alert.alert doesn't show on the web.
+      setIsSaved(true);
+    } catch (error) {
+      console.error("Unable to save the profile:", error);
+      setSaveError("We couldn't save your profile. Check your internet connection and try again.");
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   return (
@@ -147,6 +161,7 @@ export default function Profile() {
                 onChangeText={(text) => {
                   setFullName(text);
                   setIsSaved(false);
+                  setSaveError(null);
                 }}
                 placeholder="Enter your full name"
                 placeholderTextColor={COLORS.secondary}
@@ -171,6 +186,12 @@ export default function Profile() {
               />
             </View>
 
+            {saveError ? (
+              <Text accessibilityRole="alert" style={styles.fieldError}>
+                {saveError}
+              </Text>
+            ) : null}
+
             {isSaved ? (
               <Text accessibilityRole="alert" style={styles.successNotice}>
                 Your profile has been saved.
@@ -182,10 +203,10 @@ export default function Profile() {
         <SafeAreaView edges={["bottom"]} style={styles.footer}>
           <TouchableOpacity
             accessibilityRole="button"
-            accessibilityState={{ disabled: !hasChanges }}
-            disabled={!hasChanges}
+            accessibilityState={{ disabled: !canSave }}
+            disabled={!canSave}
             onPress={saveProfile}
-            style={[styles.saveButton, !hasChanges && styles.saveButtonDisabled]}
+            style={[styles.saveButton, !canSave && styles.saveButtonDisabled]}
           >
             <Text style={styles.saveButtonText}>Save Changes</Text>
           </TouchableOpacity>
