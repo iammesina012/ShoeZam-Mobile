@@ -1,17 +1,23 @@
 import { useAuth } from "@/context/AuthContext";
 import { COLORS } from "@/theme/colors";
 import { getFriendlyAuthError } from "@/utils/authErrors";
+import type { GoogleMode } from "@/utils/googleIntent";
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 type GoogleSignInButtonProps = {
+  // Login only lets registered people in; Register is the one that creates accounts.
+  mode: GoogleMode;
   // called with a message when sign-in fails, or null when a new attempt starts.
   onError: (message: string | null) => void;
 };
 
 // An "or" divider and a "Continue with Google" button, shared by Login and Register.
-export default function GoogleSignInButton({ onError }: GoogleSignInButtonProps) {
+export default function GoogleSignInButton({
+  mode,
+  onError,
+}: GoogleSignInButtonProps) {
   const { signInWithGoogle } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -21,7 +27,7 @@ export default function GoogleSignInButton({ onError }: GoogleSignInButtonProps)
 
     try {
       // on success the root layout moves the user to the home screen by itself.
-      await signInWithGoogle();
+      await signInWithGoogle(mode);
     } catch (error) {
       onError(
         getFriendlyAuthError(

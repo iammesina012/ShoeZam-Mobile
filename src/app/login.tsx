@@ -1,11 +1,12 @@
 import AuthField from "@/components/AuthField";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 import AuthModeSwitch from "@/components/AuthModeSwitch";
-import { getFriendlyAuthError } from "@/utils/authErrors";
+import { getFriendlyAuthError, NO_ACCOUNT_ERROR } from "@/utils/authErrors";
+import { firstParam } from "@/utils/route";
 import { EMAIL_PATTERN } from "@/utils/validation";
 import { useAuth } from "@/context/AuthContext";
 import { styles } from "@/styles/auth.styles";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import {
@@ -27,7 +28,13 @@ export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showValidationErrors, setShowValidationErrors] = useState(false);
-  const [authError, setAuthError] = useState<string | null>(null);
+  // the Google callback sends people here with notice=no-account when that Gmail never registered.
+  const { notice } = useLocalSearchParams<{ notice?: string | string[] }>();
+  const [authError, setAuthError] = useState<string | null>(() =>
+    firstParam(notice) === "no-account"
+      ? getFriendlyAuthError(new Error(NO_ACCOUNT_ERROR), "")
+      : null,
+  );
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const hasEmailError =
@@ -144,7 +151,7 @@ export default function Login() {
               </Text>
             </Pressable>
 
-            <GoogleSignInButton onError={setAuthError} />
+            <GoogleSignInButton mode="login" onError={setAuthError} />
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

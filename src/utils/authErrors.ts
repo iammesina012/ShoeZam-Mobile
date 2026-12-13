@@ -1,8 +1,15 @@
+// Thrown when someone presses Google on the Login screen but never registered.
+export const NO_ACCOUNT_ERROR = "no-account-found";
+
 // Turns technical errors from Supabase into short sentences a shopper can
 // understand. Unknown errors get the fallback, so raw technical text is never shown.
 export function getFriendlyAuthError(error: unknown, fallback: string) {
   const message = error instanceof Error ? error.message : "";
   const text = message.toLowerCase();
+
+  if (text.includes(NO_ACCOUNT_ERROR)) {
+    return "No account found for this Google account. Please register first.";
+  }
 
   if (text.includes("code verifier") || text.includes("flow state")) {
     return "This link can only be used in the browser or app where you asked for it. Please request a new one and open it there.";

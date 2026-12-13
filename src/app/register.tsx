@@ -279,7 +279,7 @@ export default function Register() {
               </Text>
             </Pressable>
 
-            <GoogleSignInButton onError={setAuthError} />
+            <GoogleSignInButton mode="register" onError={setAuthError} />
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

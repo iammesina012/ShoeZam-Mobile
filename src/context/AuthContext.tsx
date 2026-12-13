@@ -1,4 +1,6 @@
 import { getSupabaseClient, supabaseClient, supabaseConfigError } from "@/lib/supabase";
+import { NO_ACCOUNT_ERROR } from "@/utils/authErrors";
+import { saveGoogleIntent, type GoogleMode } from "@/utils/googleIntent";
 import type { Session } from "@supabase/supabase-js";
 import * as Linking from "expo-linking";
 import * as WebBrowser from "expo-web-browser";
@@ -7,6 +9,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -33,7 +36,10 @@ type AuthContextValue = {
   isPasswordRecovery: boolean;
   updatePassword: (newPassword: string) => Promise<void>;
   exchangeCodeForSession: (code: string) => Promise<void>;
-  signInWithGoogle: () => Promise<void>;
+  // mode says which button was pressed: only Register may create a new account.
+  signInWithGoogle: (mode: GoogleMode) => Promise<void>;
+  // finishes a Google sign-in on the web, using the code Google sent back.
+  completeGoogleSignIn: (mode: GoogleMode, code: string) => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -48,6 +54,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
   const [retryCount, setRetryCount] = useState(0);
   const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
+  // While true, a new Google sign-in is kept hidden from the rest of the app
+  // until we know the person is registered (see completeGoogleSignIn).
+  const isVerifyingGoogle = useRef(false);
 
   useEffect(() => {
     const client = supabaseClient;
@@ -59,6 +68,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       data: { subscription },
     } = client.auth.onAuthStateChange((event, nextSession) => {
       if (!isActive) return;
+      if (isVerifyingGoogle.current && event === "SIGNED_IN") return;
       if (event === "PASSWORD_RECOVERY") setIsPasswordRecovery(true);
       if (event === "SIGNED_OUT") setIsPasswordRecovery(false);
       setSession(nextSession);
@@ -192,32 +202,88 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (error) throw error;
   }, []);
 
-  const signInWithGoogle = useCallback(async () => {
-    const client = getSupabaseClient();
-    const redirectTo = Linking.createURL("auth/callback");
-    const isWeb = Platform.OS === "web";
-    const { data, error } = await client.auth.signInWithOAuth({
-      provider: "google",
-      // on a phone we open Google ourselves; on the web Supabase redirects the page.
-      options: { redirectTo, skipBrowserRedirect: !isWeb },
-    });
+  // Exchanges the code from Google for a session, then checks the person is
+  // registered. Login only lets registered people in; Register marks the person
+  // as registered. The session stays hidden until the check passes.
+  const completeGoogleSignIn = useCallback(
+    async (mode: GoogleMode, code: string) => {
+      const client = getSupabaseClient();
+      isVerifyingGoogle.current = true;
 
-    if (error) throw error;
-    // on the web the page leaves for Google and returns to the auth/callback screen.
-    if (isWeb) return;
+      try {
+        const { data, error } = await client.auth.exchangeCodeForSession(code);
+        if (error) throw error;
 
-    const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
-    // the user closed the browser without finishing.
-    if (result.type !== "success") return;
+        const googleSession = data.session;
 
-    const { code, error_description: errorDescription } =
-      Linking.parse(result.url).queryParams ?? {};
+        try {
+          const { data: profile, error: profileError } = await client
+            .from("profiles")
+            .select("registered")
+            .eq("id", googleSession.user.id)
+            .maybeSingle();
 
-    if (typeof errorDescription === "string") throw new Error(errorDescription);
-    if (typeof code !== "string") throw new Error("Google sign-in did not finish.");
+          if (profileError) throw profileError;
 
-    await exchangeCodeForSession(code);
-  }, [exchangeCodeForSession]);
+          if (!profile?.registered) {
+            if (mode === "login") throw new Error(NO_ACCOUNT_ERROR);
+
+            const { error: registerError } = await client
+              .from("profiles")
+              .upsert({ id: googleSession.user.id, registered: true });
+
+            if (registerError) throw registerError;
+          }
+        } catch (checkError) {
+          // never leave a session behind that has not passed the check.
+          await client.auth.signOut({ scope: "local" });
+          throw checkError;
+        }
+
+        isVerifyingGoogle.current = false;
+        setSession(googleSession);
+        setInitializationError(null);
+        setStatus("ready");
+      } finally {
+        isVerifyingGoogle.current = false;
+      }
+    },
+    [],
+  );
+
+  const signInWithGoogle = useCallback(
+    async (mode: GoogleMode) => {
+      const client = getSupabaseClient();
+      const redirectTo = Linking.createURL("auth/callback");
+      const isWeb = Platform.OS === "web";
+
+      // on the web the page leaves for Google, so remember which button was pressed.
+      if (isWeb) await saveGoogleIntent(mode);
+
+      const { data, error } = await client.auth.signInWithOAuth({
+        provider: "google",
+        // on a phone we open Google ourselves; on the web Supabase redirects the page.
+        options: { redirectTo, skipBrowserRedirect: !isWeb },
+      });
+
+      if (error) throw error;
+      // on the web the page leaves for Google and returns to the auth/callback screen.
+      if (isWeb) return;
+
+      const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+      // the user closed the browser without finishing.
+      if (result.type !== "success") return;
+
+      const { code, error_description: errorDescription } =
+        Linking.parse(result.url).queryParams ?? {};
+
+      if (typeof errorDescription === "string") throw new Error(errorDescription);
+      if (typeof code !== "string") throw new Error("Google sign-in did not finish.");
+
+      await completeGoogleSignIn(mode, code);
+    },
+    [completeGoogleSignIn],
+  );
 
   return (
     <AuthContext.Provider
@@ -236,6 +302,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         updatePassword,
         exchangeCodeForSession,
         signInWithGoogle,
+        completeGoogleSignIn,
       }}
     >
       {children}
