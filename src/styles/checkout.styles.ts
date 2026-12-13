@@ -188,6 +188,13 @@ export const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 16,
   },
+  orderError: {
+    color: COLORS.accent,
+    fontSize: 13,
+    lineHeight: 18,
+    textAlign: "center",
+    marginBottom: 12,
+  },
   multilineInput: {
     minHeight: 76,
     paddingTop: 12,

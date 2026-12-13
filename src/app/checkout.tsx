@@ -9,6 +9,7 @@ import { COLORS } from "@/theme/colors";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { useState } from "react";
 import {
   Pressable,
   ScrollView,
@@ -27,6 +28,8 @@ export default function Checkout() {
   const { selectedAddress } = useAddress();
   const { createOrder } = useOrders();
   const { selectedPaymentMethodId } = usePayment();
+  const [isPlacingOrder, setIsPlacingOrder] = useState(false);
+  const [orderError, setOrderError] = useState<string | null>(null);
   const selectedPaymentMethod = PAYMENT_METHODS.find(
     (method) => method.id === selectedPaymentMethodId,
   );
@@ -46,16 +49,31 @@ export default function Checkout() {
   const canPlaceOrder =
     orderItems.length > 0 &&
     selectedAddress !== null &&
-    selectedPaymentMethod?.available === true;
+    selectedPaymentMethod?.available === true &&
+    !isPlacingOrder;
 
-  function handlePlaceOrder() {
+  async function handlePlaceOrder() {
     if (!canPlaceOrder || !selectedPaymentMethod) return;
 
-    createOrder({
-      items: orderItems,
-      total: totalPrice,
-      paymentMethod: selectedPaymentMethod.label,
-    });
+    setOrderError(null);
+    setIsPlacingOrder(true);
+
+    try {
+      await createOrder({
+        items: orderItems,
+        total: totalPrice,
+        paymentMethod: selectedPaymentMethod.label,
+      });
+    } catch (error) {
+      console.error("Unable to place the order:", error);
+      setOrderError(
+        "We couldn’t place your order. Check your internet connection and try again.",
+      );
+      setIsPlacingOrder(false);
+      return;
+    }
+
+    // The order is saved, so the bag can be emptied.
     clearBag();
     router.replace("/order-confirmation");
   }
@@ -137,6 +155,12 @@ export default function Checkout() {
             {formatCurrency(totalPrice)}
           </Text>
         </View>
+
+        {orderError ? (
+          <Text accessibilityRole="alert" style={styles.orderError}>
+            {orderError}
+          </Text>
+        ) : null}
 
         <TouchableOpacity
           accessibilityRole="button"
