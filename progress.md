@@ -3,6 +3,7 @@
 Last updated: 2026-12-13. Newest information first inside each section.
 
 ## Done
+- 2026-12-13: Profile save now shows "Your profile has been saved." on the screen and the button becomes Done (popups do nothing on the web). Tested on the web.
 - 2026-12-13: Change Password: `change-password` screen, menu item enabled on the Account screen. The result shows on the screen instead of a popup (popups do nothing on the web).
 - 2026-12-13: Resend confirmation email: `resendConfirmation` in the auth context, shared `useCooldown` hook (also used by forgot password), "Resend email" button with countdown on the register screen. Tested on the web with fake responses.
 - 2026-12-13: Forgot password confirmed working on the web with a real email. Fixed the console warning "button cannot be a descendant of button" (product card is now a link, the heart stays a button).
@@ -14,12 +15,11 @@ Last updated: 2026-12-13. Newest information first inside each section.
 - Everything is pushed to GitHub (`main`). Rewrote two early commit messages to drop the Co-Authored-By line before pushing.
 
 ## Next
-1. Fix the Profile "saved" popup on the web (same Alert problem).
-2. Try resend confirmation and Change Password with a real account (watch the Supabase email limit).
-3. Then decide: Google sign-in, Supabase tables, product descriptions, app icon, tests.
+1. Try resend confirmation and Change Password with a real account (watch the Supabase email limit).
+2. Then decide: Google sign-in, Supabase tables, product descriptions, app icon, tests.
 
 ## Problems and open items
-- `Alert.alert` does nothing in the web build. Profile save uses it, so on the web the profile screen shows no confirmation and does not close. Works on phones.
+- `Alert.alert` does nothing in the web build. Screens that must work on the web show messages on the screen instead. Still using `Alert.alert`: the photo picker error on Profile, and the sign-out error on the Account screen.
 - Change Password does not ask for the current password. Supabase may ask the user to sign in again for a sensitive change; the screen would then show a generic error.
 - Forgot password works on the web. The earlier "PKCE code verifier not found" error happens when the link is opened in a different browser or address than where the reset was requested. The "Requiring unknown module" crash was a stale Metro server; fixed with `npx expo start --clear`. Not yet tried on a phone.
 - **Supabase email limit.** The built-in sender allows 2 emails per hour for the whole project. It was hit on 2026-12-12 (about 10:45 PM Philippines time). Fix: set up custom SMTP (Authentication, Emails, SMTP Settings).

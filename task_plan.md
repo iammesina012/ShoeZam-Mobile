@@ -63,7 +63,7 @@ Rules for every code step: one change, then `npx tsc --noEmit` and `npx expo lin
 - [x] Fix the "button inside a button" console warning on product cards (the card is now a link).
 - [x] Resend confirmation email button after registering (60-second cooldown, shared `useCooldown` hook). Tested on the web with fake responses; not tried with a real email yet.
 - [x] Change Password (Account screen): new screen with the 8-character rule and a match check, opened from the menu. Tested on the web with fake responses.
-- [ ] Profile "saved" popup uses `Alert.alert`, which does nothing on the web (the screen stays open). Replace it with an on-screen message like Change Password does.
+- [x] Profile "saved" message now shows on the screen (the old `Alert.alert` popup does nothing on the web); the button turns into Done.
 
 ### Later (needs a decision first)
 - [ ] Google sign-in (needs a development build and Google Cloud setup).
