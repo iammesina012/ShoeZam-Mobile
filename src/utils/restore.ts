@@ -49,10 +49,6 @@ export function restoreBagItems(storedValue: unknown): BagItem[] {
   return restoreList(storedValue, isBagItem);
 }
 
-export function restoreWishlistIds(storedValue: unknown): string[] {
-  return restoreList(storedValue, isString);
-}
-
 export function restoreSelectedAddressId(storedValue: unknown): string | null {
   return isString(storedValue) ? storedValue : null;
 }
