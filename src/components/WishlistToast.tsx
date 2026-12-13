@@ -4,13 +4,17 @@ import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, View } from "react-native";
 
 export default function WishlistToast() {
-  const { toastMessage } = useWishlist();
+  const { toastMessage, toastIsError } = useWishlist();
 
   if (!toastMessage) return null;
 
   return (
     <View pointerEvents="none" style={styles.toast}>
-      <Ionicons name="checkmark-circle" size={20} color={COLORS.background} />
+      <Ionicons
+        name={toastIsError ? "alert-circle" : "checkmark-circle"}
+        size={20}
+        color={COLORS.background}
+      />
       <Text style={styles.toastText}>{toastMessage}</Text>
     </View>
   );

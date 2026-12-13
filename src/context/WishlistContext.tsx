@@ -28,6 +28,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
   });
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toastIsError, setToastIsError] = useState(false);
   const toastTime = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -84,8 +85,9 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
     },
   };
 
-  function showWishlistToast(message: string) {
+  function showWishlistToast(message: string, isError = false) {
     setToastMessage(message);
+    setToastIsError(isError);
 
     if (toastTime.current) clearTimeout(toastTime.current);
     toastTime.current = setTimeout(() => setToastMessage(null), 3000);
@@ -127,6 +129,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
     );
     showWishlistToast(
       "We couldn’t update your wishlist. Check your internet connection and try again.",
+      true,
     );
   }
 
@@ -137,6 +140,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
         wishlistIds,
         toggleWishlist,
         toastMessage,
+        toastIsError,
         showWishlistToast,
         persistence,
       }}

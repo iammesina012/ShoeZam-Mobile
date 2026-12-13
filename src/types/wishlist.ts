@@ -5,6 +5,7 @@ export type WishlistContextType = {
   wishlistIds: string[];
   toggleWishlist: (productId: string) => void;
   toastMessage: string | null;
-  showWishlistToast: (message: string) => void;
+  toastIsError: boolean;
+  showWishlistToast: (message: string, isError?: boolean) => void;
   persistence: PersistenceState;
 };
