@@ -1,11 +1,12 @@
 import AuthField from "@/components/AuthField";
 import { useAuth } from "@/context/AuthContext";
+import { useCooldown } from "@/hooks/useCooldown";
 import { styles } from "@/styles/auth.styles";
 import { getFriendlyAuthError } from "@/utils/authErrors";
 import { EMAIL_PATTERN } from "@/utils/validation";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
@@ -29,16 +30,8 @@ export default function ForgotPassword() {
   const [showValidationErrors, setShowValidationErrors] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [hasSent, setHasSent] = useState(false);
-  const [cooldown, setCooldown] = useState(0);
+  const { secondsLeft: cooldown, start: startCooldown } = useCooldown();
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  useEffect(() => {
-    if (cooldown <= 0) return;
-
-    const timer = setTimeout(() => setCooldown((seconds) => seconds - 1), 1000);
-
-    return () => clearTimeout(timer);
-  }, [cooldown]);
 
   const hasEmailError =
     showValidationErrors && !EMAIL_PATTERN.test(email.trim());
@@ -64,13 +57,13 @@ export default function ForgotPassword() {
     try {
       await sendPasswordReset(email.trim());
       setHasSent(true);
-      setCooldown(RESEND_SECONDS);
+      startCooldown(RESEND_SECONDS);
     } catch (error) {
       // Supabase says "...only request this after 42 seconds": wait out that time.
       const rawMessage = error instanceof Error ? error.message : "";
       const waitSeconds = Number(/after (\d+) seconds/.exec(rawMessage)?.[1]);
 
-      if (waitSeconds > 0) setCooldown(waitSeconds);
+      if (waitSeconds > 0) startCooldown(waitSeconds);
       setAuthError(
         getFriendlyAuthError(error, "We couldn't send the email. Please try again."),
       );
