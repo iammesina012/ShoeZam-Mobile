@@ -3,6 +3,7 @@
 Last updated: 2026-12-13. Newest information first inside each section.
 
 ## Done
+- 2026-12-13: Resend confirmation email: `resendConfirmation` in the auth context, shared `useCooldown` hook (also used by forgot password), "Resend email" button with countdown on the register screen. Tested on the web with fake responses.
 - 2026-12-13: Forgot password confirmed working on the web with a real email. Fixed the console warning "button cannot be a descendant of button" (product card is now a link, the heart stays a button).
 - Full codebase review, then the approved plan (Stages 0 to 7 in `task_plan.md`): bug fixes, less duplicated code, smaller screens, accessibility labels, "Coming soon" markers, cleaner types and theme, README and config. About 60 small commits, each checked with typecheck and lint.
 - Fixed the white screen after login/logout (route guards now say where to go).
@@ -12,8 +13,8 @@ Last updated: 2026-12-13. Newest information first inside each section.
 - Everything is pushed to GitHub (`main`). Rewrote two early commit messages to drop the Co-Authored-By line before pushing.
 
 ## Next
-1. Resend confirmation email button.
-2. Change Password on the Account screen.
+1. Change Password on the Account screen.
+2. Try resend confirmation with a real email (watch the Supabase email limit).
 3. Then decide: Google sign-in, Supabase tables, product descriptions, app icon, tests.
 
 ## Problems and open items
