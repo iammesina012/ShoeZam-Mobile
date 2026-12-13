@@ -148,6 +148,17 @@ export const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: "600",
   },
+  resendLink: {
+    alignSelf: "center",
+  },
+  resendLinkText: {
+    color: COLORS.accent,
+    fontSize: 14,
+    fontWeight: "600",
+  },
+  resendLinkTextDisabled: {
+    color: COLORS.secondary,
+  },
   sentBox: {
     gap: 4,
     padding: 14,

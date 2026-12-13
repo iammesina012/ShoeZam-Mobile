@@ -3,6 +3,7 @@ import AuthModeSwitch from "@/components/AuthModeSwitch";
 import { getFriendlyAuthError } from "@/utils/authErrors";
 import { EMAIL_PATTERN, MIN_PASSWORD_LENGTH } from "@/utils/validation";
 import { useAuth } from "@/context/AuthContext";
+import { useCooldown } from "@/hooks/useCooldown";
 import { styles } from "@/styles/auth.styles";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -20,9 +21,13 @@ import {
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
 
+// Supabase only allows one email per address about every minute.
+const RESEND_SECONDS = 60;
+
 export default function Register() {
   const insets = useSafeAreaInsets();
-  const { signUp } = useAuth();
+  const { signUp, resendConfirmation } = useAuth();
+  const { secondsLeft, start: startCooldown } = useCooldown();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -33,6 +38,9 @@ export default function Register() {
     null,
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // The address the confirmation email went to, even if the field is edited later.
+  const [signedUpEmail, setSignedUpEmail] = useState<string | null>(null);
+  const [isResending, setIsResending] = useState(false);
 
   const hasFullNameError = showValidationErrors && !fullName.trim();
   const hasEmailError =
@@ -70,6 +78,8 @@ export default function Register() {
       if (sessionCreated) {
         router.replace("/tabs");
       } else {
+        setSignedUpEmail(email.trim());
+        startCooldown(RESEND_SECONDS);
         setConfirmationNotice(
           "Check your email for a confirmation link, then open it to finish creating your account.",
         );
@@ -85,6 +95,34 @@ export default function Register() {
       setIsSubmitting(false);
     }
   }
+
+  async function resendEmail() {
+    if (!signedUpEmail) return;
+
+    setAuthError(null);
+    setIsResending(true);
+
+    try {
+      await resendConfirmation(signedUpEmail);
+      startCooldown(RESEND_SECONDS);
+      setConfirmationNotice(
+        "We sent the email again. Check your inbox and your spam folder.",
+      );
+    } catch (error) {
+      // Supabase says "...only request this after 42 seconds": wait out that time.
+      const rawMessage = error instanceof Error ? error.message : "";
+      const waitSeconds = Number(/after (\d+) seconds/.exec(rawMessage)?.[1]);
+
+      if (waitSeconds > 0) startCooldown(waitSeconds);
+      setAuthError(
+        getFriendlyAuthError(error, "We couldn't send the email. Please try again."),
+      );
+    } finally {
+      setIsResending(false);
+    }
+  }
+
+  const isResendDisabled = isResending || secondsLeft > 0;
 
   return (
     <SafeAreaView edges={["left", "right"]} style={styles.screen}>
@@ -193,6 +231,30 @@ export default function Register() {
               <Text accessibilityRole="alert" style={styles.submitNotice}>
                 {confirmationNotice}
               </Text>
+            ) : null}
+
+            {confirmationNotice ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ disabled: isResendDisabled }}
+                disabled={isResendDisabled}
+                hitSlop={8}
+                onPress={resendEmail}
+                style={styles.resendLink}
+              >
+                <Text
+                  style={[
+                    styles.resendLinkText,
+                    isResendDisabled && styles.resendLinkTextDisabled,
+                  ]}
+                >
+                  {isResending
+                    ? "Sending..."
+                    : secondsLeft > 0
+                      ? `Resend email in ${secondsLeft}s`
+                      : "Resend email"}
+                </Text>
+              </Pressable>
             ) : null}
 
             <Pressable
