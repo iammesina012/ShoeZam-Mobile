@@ -33,6 +33,7 @@ Last updated: 2026-12-13. Newest information first inside each section.
 2. Turn on Google in Google Cloud and Supabase (user), then test Google sign-in on web and on the phone.
 3. Test everything with real accounts (web and phone): tables, bag, orders, and the Google Login/Register behavior with a Gmail that has never signed in.
 4. Then decide: product descriptions, app icon, tests.
+5. Tomorrow (user questions): (a) what is the password of a Google-created account, and how Change Password / Forgot password should behave for them; (b) should the profile picture be saved in Supabase instead of only on the device.
 
 ## Problems and open items
 - `Alert.alert` does nothing in the web build. Screens that must work on the web show messages on the screen instead. Still using `Alert.alert`: the photo picker error on Profile, and the sign-out error on the Account screen.
