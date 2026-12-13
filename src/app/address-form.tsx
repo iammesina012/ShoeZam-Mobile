@@ -123,8 +123,10 @@ function AddressFormFields({ addressId }: { addressId?: string }) {
     getAddressInput(existingAddress),
   );
   const [showValidationErrors, setShowValidationErrors] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
-  function saveAddress() {
+  async function saveAddress() {
     const hasMissingField = Object.entries(form).some(
       ([key, value]) =>
         key !== "addressLine2" && value.trim().length === 0,
@@ -135,17 +137,28 @@ function AddressFormFields({ addressId }: { addressId?: string }) {
       return;
     }
 
-    if (addressId) {
-      if (!existingAddress) {
-        return;
-      }
-
-      updateAddress(addressId, form);
-    } else {
-      addAddress(form);
+    if (addressId && !existingAddress) {
+      return;
     }
 
-    router.back();
+    setSaveError(null);
+    setIsSaving(true);
+
+    try {
+      if (addressId) {
+        await updateAddress(addressId, form);
+      } else {
+        await addAddress(form);
+      }
+
+      router.back();
+    } catch (error) {
+      console.error("Unable to save the address:", error);
+      setSaveError(
+        "We couldn't save your address. Check your internet connection and try again.",
+      );
+      setIsSaving(false);
+    }
   }
 
   function renderField(field: AddressField, isColumn = false) {
@@ -243,10 +256,20 @@ function AddressFormFields({ addressId }: { addressId?: string }) {
         </ScrollView>
 
         <SafeAreaView edges={["bottom"]} style={styles.formFooter}>
+          {saveError ? (
+            <Text accessibilityRole="alert" style={styles.fieldError}>
+              {saveError}
+            </Text>
+          ) : null}
           <TouchableOpacity
             accessibilityRole="button"
+            accessibilityState={{ disabled: isSaving }}
+            disabled={isSaving}
             onPress={saveAddress}
-            style={styles.addAddressButton}
+            style={[
+              styles.addAddressButton,
+              isSaving && styles.addAddressButtonDisabled,
+            ]}
           >
             <Text style={styles.addAddressButtonText}>
               {addressId ? "Save Address" : "Add Address"}

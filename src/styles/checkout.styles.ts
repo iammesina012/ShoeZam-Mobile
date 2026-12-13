@@ -142,6 +142,9 @@ export const styles = StyleSheet.create({
     gap: 8,
     marginTop: 16,
   },
+  addAddressButtonDisabled: {
+    opacity: 0.6,
+  },
   addAddressButtonText: {
     color: COLORS.background,
     fontSize: 15,
