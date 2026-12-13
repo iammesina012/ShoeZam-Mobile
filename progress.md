@@ -3,6 +3,7 @@
 Last updated: 2026-12-13. Newest information first inside each section.
 
 ## Done
+- 2026-12-13: Supabase tables, step 2: `addresses` table created (supabase/addresses.sql), applied with the user's OK and checked (RLS on, 3 policies, 11 columns). The app now loads addresses from it and add/edit wait for the save and show an error if it fails. Which address is selected for checkout stays on the device. Old addresses saved on the phone are not copied over. Tested on the web with fake responses: list loads from the table, add (also after a failed try) and edit send the right data. Not yet tested against the real table.
 - 2026-12-13: Supabase tables, step 1: created the `profiles` table in the Mobile App project (supabase/profiles.sql). Applied with the user's OK and checked: 3 users, 3 profile rows, row-level security on, 3 policies, sign-up trigger in place. 
 - 2026-12-13: Supabase tables, step 1b: the profile name now loads from and saves to the `profiles` table. The photo stays on the device. Saving waits for Supabase, the button is disabled while saving, and a failed save shows "We couldn't save your profile..." and keeps the old name. Tested on the web with fake responses: name loads from the table, save sends the user id and name, failed save shows the error. Not yet tested against the real table.
 - 2026-12-13: Google sign-in code: `signInWithGoogle` (web redirects the page; phone opens an in-app browser and finishes with the code), friendly Google errors, shared `GoogleSignInButton` ("or" divider + button) on Login and Register. Checked on the web: the button sends the browser to Supabase, which answers "provider is not enabled" because Google is not turned on yet.
@@ -24,7 +25,7 @@ Last updated: 2026-12-13. Newest information first inside each section.
 ## Next
 1. Try resend confirmation and Change Password with a real account (watch the Supabase email limit).
 2. Turn on Google in Google Cloud and Supabase (user), then test Google sign-in on web and on the phone.
-3. Supabase tables, next ones: addresses, wishlist, orders, saved payment methods, bag (one at a time). Then the Google login for registered users only.
+3. Supabase tables, next ones: wishlist, orders, saved payment methods, bag (one at a time). Then the Google login for registered users only.
 4. Then decide: product descriptions, app icon, tests.
 
 ## Problems and open items
