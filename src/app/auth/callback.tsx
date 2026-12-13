@@ -1,5 +1,6 @@
 import { useAuth } from "@/context/AuthContext";
-import { getFriendlyAuthError } from "@/utils/authErrors";
+import { getFriendlyAuthError, NO_ACCOUNT_ERROR } from "@/utils/authErrors";
+import { takeGoogleIntent } from "@/utils/googleIntent";
 import { firstParam } from "@/utils/route";
 import { COLORS } from "@/theme/colors";
 import { styles } from "@/styles/auth.styles";
@@ -16,7 +17,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function AuthCallback() {
-  const { exchangeCodeForSession } = useAuth();
+  const { exchangeCodeForSession, completeGoogleSignIn } = useAuth();
   const {
     code: routeCode,
     error: routeError,
@@ -37,6 +38,8 @@ export default function AuthCallback() {
 
     async function completeSignIn() {
       if (error || errorDescription) {
+        // a cancelled Google sign-in: forget which button was pressed.
+        await takeGoogleIntent();
         setMessage(
           getFriendlyAuthError(
             new Error(errorDescription ?? ""),
@@ -54,10 +57,28 @@ export default function AuthCallback() {
       }
 
       try {
-        await exchangeCodeForSession(code);
+        // If a Google button was pressed before leaving, this is its return trip.
+        const googleMode = await takeGoogleIntent();
+
+        if (googleMode) {
+          await completeGoogleSignIn(googleMode, code);
+        } else {
+          await exchangeCodeForSession(code);
+        }
+
         if (isActive) router.replace("/tabs");
       } catch (callbackError) {
         if (!isActive) return;
+
+        // Google worked, but that Gmail never registered: back to Login with a message.
+        if (
+          callbackError instanceof Error &&
+          callbackError.message === NO_ACCOUNT_ERROR
+        ) {
+          router.replace({ pathname: "/login", params: { notice: "no-account" } });
+          return;
+        }
+
         setMessage(
           getFriendlyAuthError(
             callbackError,
@@ -74,7 +95,7 @@ export default function AuthCallback() {
     return () => {
       isActive = false;
     };
-  }, [code, error, errorDescription, exchangeCodeForSession]);
+  }, [code, completeGoogleSignIn, error, errorDescription, exchangeCodeForSession]);
 
   return (
     <SafeAreaView style={styles.screen} edges={["top", "left", "right"]}>
