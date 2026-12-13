@@ -7,6 +7,7 @@ export type UserProfile = {
 
 export type ProfileContextType = {
   profile: UserProfile;
-  updateProfile: (profile: UserProfile) => void;
+  // saves the name to Supabase; throws if the save fails.
+  updateProfile: (profile: UserProfile) => Promise<void>;
   persistence: PersistenceState;
 };
