@@ -1,4 +1,5 @@
 import AuthField from "@/components/AuthField";
+import GoogleSignInButton from "@/components/GoogleSignInButton";
 import AuthModeSwitch from "@/components/AuthModeSwitch";
 import { getFriendlyAuthError } from "@/utils/authErrors";
 import { EMAIL_PATTERN, MIN_PASSWORD_LENGTH } from "@/utils/validation";
@@ -277,6 +278,8 @@ export default function Register() {
                 {isSubmitting ? "Creating Account..." : "Create Account"}
               </Text>
             </Pressable>
+
+            <GoogleSignInButton onError={setAuthError} />
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
