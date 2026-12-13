@@ -3,6 +3,7 @@
 Last updated: 2026-12-13. Newest information first inside each section.
 
 ## Done
+- 2026-12-13: Supabase tables, step 5: `payment_methods` table (supabase/payment_methods.sql, with the permission lines), applied with the user's OK and checked (RLS on, 4 policies, signed-in users can select/insert/update/delete, anon nothing). It stores only the masked identifier, never a full number. The app loads the saved methods from it; add, edit and remove wait for the save and show an error if it fails. Which method is selected at checkout stays on the device. Tested on the web with fake responses (list, failed add, retry, remove); the data sent had only the masked value. Edit was not tested separately. Not yet tested against the real table. Old methods on the phone are not copied.
 - 2026-12-13: Supabase tables, step 4: `orders` and `order_items` tables and the `place_order` function (supabase/orders.sql), applied with the user's OK and checked (RLS on both, read-only policies, the app can only select; only signed-in users can run place_order). Orders are created only by place_order, which saves the order and its items together and works out the total itself. The app loads orders from the table (order number is now SZ- plus 8 characters of the id; the picture is looked up from the product id) and Place Order waits for the save, shows an error if it fails and only empties the bag after the order is saved. Tested on the web with fake responses (list, failed order, retry). Not yet tested against the real tables. Old orders on the phone are not copied.
 - 2026-12-13: Supabase tables, step 3: `wishlist` table created (supabase/wishlist.sql, with the permission lines this time), applied with the user's OK and checked (RLS on, 3 policies, signed-in users can select/insert/delete, anon nothing). The app loads the hearts from it; tapping a heart changes it at once and saves in the background, and a failed save puts the heart back and shows a toast with a warning icon. Old hearts saved on the phone are not copied. Tested on the web with fake responses. Not yet tested against the real table.
 - 2026-12-13: Found with a real account that the `profiles` and `addresses` tables gave "permission denied" (403): this project does not grant table permissions by itself. Fixed with grant/revoke lines (also added to the SQL files). The error screen now says "We couldn't load your account. Check your internet connection and try again." Adding an address works against the real table.
@@ -28,7 +29,7 @@ Last updated: 2026-12-13. Newest information first inside each section.
 ## Next
 1. Try resend confirmation and Change Password with a real account (watch the Supabase email limit).
 2. Turn on Google in Google Cloud and Supabase (user), then test Google sign-in on web and on the phone.
-3. Supabase tables, next ones: saved payment methods, bag (one at a time). Then the Google login for registered users only.
+3. Supabase tables, next one: the bag (one at a time). Then the Google login for registered users only.
 4. Then decide: product descriptions, app icon, tests.
 
 ## Problems and open items
