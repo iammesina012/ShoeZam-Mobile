@@ -41,12 +41,12 @@ export default function PersistenceGate({
             title={
               hasSaveError
                 ? "Your changes couldn’t be saved"
-                : "Saved data couldn’t be loaded"
+                : "We couldn’t load your account"
             }
             message={
               hasSaveError
                 ? "Your latest changes may not be stored on this device. Please try saving them again."
-                : "Please try again to load your ShoeZam data."
+                : "Check your internet connection and try again."
             }
             actionLabel={hasSaveError ? "Retry Save" : "Try Again"}
             onAction={() => persistenceStates.forEach((state) => state.retry())}
