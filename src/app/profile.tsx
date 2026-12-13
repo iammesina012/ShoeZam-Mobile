@@ -22,7 +22,6 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { router } from "expo-router";
 
 function getAccountFullName(session: Session | null) {
   const name: unknown = session?.user.user_metadata?.full_name;
@@ -43,16 +42,18 @@ export default function Profile() {
   const { profile, updateProfile } = useProfile();
   const { orders } = useOrders();
   const memberSince = formatMemberSince(session?.user.created_at);
-  const [fullName, setFullName] = useState(
-    // use the name given at registration until the user saves a different one.
-    profile.fullName || getAccountFullName(session),
-  );
+  // use the name given at registration until the user saves a different one.
+  const savedFullName = profile.fullName || getAccountFullName(session);
+  const [fullName, setFullName] = useState(savedFullName);
   const [photoUri, setPhotoUri] = useState(profile.photoUri);
-  // true after saving, until the user edits something again.
+  // shows the "saved" message after saving, until the user edits something again.
   const [isSaved, setIsSaved] = useState(false);
   const [showValidationErrors, setShowValidationErrors] = useState(false);
 
   const hasFullNameError = showValidationErrors && !fullName.trim();
+  // Save Changes stays disabled until the name or photo is different from what is saved.
+  const hasChanges =
+    fullName.trim() !== savedFullName || photoUri !== profile.photoUri;
 
   async function chooseProfilePhoto() {
     try {
@@ -181,12 +182,12 @@ export default function Profile() {
         <SafeAreaView edges={["bottom"]} style={styles.footer}>
           <TouchableOpacity
             accessibilityRole="button"
-            onPress={isSaved ? () => router.back() : saveProfile}
-            style={styles.saveButton}
+            accessibilityState={{ disabled: !hasChanges }}
+            disabled={!hasChanges}
+            onPress={saveProfile}
+            style={[styles.saveButton, !hasChanges && styles.saveButtonDisabled]}
           >
-            <Text style={styles.saveButtonText}>
-              {isSaved ? "Done" : "Save Changes"}
-            </Text>
+            <Text style={styles.saveButtonText}>Save Changes</Text>
           </TouchableOpacity>
         </SafeAreaView>
       </KeyboardAvoidingView>
