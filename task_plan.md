@@ -75,7 +75,7 @@ Rules for every code step: one change, then `npx tsc --noEmit` and `npx expo lin
 - [ ] OPEN, user is asking dev friends first: what should Google-created accounts do about passwords? Questions: (a) hide Change Password for them? (b) Forgot password sends the reset email to any account, Google ones too, so a Google user can add a password; how should the screen behave? (c) once a Google user adds a password, should Change Password show again (needs a small SQL function that tells if the signed-in user has a password)? (d) a not-registered Google user could skip "register first" via Forgot password; optional fix: check the registered flag after email sign-in. Recommended by Claude: same reset message for everyone (no leak of who uses Google), Change Password only for accounts that have a password.
 - [x] Profile picture is saved in Supabase Storage (bucket `avatars`) so it follows the account to other devices.
 - [ ] Real product descriptions (still placeholder text).
-- [ ] Remove unused dependencies (verify peer dependencies first).
+- [x] Remove unused dependencies (peer dependencies verified first).
 - [ ] Add tests for the shared helpers.
 
 ---
