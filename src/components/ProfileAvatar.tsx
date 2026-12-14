@@ -1,5 +1,6 @@
 import { COLORS } from "@/theme/colors";
 import { Ionicons } from "@expo/vector-icons";
+import { useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
 
 type ProfileAvatarProps = {
@@ -11,6 +12,10 @@ export default function ProfileAvatar({
   photoUri,
   size,
 }: ProfileAvatarProps) {
+  // the picture address that failed to load; the person icon is shown instead.
+  const [failedUri, setFailedUri] = useState<string | null>(null);
+  const showPhoto = photoUri !== null && photoUri !== failedUri;
+
   return (
     <View
       style={[
@@ -18,8 +23,9 @@ export default function ProfileAvatar({
         { width: size, height: size, borderRadius: size / 2 },
       ]}
     >
-      {photoUri ? (
+      {showPhoto ? (
         <Image
+          onError={() => setFailedUri(photoUri)}
           source={{ uri: photoUri }}
           style={styles.photo}
           resizeMode="cover"
