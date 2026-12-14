@@ -33,20 +33,21 @@ export default function ConfirmationModal({
           <Text style={styles.message}>{message}</Text>
 
           <View style={styles.buttons}>
-            <TouchableOpacity
-              accessibilityRole="button"
-              onPress={onCancel}
-              style={styles.cancelButton}
-            >
-              <Text style={styles.cancelButtonText}>{cancelText}</Text>
-            </TouchableOpacity>
-
+            {/* Confirm is on the left, so a quick tap on the right is the safe choice. */}
             <TouchableOpacity
               accessibilityRole="button"
               onPress={onConfirm}
               style={styles.confirmButton}
             >
               <Text style={styles.confirmButtonText}>{confirmText}</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              accessibilityRole="button"
+              onPress={onCancel}
+              style={styles.cancelButton}
+            >
+              <Text style={styles.cancelButtonText}>{cancelText}</Text>
             </TouchableOpacity>
           </View>
         </View>

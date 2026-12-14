@@ -49,7 +49,7 @@ export default function PaymentMethods() {
       <CheckoutHeader title="Payment Methods" />
       <ConfirmationModal
         visible={paymentMethodToRemove !== null}
-        title="Remove Payment Method?"
+        title="Remove Payment Method"
         message={`Are you sure you want to remove ${paymentMethodToRemove?.provider ?? "this payment method"} from your saved payment methods?`}
         cancelText="Cancel"
         confirmText="Yes, remove"

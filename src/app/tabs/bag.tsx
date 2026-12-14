@@ -54,7 +54,7 @@ export default function Bag() {
 
       <ConfirmationModal
         visible={isRemoveModalVisible}
-        title="Remove Item?"
+        title="Remove Item"
         message="Are you sure you want to remove this product from your shopping bag?"
         cancelText="No"
         confirmText="Yes, remove"

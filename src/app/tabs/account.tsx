@@ -186,7 +186,7 @@ export default function Account() {
 
       <ConfirmationModal
         visible={isConfirmingLogout}
-        title="Log Out?"
+        title="Log Out"
         message="Are you sure you want to log out?"
         cancelText="Cancel"
         confirmText="Yes, log out"
