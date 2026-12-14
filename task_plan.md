@@ -76,7 +76,7 @@ Rules for every code step: one change, then `npx tsc --noEmit` and `npx expo lin
 - [x] Profile picture is saved in Supabase Storage (bucket `avatars`) so it follows the account to other devices.
 - [ ] Real product descriptions (still placeholder text).
 - [x] Remove unused dependencies (peer dependencies verified first).
-- [ ] Add tests for the shared helpers.
+- [ ] Tests (decided on 2026-12-14 to skip for now). Options when wanted: unit tests for the helpers in src/utils (price, bag total, filters, card masking, error messages) and/or a few Playwright flows (login, checkout) against a test Supabase account.
 
 ---
 
