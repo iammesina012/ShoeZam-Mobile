@@ -34,6 +34,7 @@ Last updated: 2026-12-13. Newest information first inside each section.
 - Everything is pushed to GitHub (`main`). Rewrote two early commit messages to drop the Co-Authored-By line before pushing.
 
 ## Next
+0. Tomorrow (2026-12-15): app icon and the in-app logo (both placeholders for now). Also waiting on the user: answer from dev friends about Google accounts and passwords.
 1. Try resend confirmation and Change Password with a real account (watch the Supabase email limit).
 2. Turn on Google in Google Cloud and Supabase (user), then test Google sign-in on web and on the phone.
 3. Test everything with real accounts (web and phone): tables, bag, orders, and the Google Login/Register behavior with a Gmail that has never signed in.
