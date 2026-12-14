@@ -87,4 +87,10 @@ export const styles = StyleSheet.create({
   logoutText: {
     color: COLORS.accent,
   },
+  logoutError: {
+    marginTop: 12,
+    color: COLORS.accent,
+    fontSize: 13,
+    textAlign: "center",
+  },
 });

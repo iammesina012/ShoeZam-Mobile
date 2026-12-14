@@ -1,3 +1,4 @@
+import ConfirmationModal from "@/components/ConfirmationModal";
 import Header from "@/components/Header";
 import MenuItem from "@/components/MenuItem";
 import ProfileAvatar from "@/components/ProfileAvatar";
@@ -8,8 +9,8 @@ import { COLORS } from "@/theme/colors";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { useState } from "react";
 import {
-  Alert,
   Pressable,
   ScrollView,
   Switch,
@@ -28,15 +29,19 @@ export default function Account() {
     "Account";
   const accountEmail = session?.user.email ?? "Email not set";
 
+  const [isConfirmingLogout, setIsConfirmingLogout] = useState(false);
+  const [logoutError, setLogoutError] = useState<string | null>(null);
+
   async function handleSignOut() {
+    setIsConfirmingLogout(false);
+    setLogoutError(null);
+
     try {
+      // on success the root layout moves the user to the login screen by itself.
       await signOut();
-    } catch (error) {
-      Alert.alert(
-        "Signed out on this device",
-        `Your session may remain active on the server until it expires. ${
-          error instanceof Error ? error.message : "Please try again."
-        }`,
+    } catch {
+      setLogoutError(
+        "We couldn't log you out. Check your internet connection and try again.",
       );
     }
   }
@@ -159,12 +164,35 @@ export default function Account() {
         <View style={styles.sectionDivider} />
 
         <View style={styles.logoutContainer}>
-          <Pressable onPress={handleSignOut} style={styles.logoutButton}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              setLogoutError(null);
+              setIsConfirmingLogout(true);
+            }}
+            style={styles.logoutButton}
+          >
             <Ionicons name="log-out-outline" size={22} color={COLORS.accent} />
             <Text style={styles.logoutText}>Log Out</Text>
           </Pressable>
+
+          {logoutError ? (
+            <Text accessibilityRole="alert" style={styles.logoutError}>
+              {logoutError}
+            </Text>
+          ) : null}
         </View>
       </ScrollView>
+
+      <ConfirmationModal
+        visible={isConfirmingLogout}
+        title="Log Out?"
+        message="Are you sure you want to log out?"
+        cancelText="Cancel"
+        confirmText="Yes, log out"
+        onCancel={() => setIsConfirmingLogout(false)}
+        onConfirm={handleSignOut}
+      />
     </SafeAreaView>
   );
 }
