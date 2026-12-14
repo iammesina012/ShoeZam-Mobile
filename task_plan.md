@@ -73,7 +73,7 @@ Rules for every code step: one change, then `npx tsc --noEmit` and `npx expo lin
 - [x] Together with the tables: add a `profiles` table, and make Login with Google only work for registered users (no profile row: sign out and show "No account found, please register first"). Today Google sign-in creates an account silently from either screen. Decided on 2026-12-13 to do it with the tables step, not before.
 - [x] Change Password now asks for the current password first (checked by signing in again; wrong password shows "Your current password is incorrect.").
 - [ ] OPEN, user is asking dev friends first: what should Google-created accounts do about passwords? Questions: (a) hide Change Password for them? (b) Forgot password sends the reset email to any account, Google ones too, so a Google user can add a password; how should the screen behave? (c) once a Google user adds a password, should Change Password show again (needs a small SQL function that tells if the signed-in user has a password)? (d) a not-registered Google user could skip "register first" via Forgot password; optional fix: check the registered flag after email sign-in. Recommended by Claude: same reset message for everyone (no leak of who uses Google), Change Password only for accounts that have a password.
-- [ ] Question to answer tomorrow: is the profile picture saved in Supabase, or only on the device? (Today it stays on the device only. Decide if it should go to Supabase Storage so it follows the account.)
+- [x] Profile picture is saved in Supabase Storage (bucket `avatars`) so it follows the account to other devices.
 - [ ] Real product descriptions (still placeholder text).
 - [ ] Remove unused dependencies (verify peer dependencies first).
 - [ ] Add tests for the shared helpers.
