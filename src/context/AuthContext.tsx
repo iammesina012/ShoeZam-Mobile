@@ -1,5 +1,8 @@
 import { getSupabaseClient, supabaseClient, supabaseConfigError } from "@/lib/supabase";
-import { NO_ACCOUNT_ERROR } from "@/utils/authErrors";
+import {
+  NO_ACCOUNT_ERROR,
+  WRONG_CURRENT_PASSWORD_ERROR,
+} from "@/utils/authErrors";
 import { saveGoogleIntent, type GoogleMode } from "@/utils/googleIntent";
 import type { Session } from "@supabase/supabase-js";
 import * as Linking from "expo-linking";
@@ -35,6 +38,11 @@ type AuthContextValue = {
   // true after the user opens a reset link, until they choose a new password.
   isPasswordRecovery: boolean;
   updatePassword: (newPassword: string) => Promise<void>;
+  // checks the current password first, then saves the new one (Change Password screen).
+  changePassword: (
+    currentPassword: string,
+    newPassword: string,
+  ) => Promise<void>;
   exchangeCodeForSession: (code: string) => Promise<void>;
   // mode says which button was pressed: only Register may create a new account.
   signInWithGoogle: (mode: GoogleMode) => Promise<void>;
@@ -195,6 +203,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsPasswordRecovery(false);
   }, []);
 
+  const changePassword = useCallback(
+    async (currentPassword: string, newPassword: string) => {
+      const client = getSupabaseClient();
+      const email = session?.user.email;
+
+      if (!email) throw new Error("You need to be signed in to change your password.");
+
+      // Supabase does not check the current password itself, so sign in again with it.
+      const { error: checkError } = await client.auth.signInWithPassword({
+        email,
+        password: currentPassword,
+      });
+
+      if (checkError) {
+        const isWrongPassword = checkError.message
+          .toLowerCase()
+          .includes("invalid login credentials");
+
+        throw isWrongPassword
+          ? new Error(WRONG_CURRENT_PASSWORD_ERROR)
+          : checkError;
+      }
+
+      const { error } = await client.auth.updateUser({ password: newPassword });
+
+      if (error) throw error;
+    },
+    [session],
+  );
+
   const exchangeCodeForSession = useCallback(async (code: string) => {
     const client = getSupabaseClient();
     const { error } = await client.auth.exchangeCodeForSession(code);
@@ -300,6 +338,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         resendConfirmation,
         isPasswordRecovery,
         updatePassword,
+        changePassword,
         exchangeCodeForSession,
         signInWithGoogle,
         completeGoogleSignIn,

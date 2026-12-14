@@ -2,7 +2,10 @@ import AuthField from "@/components/AuthField";
 import Header from "@/components/Header";
 import { useAuth } from "@/context/AuthContext";
 import { styles } from "@/styles/profile.styles";
-import { getFriendlyAuthError } from "@/utils/authErrors";
+import {
+  getFriendlyAuthError,
+  WRONG_CURRENT_PASSWORD_ERROR,
+} from "@/utils/authErrors";
 import { MIN_PASSWORD_LENGTH } from "@/utils/validation";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -18,7 +21,9 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function ChangePassword() {
-  const { updatePassword } = useAuth();
+  const { changePassword } = useAuth();
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [currentPasswordError, setCurrentPasswordError] = useState<string | null>(null);
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showValidationErrors, setShowValidationErrors] = useState(false);
@@ -26,29 +31,46 @@ export default function ChangePassword() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDone, setIsDone] = useState(false);
 
+  const hasCurrentPasswordError = showValidationErrors && currentPassword === "";
   const hasPasswordError =
     showValidationErrors && password.length < MIN_PASSWORD_LENGTH;
+  const isSamePassword = password !== "" && password === currentPassword;
   const hasConfirmPasswordError =
     showValidationErrors && password !== confirmPassword;
 
   async function handleChangePassword() {
     setShowValidationErrors(true);
     setAuthError(null);
+    setCurrentPasswordError(null);
 
-    if (password.length < MIN_PASSWORD_LENGTH || password !== confirmPassword) {
+    if (
+      currentPassword === "" ||
+      password.length < MIN_PASSWORD_LENGTH ||
+      password === currentPassword ||
+      password !== confirmPassword
+    ) {
       return;
     }
 
     setIsSubmitting(true);
 
     try {
-      await updatePassword(password);
+      await changePassword(currentPassword, password);
       // Shown on the screen itself, because Alert.alert doesn't show on the web.
+      setCurrentPassword("");
       setPassword("");
       setConfirmPassword("");
       setShowValidationErrors(false);
       setIsDone(true);
     } catch (error) {
+      if (
+        error instanceof Error &&
+        error.message === WRONG_CURRENT_PASSWORD_ERROR
+      ) {
+        setCurrentPasswordError(getFriendlyAuthError(error, ""));
+        return;
+      }
+
       setAuthError(
         getFriendlyAuthError(
           error,
@@ -77,12 +99,36 @@ export default function ChangePassword() {
           <View style={styles.formSection}>
             <AuthField
               autoCapitalize="none"
+              autoComplete="current-password"
+              autoCorrect={false}
+              error={
+                hasCurrentPasswordError
+                  ? "Enter your current password."
+                  : currentPasswordError
+              }
+              icon="lock-closed-outline"
+              isPassword
+              label="Current Password"
+              onChangeText={(text) => {
+                setCurrentPassword(text);
+                setCurrentPasswordError(null);
+                setIsDone(false);
+              }}
+              placeholder="Enter your current password"
+              returnKeyType="next"
+              value={currentPassword}
+            />
+
+            <AuthField
+              autoCapitalize="none"
               autoComplete="new-password"
               autoCorrect={false}
               error={
                 hasPasswordError
                   ? `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`
-                  : null
+                  : showValidationErrors && isSamePassword
+                    ? "Your new password must be different from your current one."
+                    : null
               }
               icon="lock-closed-outline"
               isPassword
