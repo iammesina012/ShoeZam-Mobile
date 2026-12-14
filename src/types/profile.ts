@@ -9,6 +9,10 @@ export type UserProfile = {
 export type ProfileContextType = {
   profile: UserProfile;
   // saves the name and picture to Supabase; throws if the save fails.
-  updateProfile: (profile: UserProfile) => Promise<void>;
+  // newPhotoBase64 is the data of a newly chosen picture; it is uploaded before saving.
+  updateProfile: (
+    profile: UserProfile,
+    newPhotoBase64?: string | null,
+  ) => Promise<void>;
   persistence: PersistenceState;
 };

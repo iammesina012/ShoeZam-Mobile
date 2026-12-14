@@ -23,7 +23,6 @@ const INITIAL_PROFILE: UserProfile = {
 const ProfileContext = createContext<ProfileContextType | undefined>(undefined);
 const STORAGE_KEY = "shoezam:profile:v1";
 const AVATAR_BUCKET = "avatars";
-const AVATAR_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 function restoreProfile(savedValue: unknown): UserProfile {
   if (
@@ -127,19 +126,19 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     },
   };
 
-  // Uploads a picture chosen on this device and returns its public address.
-  async function uploadAvatar(currentUserId: string, localUri: string) {
+  // Uploads the chosen picture (the image picker gives its data as base64 text,
+  // always JPEG) and returns its public address.
+  async function uploadAvatar(currentUserId: string, pictureBase64: string) {
     const client = getSupabaseClient();
-    const response = await fetch(localUri);
-    const pictureData = await response.arrayBuffer();
-    const type = response.headers.get("content-type") ?? "";
+    const pictureData = Uint8Array.from(atob(pictureBase64), (character) =>
+      character.charCodeAt(0),
+    );
     // always the same file name, so a new picture replaces the old one.
     const path = `${currentUserId}/avatar.jpg`;
 
-    const { error } = await client.storage.from(AVATAR_BUCKET).upload(path, pictureData, {
-      contentType: AVATAR_TYPES.includes(type) ? type : "image/jpeg",
-      upsert: true,
-    });
+    const { error } = await client.storage
+      .from(AVATAR_BUCKET)
+      .upload(path, pictureData, { contentType: "image/jpeg", upsert: true });
 
     if (error) throw error;
 
@@ -149,18 +148,19 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     return `${data.publicUrl}?v=${Date.now()}`;
   }
 
-  async function updateProfile(updatedProfile: UserProfile) {
+  async function updateProfile(
+    updatedProfile: UserProfile,
+    newPhotoBase64?: string | null,
+  ) {
     let savedProfile = updatedProfile;
 
     if (userId) {
-      const hasNewPhoto =
-        updatedProfile.photoUri !== null &&
-        updatedProfile.photoUri !== profile.photoUri;
+      const hasNewPhoto = Boolean(newPhotoBase64);
 
-      if (hasNewPhoto && updatedProfile.photoUri) {
+      if (newPhotoBase64) {
         savedProfile = {
           ...updatedProfile,
-          photoUri: await uploadAvatar(userId, updatedProfile.photoUri),
+          photoUri: await uploadAvatar(userId, newPhotoBase64),
         };
       }
 

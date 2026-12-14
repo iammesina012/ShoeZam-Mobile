@@ -45,6 +45,8 @@ export default function Profile() {
   const savedFullName = profile.fullName || getAccountFullName(session);
   const [fullName, setFullName] = useState(savedFullName);
   const [photoUri, setPhotoUri] = useState(profile.photoUri);
+  // the data of a newly chosen picture; it is uploaded when the profile is saved.
+  const [photoBase64, setPhotoBase64] = useState<string | null>(null);
   // shows the "saved" message after saving, until the user edits something again.
   const [isSaved, setIsSaved] = useState(false);
   const [showValidationErrors, setShowValidationErrors] = useState(false);
@@ -52,9 +54,8 @@ export default function Profile() {
   const [saveError, setSaveError] = useState<string | null>(null);
 
   const hasFullNameError = showValidationErrors && !fullName.trim();
-  // Save Changes stays disabled until the name or photo is different from what is saved.
-  const hasChanges =
-    fullName.trim() !== savedFullName || photoUri !== profile.photoUri;
+  // Save Changes stays disabled until the name is different or a new picture is chosen.
+  const hasChanges = fullName.trim() !== savedFullName || photoBase64 !== null;
   const canSave = hasChanges && !isSaving;
 
   async function chooseProfilePhoto() {
@@ -64,10 +65,19 @@ export default function Profile() {
         allowsEditing: true,
         aspect: [1, 1],
         quality: 0.8,
+        base64: true,
       });
 
       if (!result.canceled) {
-        setPhotoUri(result.assets[0].uri);
+        const { uri, base64 } = result.assets[0];
+
+        if (!base64) {
+          setSaveError("We couldn't read that picture. Please try another one.");
+          return;
+        }
+
+        setPhotoUri(uri);
+        setPhotoBase64(base64);
         setIsSaved(false);
         setSaveError(null);
       }
@@ -88,10 +98,14 @@ export default function Profile() {
     setIsSaving(true);
 
     try {
-      await updateProfile({
-        fullName: fullName.trim(),
-        photoUri,
-      });
+      await updateProfile(
+        {
+          fullName: fullName.trim(),
+          photoUri,
+        },
+        photoBase64,
+      );
+      setPhotoBase64(null);
       // Shown on the screen itself, because Alert.alert doesn't show on the web.
       setIsSaved(true);
     } catch (error) {
