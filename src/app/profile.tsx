@@ -11,7 +11,6 @@ import * as ImagePicker from "expo-image-picker";
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import {
-  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -74,10 +73,7 @@ export default function Profile() {
       }
     } catch (error) {
       console.error("Unable to select a profile photo:", error);
-      Alert.alert(
-        "Unable to open photos",
-        "Please try selecting a profile photo again.",
-      );
+      setSaveError("We couldn't open your photos. Please try again.");
     }
   }
 

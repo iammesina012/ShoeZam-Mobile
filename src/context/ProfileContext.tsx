@@ -22,6 +22,8 @@ const INITIAL_PROFILE: UserProfile = {
 
 const ProfileContext = createContext<ProfileContextType | undefined>(undefined);
 const STORAGE_KEY = "shoezam:profile:v1";
+const AVATAR_BUCKET = "avatars";
+const AVATAR_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 function restoreProfile(savedValue: unknown): UserProfile {
   if (
@@ -52,8 +54,8 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
   const { session } = useAuth();
   const userId = session?.user.id ?? null;
   const storageKey = useUserStorageKey(STORAGE_KEY);
-  // the whole profile is still kept on the device (the photo only lives here);
-  // the name is also stored in the Supabase "profiles" table and wins on load.
+  // a copy of the profile is kept on the device; the name and the picture address
+  // are stored in the Supabase "profiles" table and win on load.
   const {
     value: profile,
     setValue: setProfile,
@@ -74,7 +76,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     async function loadName() {
       const { data, error } = await getSupabaseClient()
         .from("profiles")
-        .select("full_name")
+        .select("full_name, avatar_url")
         .eq("id", userId)
         .maybeSingle();
 
@@ -86,8 +88,12 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      if (data?.full_name) {
-        setProfile((current) => ({ ...current, fullName: data.full_name }));
+      if (data) {
+        setProfile((current) => ({
+          fullName: data.full_name || current.fullName,
+          // the picture saved in Supabase wins, so it shows on every device.
+          photoUri: data.avatar_url ?? null,
+        }));
       }
       setNameLoad({ userId, status: "ready" });
     }
@@ -121,17 +127,56 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     },
   };
 
+  // Uploads a picture chosen on this device and returns its public address.
+  async function uploadAvatar(currentUserId: string, localUri: string) {
+    const client = getSupabaseClient();
+    const response = await fetch(localUri);
+    const pictureData = await response.arrayBuffer();
+    const type = response.headers.get("content-type") ?? "";
+    // always the same file name, so a new picture replaces the old one.
+    const path = `${currentUserId}/avatar.jpg`;
+
+    const { error } = await client.storage.from(AVATAR_BUCKET).upload(path, pictureData, {
+      contentType: AVATAR_TYPES.includes(type) ? type : "image/jpeg",
+      upsert: true,
+    });
+
+    if (error) throw error;
+
+    const { data } = client.storage.from(AVATAR_BUCKET).getPublicUrl(path);
+
+    // the number at the end makes every device load the new picture, not a saved old one.
+    return `${data.publicUrl}?v=${Date.now()}`;
+  }
+
   async function updateProfile(updatedProfile: UserProfile) {
+    let savedProfile = updatedProfile;
+
     if (userId) {
+      const hasNewPhoto =
+        updatedProfile.photoUri !== null &&
+        updatedProfile.photoUri !== profile.photoUri;
+
+      if (hasNewPhoto && updatedProfile.photoUri) {
+        savedProfile = {
+          ...updatedProfile,
+          photoUri: await uploadAvatar(userId, updatedProfile.photoUri),
+        };
+      }
+
       const { error } = await getSupabaseClient()
         .from("profiles")
-        .upsert({ id: userId, full_name: updatedProfile.fullName });
+        .upsert({
+          id: userId,
+          full_name: savedProfile.fullName,
+          ...(hasNewPhoto ? { avatar_url: savedProfile.photoUri } : {}),
+        });
 
-      // the device copy only changes once Supabase has saved the name.
+      // the device copy only changes once Supabase has saved everything.
       if (error) throw error;
     }
 
-    setProfile(updatedProfile);
+    setProfile(savedProfile);
   }
 
   return (
