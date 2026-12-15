@@ -1,4 +1,4 @@
-import { PRODUCTS } from "@/data/products";
+import { useProducts } from "@/context/ProductsContext";
 import EmptyState from "@/components/EmptyState";
 import SearchBar from "@/components/SearchBar";
 import CatalogControls from "@/components/CatalogControls";
@@ -16,10 +16,11 @@ import { useState } from "react";
 export default function SearchResults() {
   // reads the search text sent from the home screen.
   const { query: routeQuery } = useLocalSearchParams<{ query?: string }>();
+  const { products } = useProducts();
   const [searchQuery, setSearchQuery] = useState(routeQuery ?? "");
   // compare lowercase text so searches ignore capitalization.
   const normalizedQuery = searchQuery.trim().toLowerCase();
-  const matchingProducts = PRODUCTS.filter(
+  const matchingProducts = products.filter(
     (product) =>
       product.name.toLowerCase().includes(normalizedQuery) ||
       product.brand.toLowerCase().includes(normalizedQuery),
@@ -34,7 +35,7 @@ export default function SearchResults() {
     sortedProducts,
   } = useCatalogFilters({
     products: matchingProducts,
-    optionProducts: PRODUCTS,
+    optionProducts: products,
     includeBrandFilter: true,
   });
 
