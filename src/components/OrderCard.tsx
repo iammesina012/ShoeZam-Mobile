@@ -3,7 +3,6 @@ import { COLORS } from "@/theme/colors";
 import type { Order, OrderStatus } from "@/types";
 import { formatCurrency } from "@/utils/money";
 import { formatOrderDate } from "@/utils/order";
-import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { Image, Pressable, Text, View } from "react-native";
 
@@ -124,11 +123,6 @@ export default function OrderCard({ order }: { order: Order }) {
             {formatCurrency(order.total)}
           </Text>
         </View>
-      </View>
-
-      <View style={styles.viewDetails}>
-        <Text style={styles.viewDetailsText}>View details</Text>
-        <Ionicons name="chevron-forward" size={14} color={COLORS.accent} />
       </View>
     </Pressable>
   );

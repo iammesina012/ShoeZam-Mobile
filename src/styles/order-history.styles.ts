@@ -121,16 +121,4 @@ export const styles = StyleSheet.create({
     fontSize: 17,
     fontWeight: "700",
   },
-  viewDetails: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "flex-end",
-    gap: 2,
-    marginTop: 12,
-  },
-  viewDetailsText: {
-    color: COLORS.accent,
-    fontSize: 13,
-    fontWeight: "600",
-  },
 });
