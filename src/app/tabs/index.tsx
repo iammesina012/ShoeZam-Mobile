@@ -2,7 +2,7 @@ import Header from "@/components/Header";
 import ProductGrid from "@/components/ProductGrid";
 import SearchBar from "@/components/SearchBar";
 import { BRANDS } from "@/data/brands";
-import { PRODUCTS } from "@/data/products";
+import { useProducts } from "@/context/ProductsContext";
 import { styles } from "@/styles/home.styles";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -15,6 +15,7 @@ const FEATURED_PRODUCT_ID = "3";
 export default function Home() {
   // keeps the search text until the user submits it.
   const [searchQuery, setSearchQuery] = useState("");
+  const { products } = useProducts();
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -107,7 +108,7 @@ export default function Home() {
             Most <Text style={styles.highlightText}>Popular</Text>
           </Text>
 
-          <ProductGrid products={PRODUCTS} style={styles.productGrid} />
+          <ProductGrid products={products} style={styles.productGrid} />
         </View>
       </ScrollView>
     </SafeAreaView>
