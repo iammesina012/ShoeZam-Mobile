@@ -3,6 +3,7 @@ import { AddressProvider } from "@/context/AddressContext";
 import { BagProvider } from "@/context/BagContext";
 import { OrderProvider } from "@/context/OrderContext";
 import { PaymentProvider } from "@/context/PaymentContext";
+import { ProductsProvider } from "@/context/ProductsContext";
 import { ProfileProvider } from "@/context/ProfileContext";
 import { WishlistProvider } from "@/context/WishlistContext";
 import ErrorScreen from "@/components/ErrorScreen";
@@ -17,26 +18,28 @@ import { ActivityIndicator, StyleSheet, View } from "react-native";
 export default function RootLayout() {
   return (
     <AuthProvider>
-      <ProfileProvider>
-        <AddressProvider>
-          <WishlistProvider>
-            <OrderProvider>
-              <PaymentProvider>
-                <BagProvider>
-                  <GestureHandlerRootView style={{ flex: 1 }}>
-                    <PersistenceGate>
-                      <>
-                        <RootNavigator />
-                        <WishlistToast />
-                      </>
-                    </PersistenceGate>
-                  </GestureHandlerRootView>
-                </BagProvider>
-              </PaymentProvider>
-            </OrderProvider>
-          </WishlistProvider>
-        </AddressProvider>
-      </ProfileProvider>
+      <ProductsProvider>
+        <ProfileProvider>
+          <AddressProvider>
+            <WishlistProvider>
+              <OrderProvider>
+                <PaymentProvider>
+                  <BagProvider>
+                    <GestureHandlerRootView style={{ flex: 1 }}>
+                      <PersistenceGate>
+                        <>
+                          <RootNavigator />
+                          <WishlistToast />
+                        </>
+                      </PersistenceGate>
+                    </GestureHandlerRootView>
+                  </BagProvider>
+                </PaymentProvider>
+              </OrderProvider>
+            </WishlistProvider>
+          </AddressProvider>
+        </ProfileProvider>
+      </ProductsProvider>
     </AuthProvider>
   );
 }

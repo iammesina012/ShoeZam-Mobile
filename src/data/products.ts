@@ -6,6 +6,7 @@ export const PRODUCTS: Product[] = [
     name: "Blondey McCoy X Adidas Superstar 80",
     brand: "Adidas",
     price: 24995,
+    description: "",
     image: require("@/assets/images/products/adidas/adidas-blondey-mccoy-adidas-superstar-80-white.png"),
     colors: [
       { name: "Cloud White", swatch: "#F5F5F0" },
@@ -19,6 +20,7 @@ export const PRODUCTS: Product[] = [
     name: "Converse Chuck 70 Trippy Heel Men's",
     brand: "Converse",
     price: 2774.87,
+    description: "",
     image: require("@/assets/images/products/converse/converse-chuck-70-trippy-heel-mens.png"),
     colors: [
       { name: "Cream", swatch: "#E8DDC7" },
@@ -32,6 +34,7 @@ export const PRODUCTS: Product[] = [
     name: "New Balance 574 Core Men's",
     brand: "New Balance",
     price: 4995,
+    description: "",
     image: require("@/assets/images/products/new-balance/new-balance-574-core-mens.png"),
     colors: [
       { name: "Black", swatch: "#111111" },
@@ -45,6 +48,7 @@ export const PRODUCTS: Product[] = [
     name: "Nike SB Ben & Jerry's Dunk Low Pro 2020",
     brand: "Nike",
     price: 88995,
+    description: "",
     image: require("@/assets/images/products/nike/nike-sb-ben-and-jerrys-dunk-low-pro-2020.png"),
     colors: [
       { name: "Mint", swatch: "#73C6A5" },
@@ -58,6 +62,7 @@ export const PRODUCTS: Product[] = [
     name: "Vans Old Skool LX Comme Des Garcons",
     brand: "Vans",
     price: 8495,
+    description: "",
     image: require("@/assets/images/products/vans/vans-old-skool-lx-comme-des-garcons-black.png"),
     colors: [
       { name: "Black", swatch: "#202020" },

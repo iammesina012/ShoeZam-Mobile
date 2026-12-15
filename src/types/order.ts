@@ -1,3 +1,4 @@
+import type { ImageSourcePropType } from "react-native";
 import type { ShippingAddressInput } from "./address";
 import type { PersistenceState } from "./persistence";
 
@@ -11,7 +12,7 @@ export type OrderStatus =
 export type OrderItem = {
   productId: string;
   productName: string;
-  image: number;
+  image: ImageSourcePropType;
   color: string;
   size: string;
   quantity: number;

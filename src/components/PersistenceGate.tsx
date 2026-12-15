@@ -3,6 +3,7 @@ import { useAddress } from "@/context/AddressContext";
 import { useBag } from "@/context/BagContext";
 import { useOrders } from "@/context/OrderContext";
 import { usePayment } from "@/context/PaymentContext";
+import { useProducts } from "@/context/ProductsContext";
 import { useProfile } from "@/context/ProfileContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
@@ -20,6 +21,7 @@ export default function PersistenceGate({
     useProfile().persistence,
     useOrders().persistence,
     usePayment().persistence,
+    useProducts().persistence,
   ];
 
   const hasError = persistenceStates.some(
