@@ -162,7 +162,15 @@ export default function ProductDetails() {
           {product.description.trim() ? (
             <View>
               <Text style={styles.productDescription}>Description</Text>
-              <Text style={styles.descriptionText}>{product.description}</Text>
+              <Text
+                style={styles.descriptionText}
+                // on Android the default line breaking cut off the right edge of justified
+                // text, so the simple mode is used and words are not split with hyphens.
+                textBreakStrategy="simple"
+                android_hyphenationFrequency="none"
+              >
+                {product.description}
+              </Text>
             </View>
           ) : null}
         </View>
