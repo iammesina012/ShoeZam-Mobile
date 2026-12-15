@@ -114,7 +114,9 @@ export const styles = StyleSheet.create({
     marginTop: 16,
   },
   descriptionText: {
-    fontWeight: 100,
+    // a normal weight: the very thin one (100) was cut off at the right edge on Android.
+    fontWeight: 400,
+    lineHeight: 22,
     textAlign: "justify",
     marginTop: 12,
   },
