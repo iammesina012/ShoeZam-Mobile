@@ -110,6 +110,7 @@ function RootNavigator() {
         <Stack.Screen name="payment-method-selection" />
         <Stack.Screen name="payment-method-form" />
         <Stack.Screen name="order-history" />
+        <Stack.Screen name="order-details" />
         <Stack.Screen name="order-confirmation" />
         <Stack.Screen name="profile" />
         <Stack.Screen name="change-password" />

@@ -2,7 +2,10 @@ import { styles } from "@/styles/order-history.styles";
 import { COLORS } from "@/theme/colors";
 import type { Order, OrderStatus } from "@/types";
 import { formatCurrency } from "@/utils/money";
-import { Image, Text, View } from "react-native";
+import { formatOrderDate } from "@/utils/order";
+import { Ionicons } from "@expo/vector-icons";
+import { router } from "expo-router";
+import { Image, Pressable, Text, View } from "react-native";
 
 const STATUS_STYLES: Record<
   OrderStatus,
@@ -31,7 +34,7 @@ const STATUS_STYLES: Record<
   },
 };
 
-// One placed order: its items, payment method, and total.
+// One placed order: its items, payment method, and total. Tapping it opens the details.
 export default function OrderCard({ order }: { order: Order }) {
   const statusStyle = STATUS_STYLES[order.status];
   const itemCount = order.items.reduce(
@@ -40,18 +43,19 @@ export default function OrderCard({ order }: { order: Order }) {
   );
 
   return (
-    <View style={styles.orderCard}>
+    <Pressable
+      accessibilityLabel={`Order ${order.id}, view details`}
+      accessibilityRole="button"
+      onPress={() =>
+        router.push({ pathname: "/order-details", params: { id: order.id } })
+      }
+      style={styles.orderCard}
+    >
       <View style={styles.orderHeader}>
         <View style={styles.orderHeading}>
           <Text style={styles.orderId}>Order #{order.id}</Text>
           <Text style={styles.orderDate}>
-            {new Date(order.date)
-              .toLocaleDateString("en-PH", {
-                year: "numeric",
-                month: "short",
-                day: "numeric",
-              })
-              .replace(" ", ". ")}
+            {formatOrderDate(order.date)}
           </Text>
         </View>
         <View
@@ -121,6 +125,11 @@ export default function OrderCard({ order }: { order: Order }) {
           </Text>
         </View>
       </View>
-    </View>
+
+      <View style={styles.viewDetails}>
+        <Text style={styles.viewDetailsText}>View details</Text>
+        <Ionicons name="chevron-forward" size={14} color={COLORS.accent} />
+      </View>
+    </Pressable>
   );
 }

@@ -1,6 +1,6 @@
-import type { ShippingAddress } from "@/types";
+import type { ShippingAddressInput } from "@/types";
 
-export function formatShippingAddress(address: ShippingAddress) {
+export function formatShippingAddress(address: ShippingAddressInput) {
   return [
     address.addressLine1,
     address.addressLine2,
