@@ -2,7 +2,7 @@ import CatalogControls from "@/components/CatalogControls";
 import EmptyState from "@/components/EmptyState";
 import Header from "@/components/Header";
 import ProductGrid from "@/components/ProductGrid";
-import { PRODUCTS } from "@/data/products";
+import { useProducts } from "@/context/ProductsContext";
 import { useCatalogFilters } from "@/hooks/useCatalogFilters";
 import { styles } from "@/styles/catalog.styles";
 import { CATALOG_SORT_OPTIONS } from "@/utils/catalog";
@@ -12,6 +12,7 @@ import { ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function ShopAll() {
+  const { products } = useProducts();
   const {
     filterSections,
     getResultCount,
@@ -19,7 +20,7 @@ export default function ShopAll() {
     sortOption,
     setSortOption,
     sortedProducts,
-  } = useCatalogFilters({ products: PRODUCTS });
+  } = useCatalogFilters({ products });
 
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={styles.screen}>
