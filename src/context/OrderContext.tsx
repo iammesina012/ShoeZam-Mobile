@@ -1,9 +1,6 @@
 import { useAuth } from "@/context/AuthContext";
 import { useProducts } from "@/context/ProductsContext";
-import {
-  BUNDLED_PRODUCT_IMAGES,
-  FALLBACK_PRODUCT_IMAGE,
-} from "@/data/productImages";
+import { FALLBACK_PRODUCT_IMAGE } from "@/data/productImages";
 import { getSupabaseClient } from "@/lib/supabase";
 import type {
   NewOrder,
@@ -191,15 +188,12 @@ export function OrderProvider({ children }: { children: ReactNode }) {
 
   // An item only stores its product id, so its picture is looked up here every time, not
   // when the order is loaded. That way it is right even when the products finish loading
-  // after the orders. A product that is hidden or deleted keeps its built-in picture.
+  // after the orders. A product that is hidden or deleted shows the fallback picture.
   const ordersWithImages = orders.map((order) => ({
     ...order,
     items: order.items.map((item) => ({
       ...item,
-      image:
-        getProduct(item.productId)?.image ??
-        BUNDLED_PRODUCT_IMAGES[item.productId] ??
-        FALLBACK_PRODUCT_IMAGE,
+      image: getProduct(item.productId)?.image ?? FALLBACK_PRODUCT_IMAGE,
     })),
   }));
 

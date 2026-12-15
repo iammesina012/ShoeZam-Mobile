@@ -1,8 +1,5 @@
 import { useAuth } from "@/context/AuthContext";
-import {
-  BUNDLED_PRODUCT_IMAGES,
-  FALLBACK_PRODUCT_IMAGE,
-} from "@/data/productImages";
+import { FALLBACK_PRODUCT_IMAGE } from "@/data/productImages";
 import { getSupabaseClient } from "@/lib/supabase";
 import type {
   PersistenceState,
@@ -61,10 +58,7 @@ function toProduct(row: ProductRow): Product {
     price: Number(row.price),
     description: row.description,
     isHidden: row.is_hidden,
-    // the uploaded picture first, then the one built into the app.
-    image: row.image_url
-      ? { uri: row.image_url }
-      : (BUNDLED_PRODUCT_IMAGES[row.id] ?? FALLBACK_PRODUCT_IMAGE),
+    image: row.image_url ? { uri: row.image_url } : FALLBACK_PRODUCT_IMAGE,
     colors: toColors(row.colors),
     sizes: row.sizes ?? [],
   };
