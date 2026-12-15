@@ -134,25 +134,29 @@ export const formStyles = StyleSheet.create({
     color: COLORS.background,
     fontWeight: "600",
   },
-  picture: {
-    width: 140,
-    height: 140,
+  // the dashed box that opens the photo library, with the chosen picture inside it.
+  uploadBox: {
+    height: 170,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
     borderRadius: 14,
-    backgroundColor: COLORS.surface,
-  },
-  pictureButton: {
-    alignSelf: "flex-start",
-    marginTop: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 10,
-    borderWidth: 1,
+    borderWidth: 1.5,
+    borderStyle: "dashed",
     borderColor: COLORS.borderStrong,
+    backgroundColor: COLORS.surface,
+    overflow: "hidden",
   },
-  pictureButtonText: {
-    color: COLORS.primary,
+  uploadBoxError: {
+    borderColor: COLORS.accent,
+  },
+  uploadPicture: {
+    width: "100%",
+    height: "100%",
+  },
+  uploadText: {
+    color: COLORS.fieldValue,
     fontSize: 14,
-    fontWeight: "600",
   },
   switchRow: {
     flexDirection: "row",

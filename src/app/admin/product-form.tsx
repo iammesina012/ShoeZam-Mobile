@@ -6,6 +6,7 @@ import { formStyles as styles } from "@/styles/admin.styles";
 import { COLORS } from "@/theme/colors";
 import { firstParam } from "@/utils/route";
 import * as ImagePicker from "expo-image-picker";
+import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
@@ -92,9 +93,8 @@ export default function ProductForm() {
     try {
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ["images"],
-        allowsEditing: true,
-        aspect: [1, 1],
-        quality: 0.8,
+        // no cropping, so the whole shoe is kept. A lower quality keeps the file small.
+        quality: 0.6,
         base64: true,
       });
 
@@ -188,18 +188,35 @@ export default function ProductForm() {
           {/* Picture */}
           <View>
             <Text style={styles.label}>Picture</Text>
-            {shownPicture ? (
-              <Image source={shownPicture} style={styles.picture} />
-            ) : null}
             <Pressable
               accessibilityRole="button"
-              style={styles.pictureButton}
+              accessibilityLabel={shownPicture ? "Change picture" : "Upload picture"}
+              style={[
+                styles.uploadBox,
+                showErrors && pictureError ? styles.uploadBoxError : null,
+              ]}
               onPress={choosePicture}
             >
-              <Text style={styles.pictureButtonText}>
-                {shownPicture ? "Change picture" : "Choose picture"}
-              </Text>
+              {shownPicture ? (
+                <Image
+                  source={shownPicture}
+                  style={styles.uploadPicture}
+                  resizeMode="contain"
+                />
+              ) : (
+                <>
+                  <Ionicons
+                    name="cloud-upload-outline"
+                    size={36}
+                    color={COLORS.fieldValue}
+                  />
+                  <Text style={styles.uploadText}>Tap to upload image</Text>
+                </>
+              )}
             </Pressable>
+            {shownPicture ? (
+              <Text style={styles.hint}>Tap the picture to change it.</Text>
+            ) : null}
             {showErrors && pictureError ? (
               <Text accessibilityRole="alert" style={styles.errorText}>
                 {pictureError}
