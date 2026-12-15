@@ -47,7 +47,12 @@ function restoreProfile(savedValue: unknown): UserProfile {
   };
 }
 
-type NameLoad = { userId: string | null; status: "ready" | "error" };
+type NameLoad = {
+  userId: string | null;
+  status: "ready" | "error";
+  // the role is kept here and not on the device, so it always comes from Supabase.
+  isAdmin: boolean;
+};
 
 export function ProfileProvider({ children }: { children: ReactNode }) {
   const { session } = useAuth();
@@ -63,6 +68,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
   const [nameLoad, setNameLoad] = useState<NameLoad>({
     userId: null,
     status: "ready",
+    isAdmin: false,
   });
   const [loadAttempt, setLoadAttempt] = useState(0);
 
@@ -75,7 +81,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     async function loadName() {
       const { data, error } = await getSupabaseClient()
         .from("profiles")
-        .select("full_name, avatar_url")
+        .select("full_name, avatar_url, role")
         .eq("id", userId)
         .maybeSingle();
 
@@ -83,7 +89,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
 
       if (error) {
         console.error("Unable to load the profile from Supabase:", error);
-        setNameLoad({ userId, status: "error" });
+        setNameLoad({ userId, status: "error", isAdmin: false });
         return;
       }
 
@@ -94,7 +100,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
           photoUri: data.avatar_url ?? null,
         }));
       }
-      setNameLoad({ userId, status: "ready" });
+      setNameLoad({ userId, status: "ready", isAdmin: data?.role === "admin" });
     }
 
     void loadName();
@@ -111,6 +117,9 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       ? nameLoad.status
       : "loading";
 
+  const isAdmin =
+    nameLoad.userId === userId && nameLoad.status === "ready" && nameLoad.isAdmin;
+
   const persistence: PersistenceState = {
     status:
       devicePersistence.status === "error" || nameStatus === "error"
@@ -121,7 +130,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     error: devicePersistence.error ?? (nameStatus === "error" ? "load" : null),
     retry: () => {
       devicePersistence.retry();
-      setNameLoad({ userId: null, status: "ready" });
+      setNameLoad({ userId: null, status: "ready", isAdmin: false });
       setLoadAttempt((attempt) => attempt + 1);
     },
   };
@@ -180,7 +189,9 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <ProfileContext.Provider value={{ profile, updateProfile, persistence }}>
+    <ProfileContext.Provider
+      value={{ profile, isAdmin, updateProfile, persistence }}
+    >
       {children}
     </ProfileContext.Provider>
   );
