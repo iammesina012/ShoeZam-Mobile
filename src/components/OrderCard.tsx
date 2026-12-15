@@ -1,37 +1,9 @@
 import { styles } from "@/styles/order-history.styles";
-import { COLORS } from "@/theme/colors";
-import type { Order, OrderStatus } from "@/types";
+import type { Order } from "@/types";
 import { formatCurrency } from "@/utils/money";
-import { formatOrderDate } from "@/utils/order";
+import { formatOrderDate, STATUS_STYLES } from "@/utils/order";
 import { router } from "expo-router";
 import { Image, Pressable, Text, View } from "react-native";
-
-const STATUS_STYLES: Record<
-  OrderStatus,
-  { backgroundColor: string; color: string; label: string }
-> = {
-  placed: { backgroundColor: "#FFF4E5", color: "#A15C00", label: "Placed" },
-  processing: {
-    backgroundColor: "#EAF2FF",
-    color: "#2459A6",
-    label: "Processing",
-  },
-  shipping: {
-    backgroundColor: "#EDEBFF",
-    color: "#5B4BA6",
-    label: "Shipping",
-  },
-  delivered: {
-    backgroundColor: "#E8F5E9",
-    color: "#2E7D32",
-    label: "Delivered",
-  },
-  cancelled: {
-    backgroundColor: "#FDECEC",
-    color: COLORS.accent,
-    label: "Cancelled",
-  },
-};
 
 // One placed order: its items, payment method, and total. Tapping it opens the details.
 export default function OrderCard({ order }: { order: Order }) {
