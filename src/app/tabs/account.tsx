@@ -21,7 +21,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function Account() {
   const { session, signOut } = useAuth();
-  const { profile } = useProfile();
+  const { profile, isAdmin } = useProfile();
   const authFullName = session?.user.user_metadata.full_name;
   const accountName =
     profile.fullName.trim() ||
@@ -65,6 +65,23 @@ export default function Account() {
         </View>
 
         <View style={styles.sectionDivider} />
+
+        {/* Admin: only shown to admin accounts. */}
+        {isAdmin ? (
+          <>
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Admin</Text>
+
+              <MenuItem
+                icon="shield-checkmark-outline"
+                label="Admin Panel"
+                onPress={() => router.push("/admin")}
+              />
+            </View>
+
+            <View style={styles.sectionDivider} />
+          </>
+        ) : null}
 
         {/* My Orders */}
         <View style={styles.section}>
