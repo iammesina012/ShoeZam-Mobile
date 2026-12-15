@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { StyleProp, ViewStyle } from "react-native";
 
 export type HeaderProps = {
@@ -8,7 +9,8 @@ export type HeaderProps = {
   backIconSize?: number;
   // lets a screen choose where its back button goes.
   onBackPress?: () => void;
-  showSearch?: boolean;
+  // shown in the middle instead of the title (the search bar on Search Results).
+  search?: ReactNode;
   showNotification?: boolean;
   showBag?: boolean;
   showLogo?: boolean;

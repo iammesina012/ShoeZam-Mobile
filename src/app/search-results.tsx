@@ -3,18 +3,13 @@ import EmptyState from "@/components/EmptyState";
 import SearchBar from "@/components/SearchBar";
 import CatalogControls from "@/components/CatalogControls";
 import ProductGrid from "@/components/ProductGrid";
-import { Ionicons } from "@expo/vector-icons";
+import Header from "@/components/Header";
 import { COLORS } from "@/theme/colors";
 import { useCatalogFilters } from "@/hooks/useCatalogFilters";
 import { CATALOG_SORT_OPTIONS } from "@/utils/catalog";
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import {
-  ScrollView,
-  StyleSheet,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useState } from "react";
 
@@ -47,36 +42,17 @@ export default function SearchResults() {
     <SafeAreaView style={styles.screen}>
       <StatusBar style="dark" />
       {/* back button, search bar, and bag. */}
-      <View style={styles.shopHeader}>
-        <TouchableOpacity
-          accessibilityLabel="Go back"
-          accessibilityRole="button"
-          style={styles.headerButton}
-          onPress={() => router.back()}
-        >
-          <Ionicons
-            name="arrow-back-outline"
-            size={24}
-            color={COLORS.primary}
+      <Header
+        showBack
+        showBag
+        search={
+          <SearchBar
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            onSubmitEditing={() => setSearchQuery((current) => current.trim())}
           />
-        </TouchableOpacity>
-
-        <SearchBar
-          containerStyle={{ flex: 1 }}
-          value={searchQuery}
-          onChangeText={setSearchQuery}
-          onSubmitEditing={() => setSearchQuery((current) => current.trim())}
-        />
-
-        <TouchableOpacity
-          accessibilityLabel="Open shopping bag"
-          accessibilityRole="button"
-          style={styles.headerButton}
-          onPress={() => router.push("/tabs/bag")}
-        >
-          <Ionicons name="bag-outline" size={24} color={COLORS.accent} />
-        </TouchableOpacity>
-      </View>
+        }
+      />
 
       {/* connects the filter and sort sheets to this screen's product state. */}
       <CatalogControls
@@ -111,19 +87,6 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: COLORS.background,
-  },
-  shopHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginHorizontal: 20,
-    marginTop: 16,
-    gap: 8,
-  },
-  headerButton: {
-    width: 40,
-    height: 40,
-    alignItems: "center",
-    justifyContent: "center",
   },
   // ---------- Product Catalog ----------
   productCatalogSection: {

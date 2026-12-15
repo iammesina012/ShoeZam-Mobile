@@ -18,6 +18,7 @@ export default function Header({
   showNotification,
   showBag,
   showLogo,
+  search,
   showBack,
   onBackPress,
   backgroundColor = "transparent",
@@ -40,7 +41,9 @@ export default function Header({
         </TouchableOpacity>
       )}
 
-      {showLogo ? (
+      {search ? (
+        <View style={styles.search}>{search}</View>
+      ) : showLogo ? (
         <Image
           source={require("@/assets/logo.png")}
           style={styles.logo}
@@ -113,5 +116,9 @@ const styles = StyleSheet.create({
   centerTitle: {
     flex: 1,
     textAlign: "center",
+  },
+  search: {
+    flex: 1,
+    marginHorizontal: 8,
   },
 });
