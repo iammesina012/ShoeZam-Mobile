@@ -2,7 +2,7 @@ import EmptyState from "@/components/EmptyState";
 import Header from "@/components/Header";
 import ProductGrid from "@/components/ProductGrid";
 import { useWishlist } from "@/context/WishlistContext";
-import { BRANDS } from "@/data/brands";
+import { useBrands } from "@/context/BrandsContext";
 import { useProducts } from "@/context/ProductsContext";
 import { styles } from "@/styles/wishlist.styles";
 import { router } from "expo-router";
@@ -15,9 +15,10 @@ export default function Wishlist() {
   const [selectedBrand, setSelectedBrand] = useState<string | null>(null);
   const { wishlistIds } = useWishlist();
   const { products } = useProducts();
+  const { brands } = useBrands();
   const isEmpty = wishlistIds.length === 0;
 
-  const selectedBrandName = BRANDS.find(
+  const selectedBrandName = brands.find(
     (brand) => brand.id === selectedBrand,
   )?.name;
 
@@ -60,7 +61,7 @@ export default function Wishlist() {
               All
             </Text>
           </Pressable>
-          {BRANDS.map((brand) => (
+          {brands.map((brand) => (
             <Pressable
               key={brand.id}
               onPress={() => setSelectedBrand(brand.id)}
