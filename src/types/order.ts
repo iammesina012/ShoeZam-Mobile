@@ -20,6 +20,8 @@ export type OrderItem = {
 };
 
 export type Order = {
+  // the id in the database. `id` below is the short number shown to people.
+  dbId: string;
   id: string;
   date: string;
   status: OrderStatus;
