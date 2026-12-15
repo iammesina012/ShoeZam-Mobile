@@ -10,7 +10,8 @@ import { Image, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useState } from "react";
 
-const FEATURED_PRODUCT_ID = "3";
+// the New Balance 574 shown in the big banner (its id in the Supabase products table).
+const FEATURED_PRODUCT_ID = "e8d37ba4-e872-4ca1-a506-3d73a354e0ba";
 
 export default function Home() {
   // keeps the search text until the user submits it.
