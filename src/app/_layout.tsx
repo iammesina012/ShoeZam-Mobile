@@ -123,6 +123,8 @@ function RootNavigator() {
         <Stack.Screen name="terms-privacy" />
         <Stack.Screen name="my-addresses" />
         <Stack.Screen name="payment-methods" />
+        {/* the admin folder checks the admin role itself, see app/admin/_layout.tsx. */}
+        <Stack.Screen name="admin" />
       </Stack.Protected>
     </Stack>
   );
