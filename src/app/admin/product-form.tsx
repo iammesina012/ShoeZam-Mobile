@@ -78,6 +78,7 @@ export default function ProductForm() {
       : null;
   const colorsError =
     colorList.length === 0 ? "Enter at least one color." : null;
+  const descriptionError = !description.trim() ? "Enter a description." : null;
   const sizesError = sizeList.length === 0 ? "Enter at least one size." : null;
   const pictureError = !hasPicture ? "Choose a picture." : null;
   const hasErrors = Boolean(
@@ -86,6 +87,7 @@ export default function ProductForm() {
       priceError ||
       colorsError ||
       sizesError ||
+      descriptionError ||
       pictureError,
   );
 
@@ -331,10 +333,17 @@ export default function ProductForm() {
               value={description}
               onChangeText={setDescription}
               multiline
-              placeholder="Optional"
+              placeholder="Tell customers about this shoe"
               placeholderTextColor={COLORS.secondary}
-              style={[styles.input, styles.multiline]}
+              style={[
+                styles.input,
+                styles.multiline,
+                showErrors && descriptionError ? styles.inputError : null,
+              ]}
             />
+            {showErrors && descriptionError ? (
+              <Text accessibilityRole="alert" style={styles.errorText}>{descriptionError}</Text>
+            ) : null}
           </View>
 
           {/* Hidden */}
@@ -342,7 +351,7 @@ export default function ProductForm() {
             <View style={styles.switchText}>
               <Text style={styles.label}>Hide from customers</Text>
               <Text style={styles.hint}>
-                A hidden product is not shown in the shop or in bags. Old orders keep it.
+                Customers can no longer see it in the shop, search or wishlist, and it leaves their bags. Old orders keep it. Use this to stop selling a shoe without deleting it.
               </Text>
             </View>
             <Switch
