@@ -3,6 +3,7 @@ import { useAddress } from "@/context/AddressContext";
 import { useBag } from "@/context/BagContext";
 import { useOrders } from "@/context/OrderContext";
 import { usePayment } from "@/context/PaymentContext";
+import { useBrands } from "@/context/BrandsContext";
 import { useProducts } from "@/context/ProductsContext";
 import { useProfile } from "@/context/ProfileContext";
 import { useWishlist } from "@/context/WishlistContext";
@@ -22,6 +23,7 @@ export default function PersistenceGate({
     useOrders().persistence,
     usePayment().persistence,
     useProducts().persistence,
+    useBrands().persistence,
   ];
 
   const hasError = persistenceStates.some(

@@ -46,6 +46,9 @@ export type ProductsContextType = {
   addProduct: (input: ProductInput) => Promise<void>;
   updateProduct: (productId: string, input: ProductInput) => Promise<void>;
   deleteProduct: (productId: string) => Promise<void>;
+  // keeps the list in step after a brand is renamed (the database renames it on the
+  // products by itself).
+  renameProductBrand: (oldName: string, newName: string) => void;
   getProduct: (productId: string) => Product | undefined;
   persistence: PersistenceState;
 };

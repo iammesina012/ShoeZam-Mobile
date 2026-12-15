@@ -189,6 +189,14 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     );
   }
 
+  function renameProductBrand(oldName: string, newName: string) {
+    setAllProducts((current) =>
+      current.map((product) =>
+        product.brand === oldName ? { ...product, brand: newName } : product,
+      ),
+    );
+  }
+
   function getProduct(productId: string) {
     return products.find((product) => product.id === productId);
   }
@@ -200,6 +208,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
         addProduct,
         updateProduct,
         deleteProduct,
+        renameProductBrand,
         getProduct,
         persistence,
       }}>

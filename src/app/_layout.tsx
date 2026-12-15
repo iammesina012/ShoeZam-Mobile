@@ -3,6 +3,7 @@ import { AddressProvider } from "@/context/AddressContext";
 import { BagProvider } from "@/context/BagContext";
 import { OrderProvider } from "@/context/OrderContext";
 import { PaymentProvider } from "@/context/PaymentContext";
+import { BrandsProvider } from "@/context/BrandsContext";
 import { ProductsProvider } from "@/context/ProductsContext";
 import { ProfileProvider } from "@/context/ProfileContext";
 import { WishlistProvider } from "@/context/WishlistContext";
@@ -19,26 +20,28 @@ export default function RootLayout() {
   return (
     <AuthProvider>
       <ProductsProvider>
-        <ProfileProvider>
-          <AddressProvider>
-            <WishlistProvider>
-              <OrderProvider>
-                <PaymentProvider>
-                  <BagProvider>
-                    <GestureHandlerRootView style={{ flex: 1 }}>
-                      <PersistenceGate>
-                        <>
-                          <RootNavigator />
-                          <WishlistToast />
-                        </>
-                      </PersistenceGate>
-                    </GestureHandlerRootView>
-                  </BagProvider>
-                </PaymentProvider>
-              </OrderProvider>
-            </WishlistProvider>
-          </AddressProvider>
-        </ProfileProvider>
+        <BrandsProvider>
+          <ProfileProvider>
+            <AddressProvider>
+              <WishlistProvider>
+                <OrderProvider>
+                  <PaymentProvider>
+                    <BagProvider>
+                      <GestureHandlerRootView style={{ flex: 1 }}>
+                        <PersistenceGate>
+                          <>
+                            <RootNavigator />
+                            <WishlistToast />
+                          </>
+                        </PersistenceGate>
+                      </GestureHandlerRootView>
+                    </BagProvider>
+                  </PaymentProvider>
+                </OrderProvider>
+              </WishlistProvider>
+            </AddressProvider>
+          </ProfileProvider>
+        </BrandsProvider>
       </ProductsProvider>
     </AuthProvider>
   );
