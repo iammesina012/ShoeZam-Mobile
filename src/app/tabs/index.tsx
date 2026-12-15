@@ -1,7 +1,7 @@
 import Header from "@/components/Header";
 import ProductGrid from "@/components/ProductGrid";
 import SearchBar from "@/components/SearchBar";
-import { BRANDS } from "@/data/brands";
+import { useBrands } from "@/context/BrandsContext";
 import { useProducts } from "@/context/ProductsContext";
 import { styles } from "@/styles/home.styles";
 import { router } from "expo-router";
@@ -17,6 +17,7 @@ export default function Home() {
   // keeps the search text until the user submits it.
   const [searchQuery, setSearchQuery] = useState("");
   const { products } = useProducts();
+  const { brands } = useBrands();
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -83,7 +84,7 @@ export default function Home() {
               </View>
               <Text style={styles.brandName}>Shop All</Text>
             </Pressable>
-            {BRANDS.map((brand) => (
+            {brands.map((brand) => (
               <Pressable
                 key={brand.id}
                 style={styles.brandItem}
@@ -95,7 +96,12 @@ export default function Home() {
                 }
               >
                 <View style={styles.brandCard}>
-                  <Image source={brand.logo} style={styles.brandLogo} resizeMode="contain" />
+                  {brand.logo ? (
+                    <Image source={brand.logo} style={styles.brandLogo} resizeMode="contain" />
+                  ) : (
+                    // no logo uploaded yet: the first letter of the name instead.
+                    <Text style={styles.shopAllCardText}>{brand.name.charAt(0)}</Text>
+                  )}
                 </View>
                 <Text style={styles.brandName}>{brand.name}</Text>
               </Pressable>
