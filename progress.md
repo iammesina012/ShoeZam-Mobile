@@ -38,6 +38,7 @@ Last updated: 2026-12-13. Newest information first inside each section.
 - Everything is pushed to GitHub (`main`). Rewrote two early commit messages to drop the Co-Authored-By line before pushing.
 
 ## Next
+0a. Admin panel: planned in `task_plan.md` (section "Admin panel", steps A1 to A7). Not started. First step is SQL for `profiles.role` and `is_admin()` (shown to the user before applying).
 0. Tomorrow (2026-12-15): app icon and the in-app logo (both placeholders for now). Also waiting on the user: answer from dev friends about Google accounts and passwords.
 1. Try resend confirmation and Change Password with a real account (watch the Supabase email limit).
 2. Turn on Google in Google Cloud and Supabase (user), then test Google sign-in on web and on the phone.

@@ -80,6 +80,26 @@ Rules for every code step: one change, then `npx tsc --noEmit` and `npx expo lin
 - [x] Remove unused dependencies (peer dependencies verified first).
 - [ ] Tests (decided on 2026-12-14 to skip for now). Options when wanted: unit tests for the helpers in src/utils (price, bag total, filters, card masking, error messages) and/or a few Playwright flows (login, checkout) against a test Supabase account.
 
+### Admin panel (planned 2026-12-15, not started)
+Goal: an admin sets products, descriptions and shoe images instead of them being hard-coded. Kept simple on purpose.
+
+**Decisions (agreed 2026-12-15)**
+- **Who is an admin:** a `role` column on `profiles` (`customer` by default, `admin` for chosen accounts). The first admin is the user's own account, set once with SQL in the Supabase SQL editor (SQL shown first, applied only after "Yes, apply it"). Nobody can become admin by registering or editing their profile.
+- **How they log in:** the normal Login screen (email or Google). There is no separate admin login. After sign-in the app reads the role; only admins see an "Admin Panel" entry (for example on the Account page).
+- **Security lives in the database, not the app:** hiding a button is only cosmetic. A security-definer function `is_admin()` is used by row-level security so that everyone can read products but only admins can add, edit or delete them; only admins can upload shoe images to storage (everyone can view them); users cannot change their own `role`. Remember this project does not auto-grant table privileges: every new table or function needs an explicit `revoke all` then `grant`.
+- **Where it lives:** extra screens inside this same app (`src/app/admin/...`), behind a route guard that also checks the admin role. Best used on the web build (typing prices and uploading images is easier on a computer), but it also works on the phone.
+
+**Steps (one change per commit, SQL shown and approved first)**
+- [ ] A1. SQL: add `profiles.role` (+ `is_admin()` function, rule that users cannot change their own role). Set the user's account as the first admin.
+- [ ] A2. App: read the role in the profile context, expose `isAdmin`, show the "Admin Panel" entry only for admins, add the admin route guard.
+- [ ] A3. SQL: `products` table (id, name, brand, price, description, colors, sizes, image paths, hidden flag) with RLS (read: everyone signed in; write: admins) and a public Storage bucket for shoe images (upload: admins only). Move the current catalog from `src/data/products.ts` into the table with a seed.
+- [ ] A4. App: read products from Supabase instead of the code (Home, Shop, Brand, Search, Product, Bag, Wishlist, Checkout), with loading and error states like the other contexts. Shoe images come from Storage URLs instead of `require`; order items keep only `product_id` and the picture is looked up again. This is the biggest step.
+- [ ] A5. Admin screens, products: list, add, edit, hide or delete (name, brand, price, description, colors, sizes, images).
+- [ ] A6. Admin screens, orders: list all orders and change their status (placed, processing, shipping, delivered, cancelled), so the status timeline on Order Details becomes real. Needs an SQL policy so admins can read all orders and update their status.
+- [ ] A7. Test with two accounts (admin and normal): a normal user must not see the panel and must be refused by the database if they try to write products.
+
+Open questions for later: should brands also move into a table; how many images per product; delete or only hide products that appear in old orders (hide is safer).
+
 ---
 
 ## Verification
