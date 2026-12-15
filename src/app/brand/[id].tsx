@@ -3,7 +3,7 @@ import Header from "@/components/Header";
 import ProductGrid from "@/components/ProductGrid";
 import CatalogControls from "@/components/CatalogControls";
 import { BRANDS } from "@/data/brands";
-import { PRODUCTS } from "@/data/products";
+import { useProducts } from "@/context/ProductsContext";
 import { useCatalogFilters } from "@/hooks/useCatalogFilters";
 import { styles } from "@/styles/brand.styles";
 import { CATALOG_SORT_OPTIONS } from "@/utils/catalog";
@@ -14,10 +14,11 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function BrandCollection() {
   const { id } = useLocalSearchParams<{ id?: string }>();
+  const { products } = useProducts();
   // use the brand id from the route to get its name and products.
   const brand = BRANDS.find((item) => item.id === id);
   const brandProducts = brand
-    ? PRODUCTS.filter((product) => product.brand === brand.name)
+    ? products.filter((product) => product.brand === brand.name)
     : [];
   const {
     filterSections,
