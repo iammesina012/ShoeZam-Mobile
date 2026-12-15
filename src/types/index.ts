@@ -1,4 +1,5 @@
 export * from "./ui";
+export * from "./picture";
 export * from "./product";
 export * from "./persistence";
 export * from "./wishlist";

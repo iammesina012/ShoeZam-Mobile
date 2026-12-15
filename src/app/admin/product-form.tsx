@@ -4,9 +4,9 @@ import { useProducts } from "@/context/ProductsContext";
 import { BRANDS } from "@/data/brands";
 import { formStyles as styles } from "@/styles/admin.styles";
 import { COLORS } from "@/theme/colors";
-import type { ProductPictureFile } from "@/types";
+import type { PictureFile } from "@/types";
+import { pickPicture } from "@/utils/picture";
 import { firstParam } from "@/utils/route";
-import * as ImagePicker from "expo-image-picker";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -25,19 +25,6 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 // Adds a product, or changes the one whose id comes in the route.
-// the products picture bucket accepts files up to 5 MB (see supabase/products.sql).
-const MAX_PICTURE_BYTES = 5 * 1024 * 1024;
-
-// Checks the first bytes of the picture against the type it claims to be.
-function hasSignature(base64: string, mimeType: ProductPictureFile["mimeType"]) {
-  const start = atob(base64.slice(0, 16));
-
-  if (mimeType === "image/png") return start.startsWith("\x89PNG");
-  if (mimeType === "image/jpeg") return start.startsWith("\xFF\xD8");
-
-  return start.startsWith("RIFF") && start.slice(8, 12) === "WEBP";
-}
-
 export default function ProductForm() {
   const params = useLocalSearchParams<{ id?: string | string[] }>();
   const productId = firstParam(params.id);
@@ -54,7 +41,7 @@ export default function ProductForm() {
   const [sizes, setSizes] = useState(product?.sizes.join(", ") ?? "");
   const [isHidden, setIsHidden] = useState(product?.isHidden ?? false);
   const [pictureUri, setPictureUri] = useState<string | null>(null);
-  const [picture, setPicture] = useState<ProductPictureFile | null>(null);
+  const [picture, setPicture] = useState<PictureFile | null>(null);
   const [showErrors, setShowErrors] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -106,49 +93,14 @@ export default function ProductForm() {
   );
 
   async function choosePicture() {
-    try {
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ["images"],
-        // no cropping and no compression, so the whole shoe and its transparent
-        // background are kept exactly as the file is.
-        quality: 1,
-        base64: true,
-      });
+    const result = await pickPicture();
 
-      if (!result.canceled) {
-        const { uri, mimeType, fileSize, base64 } = result.assets[0];
-
-        if (
-          mimeType !== "image/jpeg" &&
-          mimeType !== "image/png" &&
-          mimeType !== "image/webp"
-        ) {
-          setSaveError("Please choose a JPEG, PNG or WEBP picture.");
-          return;
-        }
-
-        if (fileSize && fileSize > MAX_PICTURE_BYTES) {
-          setSaveError("That picture is too large. Please choose one under 5 MB.");
-          return;
-        }
-
-        // the first bytes of a file say what it really is. This catches a picture that was
-        // turned into another format on the way (a PNG becoming a JPEG loses its see-through
-        // background).
-        if (!base64 || !hasSignature(base64, mimeType)) {
-          setSaveError(
-            "We couldn't read that picture as it is. Please try another one.",
-          );
-          return;
-        }
-
-        setPictureUri(uri);
-        setPicture({ base64, mimeType });
-        setSaveError(null);
-      }
-    } catch (error) {
-      console.error("Unable to select a product picture:", error);
-      setSaveError("We couldn't open your photos. Please try again.");
+    if (result.status === "error") {
+      setSaveError(result.message);
+    } else if (result.status === "picked") {
+      setPictureUri(result.uri);
+      setPicture(result.picture);
+      setSaveError(null);
     }
   }
 

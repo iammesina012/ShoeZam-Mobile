@@ -1,5 +1,6 @@
 import type { ImageSourcePropType } from "react-native";
 import type { PersistenceState } from "./persistence";
+import type { PictureFile } from "./picture";
 
 export type Product = {
   id: string;
@@ -24,14 +25,6 @@ export type ProductCardProps = {
   onPress: () => void;
 };
 
-// A picture chosen from the photo library, as base64 text. It is chosen without any
-// compression, so a PNG with a see-through background stays a PNG (a compressed picture
-// becomes a JPEG, which turns the see-through parts black).
-export type ProductPictureFile = {
-  base64: string;
-  mimeType: "image/jpeg" | "image/png" | "image/webp";
-};
-
 // What an admin fills in when adding or changing a product.
 export type ProductInput = {
   name: string;
@@ -42,7 +35,7 @@ export type ProductInput = {
   sizes: string[];
   isHidden: boolean;
   // a newly chosen picture file. Leave out to keep the current picture.
-  picture?: ProductPictureFile | null;
+  picture?: PictureFile | null;
 };
 
 export type ProductsContextType = {

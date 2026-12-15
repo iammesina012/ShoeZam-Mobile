@@ -1,11 +1,11 @@
 import { useAuth } from "@/context/AuthContext";
 import { FALLBACK_PRODUCT_IMAGE } from "@/data/productImages";
+import { uploadImage } from "@/lib/storage";
 import { getSupabaseClient } from "@/lib/supabase";
 import type {
   PersistenceState,
   Product,
   ProductInput,
-  ProductPictureFile,
   ProductsContextType,
 } from "@/types";
 import {
@@ -32,8 +32,6 @@ type ProductRow = {
   image_url: string | null;
   is_hidden: boolean;
 };
-
-const PRODUCT_BUCKET = "products";
 
 const PRODUCT_COLUMNS =
   "id, name, brand, price, description, colors, sizes, image_url, is_hidden";
@@ -128,26 +126,6 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
   // an admin also receives hidden products from the database, so they are left out here.
   const products = allProducts.filter((product) => !product.isHidden);
 
-  // Uploads a picture file as it is and returns its public address.
-  async function uploadPicture(picture: ProductPictureFile) {
-    const client = getSupabaseClient();
-    const extension = picture.mimeType.split("/")[1].replace("jpeg", "jpg");
-    // a new name each time, so the picture of an old order is never replaced.
-    const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extension}`;
-
-    const pictureData = Uint8Array.from(atob(picture.base64), (character) =>
-      character.charCodeAt(0),
-    );
-
-    const { error } = await client.storage
-      .from(PRODUCT_BUCKET)
-      .upload(path, pictureData, { contentType: picture.mimeType });
-
-    if (error) throw error;
-
-    return client.storage.from(PRODUCT_BUCKET).getPublicUrl(path).data.publicUrl;
-  }
-
   // the database refuses these for anyone who is not an admin (see supabase/products.sql).
   function toRow(input: ProductInput) {
     return {
@@ -163,7 +141,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
 
   async function addProduct(input: ProductInput) {
     const imageUrl = input.picture
-      ? await uploadPicture(input.picture)
+      ? await uploadImage("products", input.picture)
       : null;
 
     const { data, error } = await getSupabaseClient()
@@ -179,7 +157,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
 
   async function updateProduct(productId: string, input: ProductInput) {
     const newImageUrl = input.picture
-      ? await uploadPicture(input.picture)
+      ? await uploadImage("products", input.picture)
       : null;
 
     const { data, error } = await getSupabaseClient()
