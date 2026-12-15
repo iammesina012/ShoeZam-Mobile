@@ -1,3 +1,4 @@
+import { AdminOrdersProvider } from "@/context/AdminOrdersContext";
 import { useProfile } from "@/context/ProfileContext";
 import { Redirect, Stack } from "expo-router";
 
@@ -13,5 +14,9 @@ export default function AdminLayout() {
 
   if (!isAdmin) return <Redirect href="/tabs" />;
 
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return (
+    <AdminOrdersProvider>
+      <Stack screenOptions={{ headerShown: false }} />
+    </AdminOrdersProvider>
+  );
 }

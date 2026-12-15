@@ -1,0 +1,117 @@
+import { useProducts } from "@/context/ProductsContext";
+import { FALLBACK_PRODUCT_IMAGE } from "@/data/productImages";
+import { getSupabaseClient } from "@/lib/supabase";
+import type { Order, OrderStatus } from "@/types";
+import { ORDER_COLUMNS, toOrder, type OrderRow } from "@/utils/orderRows";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
+
+type AdminOrdersContextType = {
+  // every customer's orders, newest first.
+  orders: Order[];
+  status: "loading" | "ready" | "error";
+  retry: () => void;
+  // saves the new status to Supabase; throws if the save fails.
+  updateStatus: (order: Order, status: OrderStatus) => Promise<void>;
+};
+
+const AdminOrdersContext = createContext<AdminOrdersContextType | undefined>(
+  undefined,
+);
+
+// Used only inside the admin folder. The database lets admins read all orders and change
+// their status (see supabase/admin_orders.sql); for anyone else it returns nothing.
+export function AdminOrdersProvider({ children }: { children: ReactNode }) {
+  const { allProducts } = useProducts();
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [status, setStatus] = useState<AdminOrdersContextType["status"]>("loading");
+  const [loadAttempt, setLoadAttempt] = useState(0);
+
+  useEffect(() => {
+    let isActive = true;
+
+    async function loadOrders() {
+      const { data, error } = await getSupabaseClient()
+        .from("orders")
+        .select(ORDER_COLUMNS)
+        .order("created_at", { ascending: false });
+
+      if (!isActive) return;
+
+      if (error) {
+        console.error("Unable to load all orders from Supabase:", error);
+        setStatus("error");
+        return;
+      }
+
+      setOrders(
+        (data as OrderRow[]).map((row) => toOrder(row, row.order_items ?? [])),
+      );
+      setStatus("ready");
+    }
+
+    void loadOrders();
+
+    return () => {
+      isActive = false;
+    };
+  }, [loadAttempt]);
+
+  async function updateStatus(order: Order, newStatus: OrderStatus) {
+    const { error } = await getSupabaseClient()
+      .from("orders")
+      .update({ status: newStatus })
+      .eq("id", order.dbId);
+
+    if (error) throw error;
+
+    setOrders((current) =>
+      current.map((item) =>
+        item.dbId === order.dbId ? { ...item, status: newStatus } : item,
+      ),
+    );
+  }
+
+  // pictures are looked up here, like for the customer orders. Admins also get the
+  // hidden products, so every picture that still exists is found.
+  const ordersWithImages = orders.map((order) => ({
+    ...order,
+    items: order.items.map((item) => ({
+      ...item,
+      image:
+        allProducts.find((product) => product.id === item.productId)?.image ??
+        FALLBACK_PRODUCT_IMAGE,
+    })),
+  }));
+
+  return (
+    <AdminOrdersContext.Provider
+      value={{
+        orders: ordersWithImages,
+        status,
+        retry: () => {
+          setStatus("loading");
+          setLoadAttempt((attempt) => attempt + 1);
+        },
+        updateStatus,
+      }}
+    >
+      {children}
+    </AdminOrdersContext.Provider>
+  );
+}
+
+export function useAdminOrders() {
+  const context = useContext(AdminOrdersContext);
+
+  if (!context) {
+    throw new Error("useAdminOrders must be used within AdminOrdersProvider");
+  }
+
+  return context;
+}
