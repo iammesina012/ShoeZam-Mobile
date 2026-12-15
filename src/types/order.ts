@@ -1,3 +1,4 @@
+import type { ShippingAddressInput } from "./address";
 import type { PersistenceState } from "./persistence";
 
 export type OrderStatus =
@@ -24,9 +25,13 @@ export type Order = {
   paymentMethod: string;
   items: OrderItem[];
   total: number;
+  // the address the order was sent to; empty for orders placed before it was saved.
+  shippingAddress: ShippingAddressInput | null;
 };
 
-export type NewOrder = Pick<Order, "paymentMethod" | "items" | "total">;
+export type NewOrder = Pick<Order, "paymentMethod" | "items" | "total"> & {
+  shippingAddress: ShippingAddressInput;
+};
 
 export type OrderContextType = {
   orders: Order[];

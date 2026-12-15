@@ -53,7 +53,7 @@ export default function Checkout() {
     !isPlacingOrder;
 
   async function handlePlaceOrder() {
-    if (!canPlaceOrder || !selectedPaymentMethod) return;
+    if (!canPlaceOrder || !selectedPaymentMethod || !selectedAddress) return;
 
     setOrderError(null);
     setIsPlacingOrder(true);
@@ -63,6 +63,7 @@ export default function Checkout() {
         items: orderItems,
         total: totalPrice,
         paymentMethod: selectedPaymentMethod.label,
+        shippingAddress: selectedAddress,
       });
     } catch (error) {
       console.error("Unable to place the order:", error);
