@@ -51,7 +51,8 @@ Rules for every code step: one change, then `npx tsc --noEmit` and `npx expo lin
 - [x] 25. Help Center FAQ text fixed.
 - [x] 26a. Splash screen color set to the brand red.
 - [x] 26b. App icon and the logo inside the app (done 2026-12-15): a red square with a white sneaker in front of a dark red lightning bolt, and a "ShoeZam" wordmark with a red bolt in front, replacing the "forever" logo that was not ours. Both are simple placeholders drawn by Claude; the sources are in `assets/branding/`.
-- [ ] 26c. iOS bundle identifier and Android package name (still needed before a development/store build; decide together with the development build for Google sign-in).
+- [x] 26c. Android package name `com.shoezam.app` (user has an Android phone, OnePlus Nord CE5; an iOS bundle identifier is not needed, so skipped).
+- [ ] 26d. Android development build with EAS (project is set up: `expo-dev-client`, `eas.json`, `android.package`). Left for the user: `eas login`, then `eas build --platform android --profile development`, install the APK on the phone, confirm `shoezam://**` is in Supabase Redirect URLs, then test Google sign-in on the phone.
 
 ### Stage 8: Added after the review
 - [x] Fix white screen after login/logout (`redirectTo` on the route guards).
