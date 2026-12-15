@@ -11,7 +11,6 @@ import type {
   ProductPictureFile,
   ProductsContextType,
 } from "@/types";
-import { Platform } from "react-native";
 import {
   createContext,
   useContext,
@@ -142,24 +141,13 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     // a new name each time, so the picture of an old order is never replaced.
     const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extension}`;
 
-    // on the web the file is read from its address; on the phone the file is sent as a
-    // form field, which is the way React Native uploads a file without reading it first.
-    let body: Blob | FormData;
-
-    if (Platform.OS === "web") {
-      body = await (await fetch(picture.uri)).blob();
-    } else {
-      body = new FormData();
-      body.append("file", {
-        uri: picture.uri,
-        name: path,
-        type: picture.mimeType,
-      } as unknown as Blob);
-    }
+    // the file is read as it is (not through the picker's JPEG base64), then sent as an
+    // ArrayBuffer, which is what Supabase Storage supports on React Native.
+    const pictureData = await (await fetch(picture.uri)).arrayBuffer();
 
     const { error } = await client.storage
       .from(PRODUCT_BUCKET)
-      .upload(path, body, { contentType: picture.mimeType });
+      .upload(path, pictureData, { contentType: picture.mimeType });
 
     if (error) throw error;
 
