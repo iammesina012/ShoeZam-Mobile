@@ -222,3 +222,65 @@ export const formStyles = StyleSheet.create({
     opacity: 0.6,
   },
 });
+
+// the orders list and the order screen.
+export const orderStyles = StyleSheet.create({
+  badge: {
+    alignSelf: "flex-start",
+    marginTop: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 20,
+  },
+  badgeText: {
+    fontSize: 12,
+    fontWeight: "600",
+  },
+  total: {
+    color: COLORS.primary,
+    fontSize: 15,
+    fontWeight: "700",
+  },
+  section: {
+    gap: 8,
+  },
+  sectionTitle: {
+    color: COLORS.primary,
+    fontSize: 16,
+    fontWeight: "700",
+  },
+  statusOptions: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  statusOption: {
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.background,
+  },
+  statusOptionSelected: {
+    borderColor: COLORS.accent,
+    backgroundColor: COLORS.accent,
+  },
+  statusOptionText: {
+    color: COLORS.primary,
+    fontSize: 14,
+    fontWeight: "600",
+  },
+  statusOptionTextSelected: {
+    color: COLORS.background,
+  },
+  infoText: {
+    color: COLORS.secondary,
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  infoStrong: {
+    color: COLORS.primary,
+    fontWeight: "600",
+  },
+});

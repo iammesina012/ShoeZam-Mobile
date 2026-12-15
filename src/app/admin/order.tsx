@@ -1,0 +1,185 @@
+import CheckoutHeader from "@/components/CheckoutHeader";
+import EmptyState from "@/components/EmptyState";
+import { useAdminOrders } from "@/context/AdminOrdersContext";
+import { formStyles, orderStyles, styles as listStyles } from "@/styles/admin.styles";
+import type { OrderStatus } from "@/types";
+import { formatShippingAddress } from "@/utils/address";
+import { formatCurrency } from "@/utils/money";
+import { formatOrderDate, ORDER_STATUSES, STATUS_STYLES } from "@/utils/order";
+import { firstParam } from "@/utils/route";
+import { router, useLocalSearchParams } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { useState } from "react";
+import { Image, Pressable, ScrollView, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+// One order of any customer: what was bought, where it goes, and its status, which the
+// admin can change. The customer sees the change on their order timeline.
+export default function AdminOrder() {
+  const params = useLocalSearchParams<{ id?: string | string[] }>();
+  const { orders, updateStatus } = useAdminOrders();
+  const order = orders.find((item) => item.dbId === firstParam(params.id));
+  const [selected, setSelected] = useState<OrderStatus | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(
+    null,
+  );
+
+  if (!order) {
+    return (
+      <SafeAreaView edges={["top", "left", "right"]} style={listStyles.screen}>
+        <CheckoutHeader title="Order" onBackPress={() => router.back()} />
+        <EmptyState
+          icon="receipt-outline"
+          title="Order not found"
+          message="We couldn't find this order."
+          actionLabel="Back to Orders"
+          onAction={() => router.replace("/admin/orders")}
+        />
+      </SafeAreaView>
+    );
+  }
+
+  const chosen = selected ?? order.status;
+  const hasChange = chosen !== order.status;
+
+  async function saveStatus() {
+    if (!order || !hasChange) return;
+
+    setMessage(null);
+    setIsSaving(true);
+
+    try {
+      await updateStatus(order, chosen);
+      setSelected(null);
+      setMessage({ text: "Status updated.", isError: false });
+    } catch (error) {
+      console.error("Unable to update the order status:", error);
+      setMessage({
+        text: "We couldn't update the status. Check your internet connection and try again.",
+        isError: true,
+      });
+    }
+
+    setIsSaving(false);
+  }
+
+  return (
+    <SafeAreaView edges={["top", "left", "right"]} style={listStyles.screen}>
+      <StatusBar style="dark" />
+      <CheckoutHeader title={`Order #${order.id}`} onBackPress={() => router.back()} />
+
+      <ScrollView contentContainerStyle={formStyles.content}>
+        <View style={orderStyles.section}>
+          <Text style={orderStyles.sectionTitle}>Status</Text>
+          <View style={orderStyles.statusOptions}>
+            {ORDER_STATUSES.map((value) => {
+              const isSelected = value === chosen;
+
+              return (
+                <Pressable
+                  key={value}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: isSelected }}
+                  style={[
+                    orderStyles.statusOption,
+                    isSelected && orderStyles.statusOptionSelected,
+                  ]}
+                  onPress={() => setSelected(value)}
+                >
+                  <Text
+                    style={[
+                      orderStyles.statusOptionText,
+                      isSelected && orderStyles.statusOptionTextSelected,
+                    ]}
+                  >
+                    {STATUS_STYLES[value].label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          {message ? (
+            <Text
+              accessibilityRole="alert"
+              style={message.isError ? formStyles.errorText : formStyles.hint}
+            >
+              {message.text}
+            </Text>
+          ) : null}
+          <Pressable
+            accessibilityRole="button"
+            disabled={!hasChange || isSaving}
+            style={[
+              formStyles.saveButton,
+              (!hasChange || isSaving) && formStyles.disabled,
+            ]}
+            onPress={saveStatus}
+          >
+            <Text style={formStyles.saveButtonText}>
+              {isSaving ? "Saving..." : "Update Status"}
+            </Text>
+          </Pressable>
+        </View>
+
+        <View style={orderStyles.section}>
+          <Text style={orderStyles.sectionTitle}>Customer</Text>
+          {order.shippingAddress ? (
+            <Text style={orderStyles.infoText}>
+              <Text style={orderStyles.infoStrong}>
+                {order.shippingAddress.fullName}
+              </Text>
+              {"\n"}
+              {order.shippingAddress.phoneNumber}
+              {"\n"}
+              {formatShippingAddress(order.shippingAddress)}
+            </Text>
+          ) : (
+            <Text style={orderStyles.infoText}>
+              No address was saved with this order.
+            </Text>
+          )}
+        </View>
+
+        <View style={orderStyles.section}>
+          <Text style={orderStyles.sectionTitle}>Order</Text>
+          <Text style={orderStyles.infoText}>
+            Placed {formatOrderDate(order.date)}
+            {"\n"}Payment: {order.paymentMethod}
+            {"\n"}Total:{" "}
+            <Text style={orderStyles.infoStrong}>{formatCurrency(order.total)}</Text>
+          </Text>
+        </View>
+
+        <View style={orderStyles.section}>
+          <Text style={orderStyles.sectionTitle}>Products</Text>
+          {order.items.map((item) => (
+            <View
+              key={`${item.productId}-${item.color}-${item.size}`}
+              style={listStyles.productRow}
+            >
+              <View style={listStyles.productImageBox}>
+                <Image
+                  source={item.image}
+                  style={listStyles.productImage}
+                  resizeMode="contain"
+                />
+              </View>
+              <View style={listStyles.productInfo}>
+                <Text numberOfLines={2} style={listStyles.productName}>
+                  {item.productName}
+                </Text>
+                <Text style={listStyles.productMeta}>
+                  {item.color} · Size {item.size} · Qty {item.quantity}
+                </Text>
+              </View>
+              <Text style={orderStyles.total}>
+                {formatCurrency(item.unitPrice * item.quantity)}
+              </Text>
+            </View>
+          ))}
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}

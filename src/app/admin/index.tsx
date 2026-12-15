@@ -30,6 +30,11 @@ export default function AdminPanel() {
           label="Brands"
           onPress={() => router.push("/admin/brands")}
         />
+        <MenuItem
+          icon="receipt-outline"
+          label="Orders"
+          onPress={() => router.push("/admin/orders")}
+        />
       </View>
     </SafeAreaView>
   );
