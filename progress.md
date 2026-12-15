@@ -47,6 +47,7 @@ Last updated: 2026-12-13. Newest information first inside each section.
 - Everything is pushed to GitHub (`main`). Rewrote two early commit messages to drop the Co-Authored-By line before pushing.
 
 ## Next
+00. Moving the 5 original products fully into the Admin Panel (agreed order): (1) the user edits each one in the Admin Panel: choose its picture, write a description, Save (this also saves the colors as plain names, so no colors SQL is needed); (2) then I delete `src/data/productImages.ts` and its uses (the built-in pictures); (3) then I show and, after a yes, apply one SQL that gives products 1 to 5 new random ids and updates the same ids in bag_items, wishlist and order_items in one transaction. Do not change the ids before steps 1 and 2.
 0a. Admin panel: planned in `task_plan.md` (section "Admin panel", steps A1 to A7). A1 to A5 are done. Next is A6: admin orders list and status update (needs SQL so admins can read all orders and change their status; it makes the order timeline real).
 0. Tomorrow (2026-12-15): app icon and the in-app logo (both placeholders for now). Also waiting on the user: answer from dev friends about Google accounts and passwords.
 1. Try resend confirmation and Change Password with a real account (watch the Supabase email limit).
