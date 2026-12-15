@@ -36,6 +36,7 @@ Last updated: 2026-12-13. Newest information first inside each section.
 - 2026-12-13: Forgot password confirmed working on the web with a real email. Fixed the console warning "button cannot be a descendant of button" (product card is now a link, the heart stays a button).
 - Full codebase review, then the approved plan (Stages 0 to 7 in `task_plan.md`): bug fixes, less duplicated code, smaller screens, accessibility labels, "Coming soon" markers, cleaner types and theme, README and config. About 60 small commits, each checked with typecheck and lint.
 - A4: the whole app reads products from Supabase through `ProductsContext` (Home, Shop, Brand, Search, Wishlist, Product, Bag, Checkout, order pictures). The 5 shoes keep their built-in pictures (`data/productImages.ts`) until an admin uploads new ones. The product page hides the Description section when it is empty. `data/products.ts` is deleted. Tested on the web with fake answers (error screen + Try Again, new product with an uploaded-picture address, bad color skipped, unknown product not found, unknown bag item left out of the total). Order pictures were only checked by reading the code and typecheck.
+- A5: Admin Panel now lists all products (with a Hidden badge) and has an add/edit form (name, brand, price, colors, sizes, description, hide switch, picture, delete with confirmation). `ProductsContext` got add/update/delete and picture upload to the `products` bucket (new file name each time). Tested on the web with a fake database that remembers changes: empty-form errors, edit (no picture sent when unchanged), delete. Not tested: choosing and uploading a picture (needs the real file picker) and the real Supabase rules with an admin, so please try Add Product once on the phone.
 - Fixed the white screen after login/logout (route guards now say where to go).
 - Profile: name prefilled from registration; username and mobile number removed; email read-only; stats card with Member since and Orders.
 - Forgot password: request screen, reset screen, 60-second resend cooldown, clear "Check your email" message.
@@ -43,7 +44,7 @@ Last updated: 2026-12-13. Newest information first inside each section.
 - Everything is pushed to GitHub (`main`). Rewrote two early commit messages to drop the Co-Authored-By line before pushing.
 
 ## Next
-0a. Admin panel: planned in `task_plan.md` (section "Admin panel", steps A1 to A7). A1 to A4 are done. Next is A5: admin screens to add, edit, hide and delete products (with picture upload; picture required).
+0a. Admin panel: planned in `task_plan.md` (section "Admin panel", steps A1 to A7). A1 to A5 are done. Next is A6: admin orders list and status update (needs SQL so admins can read all orders and change their status; it makes the order timeline real).
 0. Tomorrow (2026-12-15): app icon and the in-app logo (both placeholders for now). Also waiting on the user: answer from dev friends about Google accounts and passwords.
 1. Try resend confirmation and Change Password with a real account (watch the Supabase email limit).
 2. Turn on Google in Google Cloud and Supabase (user), then test Google sign-in on web and on the phone.
