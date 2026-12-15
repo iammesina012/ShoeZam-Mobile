@@ -98,7 +98,7 @@ Goal: an admin sets products, descriptions and shoe images instead of them being
 - [ ] A6. Admin screens, orders: list all orders and change their status (placed, processing, shipping, delivered, cancelled), so the status timeline on Order Details becomes real. Needs an SQL policy so admins can read all orders and update their status.
 - [ ] A7. Test with two accounts (admin and normal): a normal user must not see the panel and must be refused by the database if they try to write products.
 
-- [x] A5b. (2026-12-15) Brands in a table: `supabase/brands.sql` applied, `BrandsContext`, admin Brands list and form. Left: user uploads the 5 logos, then delete `src/data/brands.ts` and `assets/images/logo/*`.
+- [x] A5b. (2026-12-15) Brands in a table: `supabase/brands.sql` applied, `BrandsContext`, admin Brands list and form. Done: logos uploaded, built-in files deleted.
 
 Open questions for later: (brands question answered: yes, done in A5b); how many images per product; delete or only hide products that appear in old orders (hide is safer).
 
