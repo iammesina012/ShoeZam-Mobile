@@ -60,6 +60,16 @@ export const styles = StyleSheet.create({
     width: "100%",
     height: "100%",
   },
+  // a brand without a logo shows its first letter in the thumbnail box.
+  brandLogoBox: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  brandInitial: {
+    color: COLORS.fieldValue,
+    fontSize: 22,
+    fontWeight: "700",
+  },
   productInfo: {
     flex: 1,
   },
