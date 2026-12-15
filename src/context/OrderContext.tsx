@@ -1,5 +1,9 @@
 import { useAuth } from "@/context/AuthContext";
-import { PRODUCTS } from "@/data/products";
+import { useProducts } from "@/context/ProductsContext";
+import {
+  BUNDLED_PRODUCT_IMAGES,
+  FALLBACK_PRODUCT_IMAGE,
+} from "@/data/productImages";
 import { getSupabaseClient } from "@/lib/supabase";
 import type {
   NewOrder,
@@ -49,15 +53,6 @@ type OrderRow = {
 const ORDER_COLUMNS =
   "id, status, payment_method, total, created_at, shipping_full_name, shipping_phone_number, shipping_address_line1, shipping_address_line2, shipping_barangay, shipping_city, shipping_province, shipping_postal_code, order_items(product_id, product_name, color, size, quantity, unit_price)";
 
-// The pictures are files inside the app, so an item only stores its product
-// id and the picture is looked up again here.
-function getProductImage(productId: string) {
-  return (
-    PRODUCTS.find((product) => product.id === productId)?.image ??
-    PRODUCTS[0].image
-  );
-}
-
 // Orders show a short number made from the start of the id, like SZ-3F9A12BC.
 function toOrder(row: OrderRow, items: OrderItemRow[]): Order {
   return {
@@ -81,7 +76,8 @@ function toOrder(row: OrderRow, items: OrderItemRow[]): Order {
     items: items.map((item) => ({
       productId: item.product_id,
       productName: item.product_name,
-      image: getProductImage(item.product_id),
+      // the real picture is filled in when the orders are shared, see ordersWithImages.
+      image: FALLBACK_PRODUCT_IMAGE,
       color: item.color,
       size: item.size,
       quantity: item.quantity,
@@ -94,6 +90,7 @@ type OrderLoad = { userId: string | null; status: "ready" | "error" };
 
 export function OrderProvider({ children }: { children: ReactNode }) {
   const { session } = useAuth();
+  const { getProduct } = useProducts();
   const userId = session?.user.id ?? null;
   const [orders, setOrders] = useState<Order[]>([]);
   const [orderLoad, setOrderLoad] = useState<OrderLoad>({
@@ -192,8 +189,24 @@ export function OrderProvider({ children }: { children: ReactNode }) {
     setOrders((currentOrders) => [newOrder, ...currentOrders]);
   }
 
+  // An item only stores its product id, so its picture is looked up here every time, not
+  // when the order is loaded. That way it is right even when the products finish loading
+  // after the orders. A product that is hidden or deleted keeps its built-in picture.
+  const ordersWithImages = orders.map((order) => ({
+    ...order,
+    items: order.items.map((item) => ({
+      ...item,
+      image:
+        getProduct(item.productId)?.image ??
+        BUNDLED_PRODUCT_IMAGES[item.productId] ??
+        FALLBACK_PRODUCT_IMAGE,
+    })),
+  }));
+
   return (
-    <OrderContext.Provider value={{ orders, createOrder, persistence }}>
+    <OrderContext.Provider
+      value={{ orders: ordersWithImages, createOrder, persistence }}
+    >
       {children}
     </OrderContext.Provider>
   );
