@@ -8,8 +8,10 @@ import type {
   PersistenceState,
   Product,
   ProductInput,
+  ProductPictureFile,
   ProductsContextType,
 } from "@/types";
+import { Platform } from "react-native";
 import {
   createContext,
   useContext,
@@ -133,18 +135,31 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
   // an admin also receives hidden products from the database, so they are left out here.
   const products = allProducts.filter((product) => !product.isHidden);
 
-  // Uploads a picture (JPEG, base64 text from the image picker) and returns its public address.
-  async function uploadPicture(pictureBase64: string) {
+  // Uploads a picture file as it is and returns its public address.
+  async function uploadPicture(picture: ProductPictureFile) {
     const client = getSupabaseClient();
-    const pictureData = Uint8Array.from(atob(pictureBase64), (character) =>
-      character.charCodeAt(0),
-    );
+    const extension = picture.mimeType.split("/")[1].replace("jpeg", "jpg");
     // a new name each time, so the picture of an old order is never replaced.
-    const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+    const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extension}`;
+
+    // on the web the file is read from its address; on the phone the file is sent as a
+    // form field, which is the way React Native uploads a file without reading it first.
+    let body: Blob | FormData;
+
+    if (Platform.OS === "web") {
+      body = await (await fetch(picture.uri)).blob();
+    } else {
+      body = new FormData();
+      body.append("file", {
+        uri: picture.uri,
+        name: path,
+        type: picture.mimeType,
+      } as unknown as Blob);
+    }
 
     const { error } = await client.storage
       .from(PRODUCT_BUCKET)
-      .upload(path, pictureData, { contentType: "image/jpeg" });
+      .upload(path, body, { contentType: picture.mimeType });
 
     if (error) throw error;
 
@@ -165,8 +180,8 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
   }
 
   async function addProduct(input: ProductInput) {
-    const imageUrl = input.pictureBase64
-      ? await uploadPicture(input.pictureBase64)
+    const imageUrl = input.picture
+      ? await uploadPicture(input.picture)
       : null;
 
     const { data, error } = await getSupabaseClient()
@@ -181,8 +196,8 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
   }
 
   async function updateProduct(productId: string, input: ProductInput) {
-    const newImageUrl = input.pictureBase64
-      ? await uploadPicture(input.pictureBase64)
+    const newImageUrl = input.picture
+      ? await uploadPicture(input.picture)
       : null;
 
     const { data, error } = await getSupabaseClient()

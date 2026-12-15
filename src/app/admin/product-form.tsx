@@ -4,6 +4,7 @@ import { useProducts } from "@/context/ProductsContext";
 import { BRANDS } from "@/data/brands";
 import { formStyles as styles } from "@/styles/admin.styles";
 import { COLORS } from "@/theme/colors";
+import type { ProductPictureFile } from "@/types";
 import { firstParam } from "@/utils/route";
 import * as ImagePicker from "expo-image-picker";
 import { Ionicons } from "@expo/vector-icons";
@@ -24,6 +25,9 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 // Adds a product, or changes the one whose id comes in the route.
+// the products picture bucket accepts files up to 5 MB (see supabase/products.sql).
+const MAX_PICTURE_BYTES = 5 * 1024 * 1024;
+
 export default function ProductForm() {
   const params = useLocalSearchParams<{ id?: string | string[] }>();
   const productId = firstParam(params.id);
@@ -40,7 +44,7 @@ export default function ProductForm() {
   const [sizes, setSizes] = useState(product?.sizes.join(", ") ?? "");
   const [isHidden, setIsHidden] = useState(product?.isHidden ?? false);
   const [pictureUri, setPictureUri] = useState<string | null>(null);
-  const [pictureBase64, setPictureBase64] = useState<string | null>(null);
+  const [picture, setPicture] = useState<ProductPictureFile | null>(null);
   const [showErrors, setShowErrors] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -68,7 +72,7 @@ export default function ProductForm() {
     .filter(Boolean);
   const priceNumber = Number(price);
   // the picture is required for a new product. A changed product keeps its own.
-  const hasPicture = Boolean(pictureBase64) || isEditing;
+  const hasPicture = Boolean(picture) || isEditing;
 
   const nameError = !name.trim() ? "Enter the product name." : null;
   const brandError = !brand ? "Choose a brand." : null;
@@ -95,21 +99,30 @@ export default function ProductForm() {
     try {
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ["images"],
-        // no cropping, so the whole shoe is kept. A lower quality keeps the file small.
-        quality: 0.6,
-        base64: true,
+        // no cropping and no compression, so the whole shoe and its transparent
+        // background are kept exactly as the file is.
+        quality: 1,
       });
 
       if (!result.canceled) {
-        const { uri, base64 } = result.assets[0];
+        const { uri, mimeType, fileSize } = result.assets[0];
 
-        if (!base64) {
-          setSaveError("We couldn't read that picture. Please try another one.");
+        if (
+          mimeType !== "image/jpeg" &&
+          mimeType !== "image/png" &&
+          mimeType !== "image/webp"
+        ) {
+          setSaveError("Please choose a JPEG, PNG or WEBP picture.");
+          return;
+        }
+
+        if (fileSize && fileSize > MAX_PICTURE_BYTES) {
+          setSaveError("That picture is too large. Please choose one under 5 MB.");
           return;
         }
 
         setPictureUri(uri);
-        setPictureBase64(base64);
+        setPicture({ uri, mimeType });
         setSaveError(null);
       }
     } catch (error) {
@@ -133,7 +146,7 @@ export default function ProductForm() {
       colors: colorList,
       sizes: sizeList,
       isHidden,
-      pictureBase64,
+      picture,
     };
 
     try {

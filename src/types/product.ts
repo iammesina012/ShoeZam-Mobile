@@ -24,6 +24,14 @@ export type ProductCardProps = {
   onPress: () => void;
 };
 
+// A picture file chosen from the photo library. It is uploaded as it is, so a PNG with
+// a see-through background stays see-through (the picker's base64 text is always JPEG,
+// which turns see-through parts black).
+export type ProductPictureFile = {
+  uri: string;
+  mimeType: "image/jpeg" | "image/png" | "image/webp";
+};
+
 // What an admin fills in when adding or changing a product.
 export type ProductInput = {
   name: string;
@@ -33,8 +41,8 @@ export type ProductInput = {
   colors: Product["colors"];
   sizes: string[];
   isHidden: boolean;
-  // a newly chosen picture (base64 text, JPEG). Leave out to keep the current picture.
-  pictureBase64?: string | null;
+  // a newly chosen picture file. Leave out to keep the current picture.
+  picture?: ProductPictureFile | null;
 };
 
 export type ProductsContextType = {
