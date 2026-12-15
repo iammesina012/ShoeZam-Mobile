@@ -28,6 +28,16 @@ import { SafeAreaView } from "react-native-safe-area-context";
 // the products picture bucket accepts files up to 5 MB (see supabase/products.sql).
 const MAX_PICTURE_BYTES = 5 * 1024 * 1024;
 
+// Checks the first bytes of the picture against the type it claims to be.
+function hasSignature(base64: string, mimeType: ProductPictureFile["mimeType"]) {
+  const start = atob(base64.slice(0, 16));
+
+  if (mimeType === "image/png") return start.startsWith("\x89PNG");
+  if (mimeType === "image/jpeg") return start.startsWith("\xFF\xD8");
+
+  return start.startsWith("RIFF") && start.slice(8, 12) === "WEBP";
+}
+
 export default function ProductForm() {
   const params = useLocalSearchParams<{ id?: string | string[] }>();
   const productId = firstParam(params.id);
@@ -102,10 +112,11 @@ export default function ProductForm() {
         // no cropping and no compression, so the whole shoe and its transparent
         // background are kept exactly as the file is.
         quality: 1,
+        base64: true,
       });
 
       if (!result.canceled) {
-        const { uri, mimeType, fileSize } = result.assets[0];
+        const { uri, mimeType, fileSize, base64 } = result.assets[0];
 
         if (
           mimeType !== "image/jpeg" &&
@@ -121,8 +132,18 @@ export default function ProductForm() {
           return;
         }
 
+        // the first bytes of a file say what it really is. This catches a picture that was
+        // turned into another format on the way (a PNG becoming a JPEG loses its see-through
+        // background).
+        if (!base64 || !hasSignature(base64, mimeType)) {
+          setSaveError(
+            "We couldn't read that picture as it is. Please try another one.",
+          );
+          return;
+        }
+
         setPictureUri(uri);
-        setPicture({ uri, mimeType });
+        setPicture({ base64, mimeType });
         setSaveError(null);
       }
     } catch (error) {

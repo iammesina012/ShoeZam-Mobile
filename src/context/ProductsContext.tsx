@@ -141,9 +141,9 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     // a new name each time, so the picture of an old order is never replaced.
     const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extension}`;
 
-    // the file is read as it is (not through the picker's JPEG base64), then sent as an
-    // ArrayBuffer, which is what Supabase Storage supports on React Native.
-    const pictureData = await (await fetch(picture.uri)).arrayBuffer();
+    const pictureData = Uint8Array.from(atob(picture.base64), (character) =>
+      character.charCodeAt(0),
+    );
 
     const { error } = await client.storage
       .from(PRODUCT_BUCKET)
