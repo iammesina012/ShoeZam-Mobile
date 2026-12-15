@@ -56,11 +56,13 @@ export default function AdminPanel() {
               })
             }
           >
-            <Image
-              source={product.image}
-              style={styles.productImage}
-              resizeMode="contain"
-            />
+            <View style={styles.productImageBox}>
+              <Image
+                source={product.image}
+                style={styles.productImage}
+                resizeMode="contain"
+              />
+            </View>
             <View style={styles.productInfo}>
               <Text numberOfLines={2} style={styles.productName}>
                 {product.name}

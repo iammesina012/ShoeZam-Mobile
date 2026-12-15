@@ -36,11 +36,17 @@ export const styles = StyleSheet.create({
     borderColor: COLORS.border,
     backgroundColor: COLORS.background,
   },
-  productImage: {
+  // the grey box around a thumbnail. The padding keeps the shoe off the edges.
+  productImageBox: {
     width: 64,
     height: 64,
+    padding: 8,
     borderRadius: 10,
     backgroundColor: COLORS.surface,
+  },
+  productImage: {
+    width: "100%",
+    height: "100%",
   },
   productInfo: {
     flex: 1,
