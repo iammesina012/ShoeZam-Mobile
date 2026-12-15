@@ -18,6 +18,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useProducts } from "@/context/ProductsContext";
 import { getBagLines, getBagTotal } from "@/utils/bag";
 import { useOrders } from "@/context/OrderContext";
 import { usePayment } from "@/context/PaymentContext";
@@ -25,6 +26,7 @@ import { PAYMENT_METHODS } from "@/data/paymentMethods";
 
 export default function Checkout() {
   const { bagItems, clearBag } = useBag();
+  const { products } = useProducts();
   const { selectedAddress } = useAddress();
   const { createOrder } = useOrders();
   const { selectedPaymentMethodId } = usePayment();
@@ -35,7 +37,7 @@ export default function Checkout() {
   );
 
   // Bag items whose product no longer exists are left out instead of crashing checkout.
-  const bagLines = getBagLines(bagItems);
+  const bagLines = getBagLines(bagItems, products);
   const orderItems = bagLines.map(({ item, product }) => ({
     productId: item.productId,
     productName: product.name,

@@ -1,4 +1,3 @@
-import { PRODUCTS } from "@/data/products";
 import type { BagItem, Product } from "@/types";
 
 export type BagLine = {
@@ -8,10 +7,10 @@ export type BagLine = {
 };
 
 // Pairs each bag item with its product. Items whose product no longer
-// exists are left out.
-export function getBagLines(bagItems: BagItem[]): BagLine[] {
+// exists (or is hidden or deleted by an admin) are left out.
+export function getBagLines(bagItems: BagItem[], products: Product[]): BagLine[] {
   return bagItems.flatMap((item) => {
-    const product = PRODUCTS.find((shoe) => shoe.id === item.productId);
+    const product = products.find((shoe) => shoe.id === item.productId);
 
     if (!product) return [];
 

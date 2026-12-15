@@ -14,6 +14,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { useBag } from "@/context/BagContext";
+import { useProducts } from "@/context/ProductsContext";
 import { getBagLines, getBagTotal } from "@/utils/bag";
 import { useState } from "react";
 import type { BagItem } from "@/types";
@@ -27,6 +28,7 @@ export default function Bag() {
 
   const { bagItems, increaseQuantity, decreaseQuantity, removeFromBag } =
     useBag();
+  const { products } = useProducts();
 
   // Runs one bag change. If saving it fails, a message is shown instead of nothing.
   async function changeBag(change: () => Promise<void>) {
@@ -42,7 +44,7 @@ export default function Bag() {
     }
   }
   // items whose product no longer exists are left out of the lines and total.
-  const bagLines = getBagLines(bagItems);
+  const bagLines = getBagLines(bagItems, products);
   const isBagEmpty = bagLines.length === 0;
   const totalPrice = getBagTotal(bagLines);
 
