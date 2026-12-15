@@ -1,22 +1,78 @@
 import CheckoutHeader from "@/components/CheckoutHeader";
 import EmptyState from "@/components/EmptyState";
+import { useProducts } from "@/context/ProductsContext";
+import { styles } from "@/styles/admin.styles";
+import { COLORS } from "@/theme/colors";
+import { formatCurrency } from "@/utils/money";
+import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { FlatList, Image, Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-// Placeholder until the product and order screens are built.
+// Lists every product, including hidden ones, and opens the add and edit screen.
 export default function AdminPanel() {
+  const { allProducts } = useProducts();
+
   return (
-    <SafeAreaView style={{ flex: 1 }}>
+    <SafeAreaView edges={["top", "left", "right"]} style={styles.screen}>
       <StatusBar style="dark" />
       <CheckoutHeader
-        title="Admin Panel"
+        title="Products"
         onBackPress={() => router.replace("/tabs/account")}
       />
-      <EmptyState
-        icon="construct-outline"
-        title="Admin Panel"
-        message="Product and order management is coming soon."
+
+      <FlatList
+        data={allProducts}
+        keyExtractor={(product) => product.id}
+        contentContainerStyle={styles.listContent}
+        ListHeaderComponent={
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Add product"
+            style={styles.addButton}
+            onPress={() => router.push("/admin/product-form")}
+          >
+            <Ionicons name="add" size={22} color={COLORS.background} />
+            <Text style={styles.addButtonText}>Add Product</Text>
+          </Pressable>
+        }
+        ListEmptyComponent={
+          <EmptyState
+            icon="shirt-outline"
+            title="No products yet"
+            message="Add your first product with the button above."
+          />
+        }
+        renderItem={({ item: product }) => (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Edit ${product.name}`}
+            style={styles.productRow}
+            onPress={() =>
+              router.push({
+                pathname: "/admin/product-form",
+                params: { id: product.id },
+              })
+            }
+          >
+            <Image source={product.image} style={styles.productImage} />
+            <View style={styles.productInfo}>
+              <Text numberOfLines={2} style={styles.productName}>
+                {product.name}
+              </Text>
+              <Text style={styles.productMeta}>
+                {product.brand} · {formatCurrency(product.price)}
+              </Text>
+              {product.isHidden ? (
+                <View style={styles.hiddenBadge}>
+                  <Text style={styles.hiddenBadgeText}>Hidden</Text>
+                </View>
+              ) : null}
+            </View>
+            <Ionicons name="chevron-forward" size={20} color={COLORS.secondary} />
+          </Pressable>
+        )}
       />
     </SafeAreaView>
   );
