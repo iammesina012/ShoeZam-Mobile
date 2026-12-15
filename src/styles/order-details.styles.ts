@@ -111,8 +111,17 @@ export const styles = StyleSheet.create({
     color: COLORS.secondary,
     fontSize: 12,
   },
-  productPrice: {
+  productVariantValue: {
+    color: COLORS.primary,
+    fontWeight: "600",
+  },
+  priceRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     marginTop: 3,
+  },
+  productPrice: {
     color: COLORS.accent,
     fontSize: 13,
     fontWeight: "600",
