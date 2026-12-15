@@ -105,6 +105,9 @@ export function OrderProvider({ children }: { children: ReactNode }) {
       const { data, error } = await getSupabaseClient()
         .from("orders")
         .select(ORDER_COLUMNS)
+        // admins can read everyone's orders (see supabase/admin_orders.sql), but this list
+        // is only the signed-in user's own.
+        .eq("user_id", userId)
         .order("created_at", { ascending: false });
 
       if (!isActive) return;
