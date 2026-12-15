@@ -113,7 +113,7 @@ export const styles = StyleSheet.create({
   },
   productPrice: {
     marginTop: 3,
-    color: COLORS.primary,
+    color: COLORS.accent,
     fontSize: 13,
     fontWeight: "600",
   },
