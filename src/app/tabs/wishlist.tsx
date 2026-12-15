@@ -3,7 +3,7 @@ import Header from "@/components/Header";
 import ProductGrid from "@/components/ProductGrid";
 import { useWishlist } from "@/context/WishlistContext";
 import { BRANDS } from "@/data/brands";
-import { PRODUCTS } from "@/data/products";
+import { useProducts } from "@/context/ProductsContext";
 import { styles } from "@/styles/wishlist.styles";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -14,13 +14,14 @@ import { useState } from "react";
 export default function Wishlist() {
   const [selectedBrand, setSelectedBrand] = useState<string | null>(null);
   const { wishlistIds } = useWishlist();
+  const { products } = useProducts();
   const isEmpty = wishlistIds.length === 0;
 
   const selectedBrandName = BRANDS.find(
     (brand) => brand.id === selectedBrand,
   )?.name;
 
-  const wishlistedProducts = PRODUCTS.filter(
+  const wishlistedProducts = products.filter(
     (product) =>
       wishlistIds.includes(product.id) &&
       (selectedBrandName === undefined || product.brand === selectedBrandName),
