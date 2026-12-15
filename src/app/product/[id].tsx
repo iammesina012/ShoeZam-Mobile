@@ -5,7 +5,7 @@ import SizePicker from "@/components/SizePicker";
 import { formatCurrency } from "@/utils/money";
 import { useWishlist } from "@/context/WishlistContext";
 import { useBag } from "@/context/BagContext";
-import { PRODUCTS } from "@/data/products";
+import { useProducts } from "@/context/ProductsContext";
 import { styles } from "@/styles/product.styles";
 import { COLORS } from "@/theme/colors";
 import { Ionicons } from "@expo/vector-icons";
@@ -25,6 +25,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 export default function ProductDetails() {
   // Context and route values
   const { addToBag } = useBag();
+  const { products } = useProducts();
   const { wishlistIds, toggleWishlist, showWishlistToast } = useWishlist();
   const { id } = useLocalSearchParams<{ id?: string }>();
 
@@ -37,7 +38,7 @@ export default function ProductDetails() {
   const [addError, setAddError] = useState<string | null>(null);
 
   // Find the product for this route
-  const product = PRODUCTS.find((shoe) => shoe.id === id);
+  const product = products.find((shoe) => shoe.id === id);
 
   if (!product) {
     return (
@@ -157,16 +158,13 @@ export default function ProductDetails() {
             onSelect={setSelectedSize}
           />
 
-          {/* Description */}
-          <View>
-            <Text style={styles.productDescription}>Description</Text>
-            <Text style={styles.descriptionText}>
-              Lorem, ipsum dolor sit amet consectetur adipisicing elit. Sed vero
-              magnam sit iste quaerat impedit voluptatibus ratione ipsum, a
-              velit et fugiat, rem reiciendis ut veniam consectetur autem
-              dolorem quos!
-            </Text>
-          </View>
+          {/* Description: written by an admin, so the section is left out until there is one. */}
+          {product.description.trim() ? (
+            <View>
+              <Text style={styles.productDescription}>Description</Text>
+              <Text style={styles.descriptionText}>{product.description}</Text>
+            </View>
+          ) : null}
         </View>
       </ScrollView>
 
