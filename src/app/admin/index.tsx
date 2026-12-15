@@ -27,15 +27,20 @@ export default function AdminPanel() {
         keyExtractor={(product) => product.id}
         contentContainerStyle={styles.listContent}
         ListHeaderComponent={
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Add product"
-            style={styles.addButton}
-            onPress={() => router.push("/admin/product-form")}
-          >
-            <Ionicons name="add" size={22} color={COLORS.background} />
-            <Text style={styles.addButtonText}>Add Product</Text>
-          </Pressable>
+          <View style={styles.listHeader}>
+            <Text style={styles.totalText}>
+              Total Products ({allProducts.length})
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Add product"
+              style={styles.addButton}
+              onPress={() => router.push("/admin/product-form")}
+            >
+              <Ionicons name="add" size={20} color={COLORS.background} />
+              <Text style={styles.addButtonText}>Add Product</Text>
+            </Pressable>
+          </View>
         }
         ListEmptyComponent={
           <EmptyState
