@@ -50,7 +50,8 @@ Rules for every code step: one change, then `npx tsc --noEmit` and `npx expo lin
 - [x] 24. README updated.
 - [x] 25. Help Center FAQ text fixed.
 - [x] 26a. Splash screen color set to the brand red.
-- [ ] 26b. App icon (needs a square 1024x1024 image) and iOS/Android app identifiers. Planned for 2026-12-15 together with the logo inside the app (the current logo is only a placeholder; the user has not found a good ShoeZam logo yet).
+- [x] 26b. App icon and the logo inside the app (done 2026-12-15): a red square with a white sneaker in front of a dark red lightning bolt, and a "ShoeZam" wordmark with a red bolt in front, replacing the "forever" logo that was not ours. Both are simple placeholders drawn by Claude; the sources are in `assets/branding/`.
+- [ ] 26c. iOS bundle identifier and Android package name (still needed before a development/store build; decide together with the development build for Google sign-in).
 
 ### Stage 8: Added after the review
 - [x] Fix white screen after login/logout (`redirectTo` on the route guards).
