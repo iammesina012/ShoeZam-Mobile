@@ -1,5 +1,6 @@
 import AddedToBagModal from "@/components/AddedToBagModal";
 import ColorPicker from "@/components/ColorPicker";
+import ExpandableText from "@/components/ExpandableText";
 import Header from "@/components/Header";
 import SizePicker from "@/components/SizePicker";
 import { formatCurrency } from "@/utils/money";
@@ -162,7 +163,9 @@ export default function ProductDetails() {
           {product.description.trim() ? (
             <View>
               <Text style={styles.productDescription}>Description</Text>
-              <Text style={styles.descriptionText}>{product.description}</Text>
+              <ExpandableText style={styles.descriptionText}>
+                {product.description}
+              </ExpandableText>
             </View>
           ) : null}
         </View>
