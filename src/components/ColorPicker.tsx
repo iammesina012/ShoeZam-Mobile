@@ -22,20 +22,18 @@ export default function ColorPicker({
       <View style={styles.colorContainer}>
         {colors.map((color) => (
           <Pressable
-            key={color.name}
-            accessibilityLabel={`Color ${color.name}`}
+            key={color}
+            accessibilityLabel={`Color ${color}`}
             accessibilityRole="button"
-            accessibilityState={{ selected: selectedColor === color.name }}
-            onPress={() => onSelect(color.name)}
+            accessibilityState={{ selected: selectedColor === color }}
+            onPress={() => onSelect(color)}
             style={[
               styles.colorOption,
               showError && !selectedColor && styles.missingColorOption,
-              selectedColor === color.name && styles.selectedColor,
+              selectedColor === color && styles.selectedColor,
             ]}
           >
-            <View
-              style={[styles.colorSwatch, { backgroundColor: color.swatch }]}
-            />
+            <Text style={styles.sizeText}>{color}</Text>
           </Pressable>
         ))}
       </View>

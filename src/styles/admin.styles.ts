@@ -154,34 +154,6 @@ export const formStyles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "600",
   },
-  colorRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    marginBottom: 8,
-  },
-  swatch: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: COLORS.borderStrong,
-  },
-  colorNameInput: {
-    flex: 1,
-  },
-  colorHexInput: {
-    width: 100,
-  },
-  textButton: {
-    alignSelf: "flex-start",
-    paddingVertical: 6,
-  },
-  textButtonText: {
-    color: COLORS.accent,
-    fontSize: 14,
-    fontWeight: "600",
-  },
   switchRow: {
     flexDirection: "row",
     alignItems: "center",

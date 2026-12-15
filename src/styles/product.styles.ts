@@ -51,30 +51,27 @@ export const styles = StyleSheet.create({
   },
   colorContainer: {
     flexDirection: "row",
+    flexWrap: "wrap",
     marginTop: 12,
     gap: 8,
   },
   colorOption: {
-    width: 40,
+    minWidth: 60,
     height: 40,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: COLORS.secondary,
-    backgroundColor: COLORS.background,
+    paddingHorizontal: 16,
+    borderRadius: 12,
+    backgroundColor: COLORS.surface,
     alignItems: "center",
     justifyContent: "center",
   },
   missingColorOption: {
+    borderWidth: 1,
     borderColor: COLORS.accent,
   },
   selectedColor: {
     borderWidth: 2,
     borderColor: COLORS.accent,
-  },
-  colorSwatch: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
+    backgroundColor: COLORS.background,
   },
   // ----- Size -----
   productSize: {

@@ -22,10 +22,6 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
-
-type ColorRow = { name: string; swatch: string };
-
 // Adds a product, or changes the one whose id comes in the route.
 export default function ProductForm() {
   const params = useLocalSearchParams<{ id?: string | string[] }>();
@@ -39,9 +35,7 @@ export default function ProductForm() {
   const [brand, setBrand] = useState(product?.brand ?? "");
   const [price, setPrice] = useState(product ? String(product.price) : "");
   const [description, setDescription] = useState(product?.description ?? "");
-  const [colors, setColors] = useState<ColorRow[]>(
-    product?.colors.length ? product.colors : [{ name: "", swatch: "#" }],
-  );
+  const [colors, setColors] = useState(product?.colors.join(", ") ?? "");
   const [sizes, setSizes] = useState(product?.sizes.join(", ") ?? "");
   const [isHidden, setIsHidden] = useState(product?.isHidden ?? false);
   const [pictureUri, setPictureUri] = useState<string | null>(null);
@@ -63,6 +57,10 @@ export default function ProductForm() {
     );
   }
 
+  const colorList = colors
+    .split(",")
+    .map((color) => color.trim())
+    .filter(Boolean);
   const sizeList = sizes
     .split(",")
     .map((size) => size.trim())
@@ -78,10 +76,7 @@ export default function ProductForm() {
       ? "Enter a price above 0."
       : null;
   const colorsError =
-    colors.length === 0 ||
-    colors.some((color) => !color.name.trim() || !HEX_COLOR.test(color.swatch))
-      ? "Every color needs a name and a code like #1A2B3C."
-      : null;
+    colorList.length === 0 ? "Enter at least one color." : null;
   const sizesError = sizeList.length === 0 ? "Enter at least one size." : null;
   const pictureError = !hasPicture ? "Choose a picture." : null;
   const hasErrors = Boolean(
@@ -121,14 +116,6 @@ export default function ProductForm() {
     }
   }
 
-  function changeColor(index: number, change: Partial<ColorRow>) {
-    setColors((current) =>
-      current.map((color, colorIndex) =>
-        colorIndex === index ? { ...color, ...change } : color,
-      ),
-    );
-  }
-
   async function saveProduct() {
     setShowErrors(true);
     if (hasErrors) return;
@@ -141,10 +128,7 @@ export default function ProductForm() {
       brand,
       price: priceNumber,
       description: description.trim(),
-      colors: colors.map((color) => ({
-        name: color.name.trim(),
-        swatch: color.swatch,
-      })),
+      colors: colorList,
       sizes: sizeList,
       isHidden,
       pictureBase64,
@@ -291,59 +275,15 @@ export default function ProductForm() {
           {/* Colors */}
           <View>
             <Text style={styles.label}>Colors</Text>
-            {colors.map((color, index) => (
-              <View key={index} style={styles.colorRow}>
-                <View
-                  style={[
-                    styles.swatch,
-                    {
-                      backgroundColor: HEX_COLOR.test(color.swatch)
-                        ? color.swatch
-                        : COLORS.surface,
-                    },
-                  ]}
-                />
-                <TextInput
-                  accessibilityLabel={`Color ${index + 1} name`}
-                  value={color.name}
-                  onChangeText={(text) => changeColor(index, { name: text })}
-                  placeholder="Color name"
-                  placeholderTextColor={COLORS.secondary}
-                  style={[styles.input, styles.colorNameInput]}
-                />
-                <TextInput
-                  accessibilityLabel={`Color ${index + 1} code`}
-                  value={color.swatch}
-                  onChangeText={(text) => changeColor(index, { swatch: text })}
-                  autoCapitalize="none"
-                  maxLength={7}
-                  placeholder="#000000"
-                  placeholderTextColor={COLORS.secondary}
-                  style={[styles.input, styles.colorHexInput]}
-                />
-                {colors.length > 1 ? (
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={`Remove color ${index + 1}`}
-                    hitSlop={8}
-                    onPress={() =>
-                      setColors((current) =>
-                        current.filter((_, colorIndex) => colorIndex !== index),
-                      )
-                    }
-                  >
-                    <Text style={styles.textButtonText}>✕</Text>
-                  </Pressable>
-                ) : null}
-              </View>
-            ))}
-            <Pressable
-              accessibilityRole="button"
-              style={styles.textButton}
-              onPress={() => setColors((current) => [...current, { name: "", swatch: "#" }])}
-            >
-              <Text style={styles.textButtonText}>+ Add color</Text>
-            </Pressable>
+            <TextInput
+              accessibilityLabel="Colors"
+              value={colors}
+              onChangeText={setColors}
+              placeholder="White, Wolf Grey, Yellow Strike"
+              placeholderTextColor={COLORS.secondary}
+              style={[styles.input, showErrors && colorsError ? styles.inputError : null]}
+            />
+            <Text style={styles.hint}>Separate the colors with commas.</Text>
             {showErrors && colorsError ? (
               <Text accessibilityRole="alert" style={styles.errorText}>{colorsError}</Text>
             ) : null}

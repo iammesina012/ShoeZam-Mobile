@@ -40,15 +40,16 @@ const PRODUCT_BUCKET = "products";
 const PRODUCT_COLUMNS =
   "id, name, brand, price, description, colors, sizes, image_url, is_hidden";
 
-// The colors are saved as json, so each one is checked before it is used.
+// The colors are saved as json. A color is a name; older rows also had a swatch code,
+// which is no longer used, so only the name is read from those.
 function toColors(value: unknown): Product["colors"] {
   if (!Array.isArray(value)) return [];
 
-  return value.flatMap((color) =>
-    typeof color?.name === "string" && typeof color?.swatch === "string"
-      ? [{ name: color.name, swatch: color.swatch }]
-      : [],
-  );
+  return value.flatMap((color) => {
+    const name = typeof color === "string" ? color : color?.name;
+
+    return typeof name === "string" && name.trim() ? [name.trim()] : [];
+  });
 }
 
 function toProduct(row: ProductRow): Product {

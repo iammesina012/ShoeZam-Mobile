@@ -12,10 +12,8 @@ export type Product = {
   image: ImageSourcePropType;
   // hidden products are not shown to customers (only admins can see them).
   isHidden: boolean;
-  colors: {
-    name: string;
-    swatch: string;
-  }[];
+  // just the color names, for example "Wolf Grey".
+  colors: string[];
   sizes: string[];
 };
 

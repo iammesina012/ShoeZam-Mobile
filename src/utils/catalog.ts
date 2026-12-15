@@ -22,11 +22,7 @@ export const CATALOG_SORT_OPTIONS: CatalogSortOption[] = [
 export function getCatalogOptions(products: Product[]) {
   const brands = [...new Set(products.map((product) => product.brand))].sort();
   const colors = [
-    ...new Set(
-      products.flatMap((product) =>
-        product.colors.map((color) => color.name),
-      ),
-    ),
+    ...new Set(products.flatMap((product) => product.colors)),
   ].sort();
   const sizes = [
     ...new Set(products.flatMap((product) => product.sizes)),
@@ -47,7 +43,7 @@ export function filterCatalogProducts(
     (product) =>
       (brandFilters.length === 0 || brandFilters.includes(product.brand)) &&
       (colorFilters.length === 0 ||
-        product.colors.some((color) => colorFilters.includes(color.name))) &&
+        product.colors.some((color) => colorFilters.includes(color))) &&
       (sizeFilters.length === 0 ||
         product.sizes.some((size) => sizeFilters.includes(size))),
   );
