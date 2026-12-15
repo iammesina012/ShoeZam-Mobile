@@ -1,7 +1,7 @@
 import CheckoutHeader from "@/components/CheckoutHeader";
 import ConfirmationModal from "@/components/ConfirmationModal";
 import { useProducts } from "@/context/ProductsContext";
-import { BRANDS } from "@/data/brands";
+import { useBrands } from "@/context/BrandsContext";
 import { formStyles as styles } from "@/styles/admin.styles";
 import { COLORS } from "@/theme/colors";
 import type { PictureFile } from "@/types";
@@ -30,6 +30,7 @@ export default function ProductForm() {
   const productId = firstParam(params.id);
   const { allProducts, addProduct, updateProduct, deleteProduct } =
     useProducts();
+  const { brands } = useBrands();
   const product = allProducts.find((item) => item.id === productId);
   const isEditing = Boolean(productId);
 
@@ -232,7 +233,7 @@ export default function ProductForm() {
           <View>
             <Text style={styles.label}>Brand</Text>
             <View style={styles.brandRow}>
-              {BRANDS.map((item) => {
+              {brands.map((item) => {
                 const isSelected = brand === item.name;
 
                 return (
