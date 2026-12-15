@@ -392,7 +392,8 @@ export default function ProductForm() {
               accessibilityLabel="Hide from customers"
               value={isHidden}
               onValueChange={setIsHidden}
-              trackColor={{ true: COLORS.accent }}
+              trackColor={{ false: COLORS.borderStrong, true: COLORS.accent }}
+              thumbColor={COLORS.background}
             />
           </View>
 
