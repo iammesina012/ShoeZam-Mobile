@@ -7,6 +7,7 @@ import { getSupabaseClient } from "@/lib/supabase";
 import type {
   PersistenceState,
   Product,
+  ProductInput,
   ProductsContextType,
 } from "@/types";
 import {
@@ -31,10 +32,13 @@ type ProductRow = {
   colors: unknown;
   sizes: string[];
   image_url: string | null;
+  is_hidden: boolean;
 };
 
+const PRODUCT_BUCKET = "products";
+
 const PRODUCT_COLUMNS =
-  "id, name, brand, price, description, colors, sizes, image_url";
+  "id, name, brand, price, description, colors, sizes, image_url, is_hidden";
 
 // The colors are saved as json, so each one is checked before it is used.
 function toColors(value: unknown): Product["colors"] {
@@ -54,6 +58,7 @@ function toProduct(row: ProductRow): Product {
     brand: row.brand,
     price: Number(row.price),
     description: row.description,
+    isHidden: row.is_hidden,
     // the uploaded picture first, then the one built into the app.
     image: row.image_url
       ? { uri: row.image_url }
@@ -68,7 +73,8 @@ type ProductsLoad = { userId: string | null; status: "ready" | "error" };
 export function ProductsProvider({ children }: { children: ReactNode }) {
   const { session } = useAuth();
   const userId = session?.user.id ?? null;
-  const [products, setProducts] = useState<Product[]>([]);
+  // everything the database returned. Customers only get visible products from it.
+  const [allProducts, setAllProducts] = useState<Product[]>([]);
   const [productsLoad, setProductsLoad] = useState<ProductsLoad>({
     userId: null,
     status: "ready",
@@ -96,7 +102,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      setProducts((data as ProductRow[]).map(toProduct));
+      setAllProducts((data as ProductRow[]).map(toProduct));
       setProductsLoad({ userId, status: "ready" });
     }
 
@@ -123,12 +129,104 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     },
   };
 
+  // an admin also receives hidden products from the database, so they are left out here.
+  const products = allProducts.filter((product) => !product.isHidden);
+
+  // Uploads a picture (JPEG, base64 text from the image picker) and returns its public address.
+  async function uploadPicture(pictureBase64: string) {
+    const client = getSupabaseClient();
+    const pictureData = Uint8Array.from(atob(pictureBase64), (character) =>
+      character.charCodeAt(0),
+    );
+    // a new name each time, so the picture of an old order is never replaced.
+    const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+
+    const { error } = await client.storage
+      .from(PRODUCT_BUCKET)
+      .upload(path, pictureData, { contentType: "image/jpeg" });
+
+    if (error) throw error;
+
+    return client.storage.from(PRODUCT_BUCKET).getPublicUrl(path).data.publicUrl;
+  }
+
+  // the database refuses these for anyone who is not an admin (see supabase/products.sql).
+  function toRow(input: ProductInput) {
+    return {
+      name: input.name,
+      brand: input.brand,
+      price: input.price,
+      description: input.description,
+      colors: input.colors,
+      sizes: input.sizes,
+      is_hidden: input.isHidden,
+    };
+  }
+
+  async function addProduct(input: ProductInput) {
+    const imageUrl = input.pictureBase64
+      ? await uploadPicture(input.pictureBase64)
+      : null;
+
+    const { data, error } = await getSupabaseClient()
+      .from("products")
+      .insert({ ...toRow(input), image_url: imageUrl })
+      .select(PRODUCT_COLUMNS)
+      .single();
+
+    if (error) throw error;
+
+    setAllProducts((current) => [...current, toProduct(data as ProductRow)]);
+  }
+
+  async function updateProduct(productId: string, input: ProductInput) {
+    const newImageUrl = input.pictureBase64
+      ? await uploadPicture(input.pictureBase64)
+      : null;
+
+    const { data, error } = await getSupabaseClient()
+      .from("products")
+      .update({ ...toRow(input), ...(newImageUrl ? { image_url: newImageUrl } : {}) })
+      .eq("id", productId)
+      .select(PRODUCT_COLUMNS)
+      .single();
+
+    if (error) throw error;
+
+    const savedProduct = toProduct(data as ProductRow);
+
+    setAllProducts((current) =>
+      current.map((product) => (product.id === productId ? savedProduct : product)),
+    );
+  }
+
+  async function deleteProduct(productId: string) {
+    const { error } = await getSupabaseClient()
+      .from("products")
+      .delete()
+      .eq("id", productId);
+
+    if (error) throw error;
+
+    setAllProducts((current) =>
+      current.filter((product) => product.id !== productId),
+    );
+  }
+
   function getProduct(productId: string) {
     return products.find((product) => product.id === productId);
   }
 
   return (
-    <ProductsContext.Provider value={{ products, getProduct, persistence }}>
+    <ProductsContext.Provider value={{
+        products,
+        allProducts,
+        addProduct,
+        updateProduct,
+        deleteProduct,
+        getProduct,
+        persistence,
+      }}>
       {children}
     </ProductsContext.Provider>
   );
