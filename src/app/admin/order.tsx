@@ -2,6 +2,7 @@ import CheckoutHeader from "@/components/CheckoutHeader";
 import EmptyState from "@/components/EmptyState";
 import { useAdminOrders } from "@/context/AdminOrdersContext";
 import { formStyles, orderStyles, styles as listStyles } from "@/styles/admin.styles";
+import { styles as detailStyles } from "@/styles/order-details.styles";
 import type { OrderStatus } from "@/types";
 import { formatShippingAddress } from "@/utils/address";
 import { formatCurrency } from "@/utils/money";
@@ -158,17 +159,24 @@ export default function AdminOrder() {
                   resizeMode="contain"
                 />
               </View>
-              <View style={listStyles.productInfo}>
-                <Text numberOfLines={2} style={listStyles.productName}>
+              {/* the same text layout as the customer's Order Details. */}
+              <View style={detailStyles.productInfo}>
+                <Text numberOfLines={2} style={detailStyles.productName}>
                   {item.productName}
                 </Text>
-                <Text style={listStyles.productMeta}>
-                  {item.color} · Size {item.size} · Qty {item.quantity}
+                <View style={detailStyles.variantRow}>
+                  <Text style={detailStyles.productVariant}>
+                    Color:{" "}
+                    <Text style={detailStyles.productVariantValue}>{item.color}</Text>
+                    {" · "}Size:{" "}
+                    <Text style={detailStyles.productVariantValue}>{item.size}</Text>
+                  </Text>
+                  <Text style={detailStyles.productQuantity}>x{item.quantity}</Text>
+                </View>
+                <Text style={[detailStyles.productPrice, { marginTop: 3 }]}>
+                  {formatCurrency(item.unitPrice)}
                 </Text>
               </View>
-              <Text style={orderStyles.total}>
-                {formatCurrency(item.unitPrice * item.quantity)}
-              </Text>
             </View>
           ))}
         </View>
