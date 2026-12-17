@@ -9,7 +9,6 @@ export default function TabLayout() {
         headerShown: false,
         tabBarActiveTintColor: COLORS.accent,
         tabBarInactiveTintColor: COLORS.secondary,
-        tabBarShowLabel: false,
         tabBarStyle: {
           backgroundColor: COLORS.background,
           borderTopWidth: 1,
@@ -22,6 +21,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
+          title: "Home",
           tabBarIcon: ({ focused, size, color }) => (
             <Ionicons
               name={focused ? "home" : "home-outline"}
@@ -34,6 +34,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="wishlist"
         options={{
+          title: "Wishlist",
           tabBarIcon: ({ color, focused, size }) => (
             <Ionicons
               name={focused ? "heart" : "heart-outline"}
@@ -46,6 +47,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="bag"
         options={{
+          title: "Bag",
           tabBarIcon: ({ color, focused, size }) => (
             <Ionicons
               name={focused ? "bag" : "bag-outline"}
@@ -58,6 +60,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="account"
         options={{
+          title: "Account",
           tabBarIcon: ({ color, focused, size }) => (
             <Ionicons
               name={focused ? "person" : "person-outline"}
