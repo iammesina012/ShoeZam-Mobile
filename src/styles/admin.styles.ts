@@ -297,7 +297,7 @@ export const orderStyles = StyleSheet.create({
   },
   sectionTitle: {
     color: COLORS.primary,
-    fontSize: 16,
+    fontSize: 20,
     fontWeight: "700",
   },
   statusOptions: {
