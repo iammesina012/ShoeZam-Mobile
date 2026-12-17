@@ -72,19 +72,18 @@ export default function CancelOrderButton({ order }: { order: Order }) {
 
 const styles = StyleSheet.create({
   container: {
+    flexShrink: 1,
     alignItems: "flex-end",
     gap: 8,
-    marginTop: 12,
   },
   button: {
     paddingHorizontal: 18,
     paddingVertical: 10,
-    borderRadius: 24,
-    borderWidth: 1,
-    borderColor: COLORS.accent,
+    borderRadius: 10,
+    backgroundColor: COLORS.accent,
   },
   buttonText: {
-    color: COLORS.accent,
+    color: COLORS.background,
     fontSize: 14,
     fontWeight: "600",
   },

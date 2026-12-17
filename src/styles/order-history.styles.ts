@@ -81,8 +81,15 @@ export const styles = StyleSheet.create({
     fontWeight: "600",
     lineHeight: 19,
   },
-  productVariant: {
+  variantRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
     marginTop: 5,
+  },
+  productVariant: {
+    flex: 1,
     color: COLORS.secondary,
     fontSize: 12,
   },
@@ -91,7 +98,6 @@ export const styles = StyleSheet.create({
     fontWeight: "600",
   },
   productQuantity: {
-    marginTop: 4,
     color: COLORS.secondary,
     fontSize: 12,
   },
@@ -101,9 +107,8 @@ export const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: 12,
   },
-  itemCount: {
-    color: COLORS.primary,
-    fontSize: 13,
+  totalContainer: {
+    flex: 1,
   },
   totalLabel: {
     color: COLORS.primary,

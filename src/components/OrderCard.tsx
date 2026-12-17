@@ -9,10 +9,8 @@ import { Image, Pressable, Text, View } from "react-native";
 // One placed order: its items, payment method, and total. Tapping it opens the details.
 export default function OrderCard({ order }: { order: Order }) {
   const statusStyle = STATUS_STYLES[order.status];
-  const itemCount = order.items.reduce(
-    (total, item) => total + item.quantity,
-    0,
-  );
+  const openDetails = () =>
+    router.push({ pathname: "/order-details", params: { id: order.id } });
 
   return (
     // the cancel button sits outside the tappable area, so it does not open the details.
@@ -20,9 +18,7 @@ export default function OrderCard({ order }: { order: Order }) {
       <Pressable
         accessibilityLabel={`Order ${order.id}, view details`}
         accessibilityRole="button"
-        onPress={() =>
-          router.push({ pathname: "/order-details", params: { id: order.id } })
-        }
+        onPress={openDetails}
       >
         <View style={styles.orderHeader}>
           <View style={styles.orderHeading}>
@@ -62,38 +58,31 @@ export default function OrderCard({ order }: { order: Order }) {
                 <Text numberOfLines={2} style={styles.productName}>
                   {item.productName}
                 </Text>
-                <Text style={styles.productVariant}>
-                  Color:{" "}
-                  <Text style={styles.productVariantValue}>
-                    {item.color}
+                <View style={styles.variantRow}>
+                  <Text style={styles.productVariant}>
+                    Color:{" "}
+                    <Text style={styles.productVariantValue}>{item.color}</Text>
+                    {" · "}Size:{" "}
+                    <Text style={styles.productVariantValue}>{item.size}</Text>
                   </Text>
-                  {" · "}Size:{" "}
-                  <Text style={styles.productVariantValue}>
-                    {item.size}
-                  </Text>
-                </Text>
-                {item.quantity > 1 && (
-                  <Text style={styles.productQuantity}>
-                    Qty: {item.quantity}
-                  </Text>
-                )}
+                  <Text style={styles.productQuantity}>x{item.quantity}</Text>
+                </View>
               </View>
             </View>
           ))}
         </View>
+      </Pressable>
 
-        <View style={styles.divider} />
+      <View style={styles.divider} />
 
-        <View style={styles.orderSummary}>
-          <Text style={styles.itemCount}>
-            {itemCount} {itemCount === 1 ? "item" : "items"}
-          </Text>
+      <View style={styles.orderSummary}>
+        <Pressable accessible={false} onPress={openDetails} style={styles.totalContainer}>
           <Text style={styles.totalLabel}>
             Total: <Text style={styles.totalPrice}>{formatCurrency(order.total)}</Text>
           </Text>
-        </View>
-      </Pressable>
-      <CancelOrderButton order={order} />
+        </Pressable>
+        <CancelOrderButton order={order} />
+      </View>
     </View>
   );
 }
