@@ -5,6 +5,7 @@ import type { Order, OrderStatus } from "@/types";
 import { ORDER_COLUMNS, toOrder, type OrderRow } from "@/utils/orderRows";
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useState,
@@ -16,6 +17,8 @@ type AdminOrdersContextType = {
   orders: Order[];
   status: "loading" | "ready" | "error";
   retry: () => void;
+  // loads the latest orders in the background, without a loading screen.
+  refresh: () => Promise<void>;
   // saves the new status to Supabase; throws if the save fails.
   updateStatus: (order: Order, status: OrderStatus) => Promise<void>;
 };
@@ -31,6 +34,24 @@ export function AdminOrdersProvider({ children }: { children: ReactNode }) {
   const [orders, setOrders] = useState<Order[]>([]);
   const [status, setStatus] = useState<AdminOrdersContextType["status"]>("loading");
   const [loadAttempt, setLoadAttempt] = useState(0);
+
+  // if this fails, the orders already on the screen are kept.
+  const refresh = useCallback(async () => {
+    const { data, error } = await getSupabaseClient()
+      .from("orders")
+      .select(ORDER_COLUMNS)
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      console.error("Unable to load all orders from Supabase:", error);
+      return;
+    }
+
+    setOrders(
+      (data as OrderRow[]).map((row) => toOrder(row, row.order_items ?? [])),
+    );
+    setStatus("ready");
+  }, []);
 
   useEffect(() => {
     let isActive = true;
@@ -99,6 +120,7 @@ export function AdminOrdersProvider({ children }: { children: ReactNode }) {
           setLoadAttempt((attempt) => attempt + 1);
         },
         updateStatus,
+        refresh,
       }}
     >
       {children}

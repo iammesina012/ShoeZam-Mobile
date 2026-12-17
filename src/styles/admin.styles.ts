@@ -284,3 +284,34 @@ export const orderStyles = StyleSheet.create({
     fontWeight: "600",
   },
 });
+
+// the overview cards on the dashboard.
+export const dashboardStyles = StyleSheet.create({
+  title: {
+    color: COLORS.primary,
+    fontSize: 20,
+    fontWeight: "700",
+  },
+  cards: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 12,
+  },
+  card: {
+    flexBasis: "45%",
+    flexGrow: 1,
+    padding: 14,
+    borderRadius: 14,
+    backgroundColor: COLORS.surface,
+  },
+  cardValue: {
+    color: COLORS.primary,
+    fontSize: 20,
+    fontWeight: "700",
+  },
+  cardLabel: {
+    marginTop: 4,
+    color: COLORS.secondary,
+    fontSize: 13,
+  },
+});

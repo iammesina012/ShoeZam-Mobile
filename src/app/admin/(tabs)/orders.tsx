@@ -1,19 +1,25 @@
+import AdminOrderRow from "@/components/AdminOrderRow";
 import CheckoutHeader from "@/components/CheckoutHeader";
 import EmptyState from "@/components/EmptyState";
 import { useAdminOrders } from "@/context/AdminOrdersContext";
-import { orderStyles, styles } from "@/styles/admin.styles";
+import { styles } from "@/styles/admin.styles";
 import { COLORS } from "@/theme/colors";
-import { formatCurrency } from "@/utils/money";
-import { formatOrderDate, STATUS_STYLES } from "@/utils/order";
-import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { ActivityIndicator, FlatList, Pressable, Text, View } from "react-native";
+import { useCallback } from "react";
+import { ActivityIndicator, FlatList, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 // Lists the orders of all customers, newest first, and opens the order screen.
 export default function AdminOrders() {
-  const { orders, status, retry } = useAdminOrders();
+  const { orders, status, retry, refresh } = useAdminOrders();
+
+  // show new orders and cancellations each time this screen is opened.
+  useFocusEffect(
+    useCallback(() => {
+      void refresh();
+    }, [refresh]),
+  );
 
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={styles.screen}>
@@ -45,43 +51,7 @@ export default function AdminOrders() {
               message="Orders from customers will show up here."
             />
           }
-          renderItem={({ item: order }) => {
-            const statusStyle = STATUS_STYLES[order.status];
-
-            return (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Order ${order.id}, ${statusStyle.label}`}
-                style={styles.productRow}
-                onPress={() =>
-                  router.push({
-                    pathname: "/admin/order",
-                    params: { id: order.dbId },
-                  })
-                }
-              >
-                <View style={styles.productInfo}>
-                  <Text style={styles.productName}>Order #{order.id}</Text>
-                  <Text numberOfLines={1} style={styles.productMeta}>
-                    {order.shippingAddress?.fullName ?? "Unknown customer"} ·{" "}
-                    {formatOrderDate(order.date)}
-                  </Text>
-                  <View
-                    style={[
-                      orderStyles.badge,
-                      { backgroundColor: statusStyle.backgroundColor },
-                    ]}
-                  >
-                    <Text style={[orderStyles.badgeText, { color: statusStyle.color }]}>
-                      {statusStyle.label}
-                    </Text>
-                  </View>
-                </View>
-                <Text style={orderStyles.total}>{formatCurrency(order.total)}</Text>
-                <Ionicons name="chevron-forward" size={20} color={COLORS.secondary} />
-              </Pressable>
-            );
-          }}
+          renderItem={({ item: order }) => <AdminOrderRow order={order} />}
         />
       )}
     </SafeAreaView>
