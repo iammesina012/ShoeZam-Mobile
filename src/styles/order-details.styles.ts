@@ -132,6 +132,11 @@ export const styles = StyleSheet.create({
     fontSize: 12,
   },
   // ---------- Shipping ----------
+  // the bar between the name and the phone number.
+  addressSeparator: {
+    color: COLORS.secondary,
+    fontWeight: "400",
+  },
   addressName: {
     color: COLORS.primary,
     fontSize: 14,

@@ -160,7 +160,8 @@ export default function OrderDetails() {
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Shipping Details</Text>
             <Text style={styles.addressName}>
-              {order.shippingAddress.fullName} ·{" "}
+              {order.shippingAddress.fullName}{" "}
+              <Text style={styles.addressSeparator}>|</Text>{" "}
               {order.shippingAddress.phoneNumber}
             </Text>
             <Text style={styles.addressText}>
