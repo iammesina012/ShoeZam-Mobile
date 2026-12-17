@@ -128,11 +128,11 @@ export default function AdminOrder() {
             {order.shippingAddress ? (
               <>
                 <Text style={orderStyles.infoStrong}>
-                  {order.shippingAddress.fullName}
+                  {order.shippingAddress.fullName}{" "}
+                  <Text style={orderStyles.separator}>|</Text>{" "}
+                  {order.shippingAddress.phoneNumber}
                 </Text>
                 <Text style={orderStyles.infoText}>
-                  {order.shippingAddress.phoneNumber}
-                  {"\n"}
                   {formatShippingAddress(order.shippingAddress)}
                 </Text>
               </>

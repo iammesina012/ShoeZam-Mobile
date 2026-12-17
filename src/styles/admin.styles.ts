@@ -308,6 +308,11 @@ export const orderStyles = StyleSheet.create({
     borderColor: COLORS.border,
     backgroundColor: COLORS.background,
   },
+  // the bar between the name and the phone number.
+  separator: {
+    color: COLORS.secondary,
+    fontWeight: "400",
+  },
   infoValue: {
     flexShrink: 1,
     color: COLORS.primary,
