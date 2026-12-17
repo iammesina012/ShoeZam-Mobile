@@ -42,5 +42,7 @@ export type OrderContextType = {
   createOrder: (order: NewOrder) => Promise<void>;
   // loads the latest orders (and their status) in the background.
   refreshOrders: () => Promise<void>;
+  // cancels an order that is still "placed"; throws if that is not possible.
+  cancelOrder: (order: Order) => Promise<void>;
   persistence: PersistenceState;
 };

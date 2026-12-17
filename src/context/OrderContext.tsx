@@ -105,6 +105,26 @@ export function OrderProvider({ children }: { children: ReactNode }) {
     );
   }, [userId]);
 
+  // The database function cancel_order only cancels the user's own order while it is
+  // still "placed" (see supabase/cancel_order.sql).
+  async function cancelOrder(order: Order) {
+    const { error } = await getSupabaseClient().rpc("cancel_order", {
+      p_order_id: order.dbId,
+    });
+
+    if (error) {
+      // for example, an admin already moved it on: show its real status.
+      await refreshOrders();
+      throw error;
+    }
+
+    setOrders((currentOrders) =>
+      currentOrders.map((item) =>
+        item.dbId === order.dbId ? { ...item, status: "cancelled" } : item,
+      ),
+    );
+  }
+
   // Placing an order is done by the database function place_order, which saves
   // the order and its items together. It throws if that fails.
   async function createOrder(order: NewOrder) {
@@ -164,6 +184,7 @@ export function OrderProvider({ children }: { children: ReactNode }) {
         orders: ordersWithImages,
         createOrder,
         refreshOrders,
+        cancelOrder,
         persistence,
       }}
     >
