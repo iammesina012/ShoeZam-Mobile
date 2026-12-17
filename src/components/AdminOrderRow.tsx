@@ -18,26 +18,28 @@ export default function AdminOrderRow({ order }: { order: Order }) {
         router.push({ pathname: "/admin/order", params: { id: order.dbId } })
       }
     >
-      <View style={orderStyles.cardLine}>
-        <View style={orderStyles.heading}>
+      <View style={orderStyles.heading}>
+        <View style={orderStyles.cardLine}>
           <Text style={orderStyles.orderNumber}>Order #{order.id}</Text>
-          <Text style={orderStyles.detail}>{formatOrderDate(order.date)}</Text>
+          <View
+            style={[
+              orderStyles.badge,
+              { backgroundColor: statusStyle.backgroundColor },
+            ]}
+          >
+            <Text style={[orderStyles.badgeText, { color: statusStyle.color }]}>
+              {statusStyle.label}
+            </Text>
+          </View>
         </View>
-        <View
-          style={[
-            orderStyles.badge,
-            { backgroundColor: statusStyle.backgroundColor },
-          ]}
-        >
-          <Text style={[orderStyles.badgeText, { color: statusStyle.color }]}>
-            {statusStyle.label}
-          </Text>
-        </View>
+        <Text style={orderStyles.detail}>{formatOrderDate(order.date)}</Text>
       </View>
+
+      <View style={orderStyles.divider} />
 
       <View style={orderStyles.items}>
         {order.items.map((item) => (
-          // a long shoe name is cut off, the quantity next to it always shows.
+          // a long shoe name is cut off, the quantity at the end always shows.
           <View
             key={`${item.productId}-${item.color}-${item.size}`}
             style={orderStyles.item}
@@ -45,7 +47,7 @@ export default function AdminOrderRow({ order }: { order: Order }) {
             <Text numberOfLines={1} style={orderStyles.itemName}>
               {item.productName}
             </Text>
-            <Text style={orderStyles.quantity}> x{item.quantity}</Text>
+            <Text style={orderStyles.quantity}>x{item.quantity}</Text>
           </View>
         ))}
       </View>

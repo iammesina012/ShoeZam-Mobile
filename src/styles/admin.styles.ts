@@ -246,7 +246,6 @@ export const orderStyles = StyleSheet.create({
     fontWeight: "600",
   },
   heading: {
-    flex: 1,
     gap: 2,
   },
   detail: {
@@ -258,9 +257,10 @@ export const orderStyles = StyleSheet.create({
   },
   item: {
     flexDirection: "row",
+    gap: 12,
   },
   itemName: {
-    flexShrink: 1,
+    flex: 1,
     color: COLORS.secondary,
     fontSize: 13,
   },
