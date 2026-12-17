@@ -225,9 +225,41 @@ export const formStyles = StyleSheet.create({
 
 // the orders list and the order screen.
 export const orderStyles = StyleSheet.create({
+  card: {
+    gap: 10,
+    padding: 14,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.background,
+  },
+  cardLine: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+  },
+  orderNumber: {
+    flexShrink: 1,
+    color: COLORS.primary,
+    fontSize: 15,
+    fontWeight: "600",
+  },
+  customer: {
+    flex: 1,
+    flexDirection: "row",
+  },
+  customerName: {
+    flexShrink: 1,
+    color: COLORS.secondary,
+    fontSize: 13,
+  },
+  orderDate: {
+    flexShrink: 0,
+    color: COLORS.secondary,
+    fontSize: 13,
+  },
   badge: {
-    alignSelf: "flex-start",
-    marginTop: 6,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 20,
