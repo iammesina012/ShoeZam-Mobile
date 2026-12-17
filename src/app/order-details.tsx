@@ -1,3 +1,4 @@
+import CancelOrderButton from "@/components/CancelOrderButton";
 import CheckoutHeader from "@/components/CheckoutHeader";
 import EmptyState from "@/components/EmptyState";
 import { useOrders } from "@/context/OrderContext";
@@ -186,6 +187,8 @@ export default function OrderDetails() {
             <Text style={styles.totalValue}>{formatCurrency(order.total)}</Text>
           </View>
         </View>
+
+        <CancelOrderButton order={order} />
       </ScrollView>
     </SafeAreaView>
   );
