@@ -95,26 +95,20 @@ export const styles = StyleSheet.create({
     color: COLORS.secondary,
     fontSize: 12,
   },
-  paymentMethod: {
-    color: COLORS.secondary,
-    fontSize: 13,
-  },
-  paymentMethodValue: {
-    color: COLORS.primary,
-    fontWeight: "600",
-  },
   orderSummary: {
     flexDirection: "row",
-    alignItems: "flex-end",
+    alignItems: "center",
     justifyContent: "space-between",
-    marginTop: 12,
+    gap: 12,
   },
   itemCount: {
     color: COLORS.primary,
     fontSize: 13,
   },
-  totalContainer: {
-    alignItems: "flex-end",
+  totalLabel: {
+    color: COLORS.primary,
+    fontSize: 14,
+    fontWeight: "600",
   },
   totalPrice: {
     color: COLORS.accent,

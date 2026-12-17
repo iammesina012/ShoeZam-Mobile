@@ -82,19 +82,13 @@ export default function OrderCard({ order }: { order: Order }) {
 
       <View style={styles.divider} />
 
-      <Text style={styles.paymentMethod}>
-        Payment Method:{" "}
-        <Text style={styles.paymentMethodValue}>
-          {order.paymentMethod}
-        </Text>
-      </Text>
       <View style={styles.orderSummary}>
-        <Text style={styles.itemCount}>Items: {itemCount}</Text>
-        <View style={styles.totalContainer}>
-          <Text style={styles.totalPrice}>
-            {formatCurrency(order.total)}
-          </Text>
-        </View>
+        <Text style={styles.itemCount}>
+          {itemCount} {itemCount === 1 ? "item" : "items"}
+        </Text>
+        <Text style={styles.totalLabel}>
+          Total: <Text style={styles.totalPrice}>{formatCurrency(order.total)}</Text>
+        </Text>
       </View>
     </Pressable>
   );
