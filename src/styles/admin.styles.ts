@@ -300,6 +300,20 @@ export const orderStyles = StyleSheet.create({
     fontSize: 20,
     fontWeight: "700",
   },
+  infoCard: {
+    gap: 8,
+    padding: 14,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.background,
+  },
+  infoValue: {
+    flexShrink: 1,
+    color: COLORS.primary,
+    fontSize: 14,
+    textAlign: "right",
+  },
   statusOptions: {
     flexDirection: "row",
     flexWrap: "wrap",

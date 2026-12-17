@@ -124,31 +124,24 @@ export default function AdminOrder() {
 
         <View style={orderStyles.section}>
           <Text style={orderStyles.sectionTitle}>Customer</Text>
-          {order.shippingAddress ? (
-            <Text style={orderStyles.infoText}>
-              <Text style={orderStyles.infoStrong}>
-                {order.shippingAddress.fullName}
+          <View style={orderStyles.infoCard}>
+            {order.shippingAddress ? (
+              <>
+                <Text style={orderStyles.infoStrong}>
+                  {order.shippingAddress.fullName}
+                </Text>
+                <Text style={orderStyles.infoText}>
+                  {order.shippingAddress.phoneNumber}
+                  {"\n"}
+                  {formatShippingAddress(order.shippingAddress)}
+                </Text>
+              </>
+            ) : (
+              <Text style={orderStyles.infoText}>
+                No address was saved with this order.
               </Text>
-              {"\n"}
-              {order.shippingAddress.phoneNumber}
-              {"\n"}
-              {formatShippingAddress(order.shippingAddress)}
-            </Text>
-          ) : (
-            <Text style={orderStyles.infoText}>
-              No address was saved with this order.
-            </Text>
-          )}
-        </View>
-
-        <View style={orderStyles.section}>
-          <Text style={orderStyles.sectionTitle}>Order</Text>
-          <Text style={orderStyles.infoText}>
-            Placed {formatOrderDate(order.date)}
-            {"\n"}Payment: {order.paymentMethod}
-            {"\n"}Total:{" "}
-            <Text style={orderStyles.infoStrong}>{formatCurrency(order.total)}</Text>
-          </Text>
+            )}
+          </View>
         </View>
 
         <View style={orderStyles.section}>
@@ -178,6 +171,27 @@ export default function AdminOrder() {
               </Text>
             </View>
           ))}
+        </View>
+
+        <View style={orderStyles.section}>
+          <Text style={orderStyles.sectionTitle}>Order</Text>
+          <View style={orderStyles.infoCard}>
+            <View style={orderStyles.cardLine}>
+              <Text style={orderStyles.infoText}>Date placed</Text>
+              <Text style={orderStyles.infoValue}>
+                {formatOrderDate(order.date)}
+              </Text>
+            </View>
+            <View style={orderStyles.cardLine}>
+              <Text style={orderStyles.infoText}>Payment</Text>
+              <Text style={orderStyles.infoValue}>{order.paymentMethod}</Text>
+            </View>
+            <View style={orderStyles.divider} />
+            <View style={orderStyles.cardLine}>
+              <Text style={orderStyles.infoStrong}>Total</Text>
+              <Text style={orderStyles.total}>{formatCurrency(order.total)}</Text>
+            </View>
+          </View>
         </View>
       </ScrollView>
     </SafeAreaView>
