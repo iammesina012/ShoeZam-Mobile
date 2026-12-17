@@ -106,20 +106,21 @@ export const styles = StyleSheet.create({
     fontWeight: "600",
     lineHeight: 19,
   },
-  productVariant: {
+  variantRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
     marginTop: 3,
+  },
+  productVariant: {
+    flex: 1,
     color: COLORS.secondary,
     fontSize: 12,
   },
   productVariantValue: {
     color: COLORS.primary,
     fontWeight: "600",
-  },
-  priceRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginTop: 3,
   },
   productPrice: {
     color: COLORS.accent,

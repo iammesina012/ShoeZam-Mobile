@@ -138,20 +138,18 @@ export default function OrderDetails() {
                   <Text numberOfLines={2} style={styles.productName}>
                     {item.productName}
                   </Text>
-                  <Text style={styles.productVariant}>
-                    Color:{" "}
-                    <Text style={styles.productVariantValue}>{item.color}</Text>
-                    {" · "}Size:{" "}
-                    <Text style={styles.productVariantValue}>{item.size}</Text>
-                  </Text>
-                  <View style={styles.priceRow}>
-                    <Text style={styles.productPrice}>
-                      {formatCurrency(item.unitPrice)}
+                  <View style={styles.variantRow}>
+                    <Text style={styles.productVariant}>
+                      Color:{" "}
+                      <Text style={styles.productVariantValue}>{item.color}</Text>
+                      {" · "}Size:{" "}
+                      <Text style={styles.productVariantValue}>{item.size}</Text>
                     </Text>
-                    <Text style={styles.productQuantity}>
-                      Qty: {item.quantity}
-                    </Text>
+                    <Text style={styles.productQuantity}>x{item.quantity}</Text>
                   </View>
+                  <Text style={[styles.productPrice, { marginTop: 3 }]}>
+                    {formatCurrency(item.unitPrice)}
+                  </Text>
                 </View>
               </View>
             ))}
