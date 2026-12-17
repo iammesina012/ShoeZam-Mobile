@@ -119,7 +119,7 @@ export const styles = StyleSheet.create({
     fontSize: 12,
   },
   productVariantValue: {
-    color: COLORS.primary,
+    color: COLORS.secondary,
     fontWeight: "600",
   },
   productPrice: {
@@ -128,7 +128,7 @@ export const styles = StyleSheet.create({
     fontWeight: "600",
   },
   productQuantity: {
-    color: COLORS.secondary,
+    color: COLORS.primary,
     fontSize: 12,
   },
   // ---------- Shipping ----------
