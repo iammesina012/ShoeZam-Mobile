@@ -240,8 +240,8 @@ export default function BrandForm() {
         visible={showDeleteModal}
         title="Delete Brand"
         message="This removes the brand. A brand that still has products cannot be deleted."
-        cancelText="Cancel"
-        confirmText="Delete"
+        cancelText="No"
+        confirmText="Yes, delete"
         onCancel={() => setShowDeleteModal(false)}
         onConfirm={confirmDelete}
       />

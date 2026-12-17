@@ -382,8 +382,8 @@ export default function ProductForm() {
         visible={showDeleteModal}
         title="Delete Product"
         message="This removes the product for everyone. To keep it, hide it instead."
-        cancelText="Cancel"
-        confirmText="Delete"
+        cancelText="No"
+        confirmText="Yes, delete"
         onCancel={() => setShowDeleteModal(false)}
         onConfirm={confirmDelete}
       />

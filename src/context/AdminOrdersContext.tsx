@@ -19,8 +19,12 @@ type AdminOrdersContextType = {
   retry: () => void;
   // loads the latest orders in the background, without a loading screen.
   refresh: () => Promise<void>;
-  // saves the new status to Supabase; throws if the save fails.
-  updateStatus: (order: Order, status: OrderStatus) => Promise<void>;
+  // saves the new status to Supabase. Returns "changed" and saves nothing when the
+  // order no longer has the status shown on screen; throws if the save fails.
+  updateStatus: (
+    order: Order,
+    status: OrderStatus,
+  ) => Promise<"saved" | "changed">;
 };
 
 const AdminOrdersContext = createContext<AdminOrdersContextType | undefined>(
@@ -84,18 +88,28 @@ export function AdminOrdersProvider({ children }: { children: ReactNode }) {
   }, [loadAttempt]);
 
   async function updateStatus(order: Order, newStatus: OrderStatus) {
-    const { error } = await getSupabaseClient()
+    // only update if the status is still the one on screen, so a customer's
+    // cancellation is never overwritten.
+    const { data, error } = await getSupabaseClient()
       .from("orders")
       .update({ status: newStatus })
-      .eq("id", order.dbId);
+      .eq("id", order.dbId)
+      .eq("status", order.status)
+      .select("id");
 
     if (error) throw error;
+
+    if (data.length === 0) {
+      await refresh();
+      return "changed";
+    }
 
     setOrders((current) =>
       current.map((item) =>
         item.dbId === order.dbId ? { ...item, status: newStatus } : item,
       ),
     );
+    return "saved";
   }
 
   // pictures are looked up here, like for the customer orders. Admins also get the

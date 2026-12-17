@@ -1,4 +1,5 @@
 import CheckoutHeader from "@/components/CheckoutHeader";
+import ConfirmationModal from "@/components/ConfirmationModal";
 import EmptyState from "@/components/EmptyState";
 import { useAdminOrders } from "@/context/AdminOrdersContext";
 import { formStyles, orderStyles, styles as listStyles } from "@/styles/admin.styles";
@@ -22,6 +23,7 @@ export default function AdminOrder() {
   const order = orders.find((item) => item.dbId === firstParam(params.id));
   const [selected, setSelected] = useState<OrderStatus | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [showCancelModal, setShowCancelModal] = useState(false);
   const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(
     null,
   );
@@ -41,19 +43,38 @@ export default function AdminOrder() {
     );
   }
 
+  // a cancelled order stays cancelled.
+  const isCancelled = order.status === "cancelled";
   const chosen = selected ?? order.status;
   const hasChange = chosen !== order.status;
+
+  // cancelling cannot be undone, so it is asked about first.
+  function onUpdatePress() {
+    if (chosen === "cancelled") {
+      setShowCancelModal(true);
+    } else {
+      void saveStatus();
+    }
+  }
 
   async function saveStatus() {
     if (!order || !hasChange) return;
 
+    setShowCancelModal(false);
     setMessage(null);
     setIsSaving(true);
 
     try {
-      await updateStatus(order, chosen);
+      const result = await updateStatus(order, chosen);
       setSelected(null);
-      setMessage({ text: "Status updated.", isError: false });
+      setMessage(
+        result === "saved"
+          ? { text: "Status updated.", isError: false }
+          : {
+              text: "This order changed while you were viewing it. Check its status and try again.",
+              isError: true,
+            },
+      );
     } catch (error) {
       console.error("Unable to update the order status:", error);
       setMessage({
@@ -73,33 +94,39 @@ export default function AdminOrder() {
       <ScrollView contentContainerStyle={formStyles.content}>
         <View style={orderStyles.section}>
           <Text style={orderStyles.sectionTitle}>Order Status</Text>
-          <View style={orderStyles.statusOptions}>
-            {ORDER_STATUSES.map((value) => {
-              const isSelected = value === chosen;
+          {isCancelled ? (
+            <Text style={orderStyles.infoText}>
+              This order was cancelled and can&apos;t be changed.
+            </Text>
+          ) : (
+            <View style={orderStyles.statusOptions}>
+              {ORDER_STATUSES.map((value) => {
+                const isSelected = value === chosen;
 
-              return (
-                <Pressable
-                  key={value}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected: isSelected }}
-                  style={[
-                    orderStyles.statusOption,
-                    isSelected && orderStyles.statusOptionSelected,
-                  ]}
-                  onPress={() => setSelected(value)}
-                >
-                  <Text
+                return (
+                  <Pressable
+                    key={value}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: isSelected }}
                     style={[
-                      orderStyles.statusOptionText,
-                      isSelected && orderStyles.statusOptionTextSelected,
+                      orderStyles.statusOption,
+                      isSelected && orderStyles.statusOptionSelected,
                     ]}
+                    onPress={() => setSelected(value)}
                   >
-                    {STATUS_STYLES[value].label}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
+                    <Text
+                      style={[
+                        orderStyles.statusOptionText,
+                        isSelected && orderStyles.statusOptionTextSelected,
+                      ]}
+                    >
+                      {STATUS_STYLES[value].label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          )}
           {message ? (
             <Text
               accessibilityRole="alert"
@@ -108,19 +135,21 @@ export default function AdminOrder() {
               {message.text}
             </Text>
           ) : null}
-          <Pressable
-            accessibilityRole="button"
-            disabled={!hasChange || isSaving}
-            style={[
-              formStyles.saveButton,
-              (!hasChange || isSaving) && formStyles.disabled,
-            ]}
-            onPress={saveStatus}
-          >
-            <Text style={formStyles.saveButtonText}>
-              {isSaving ? "Saving..." : "Update Status"}
-            </Text>
-          </Pressable>
+          {isCancelled ? null : (
+            <Pressable
+              accessibilityRole="button"
+              disabled={!hasChange || isSaving}
+              style={[
+                formStyles.saveButton,
+                (!hasChange || isSaving) && formStyles.disabled,
+              ]}
+              onPress={onUpdatePress}
+            >
+              <Text style={formStyles.saveButtonText}>
+                {isSaving ? "Saving..." : "Update Status"}
+              </Text>
+            </Pressable>
+          )}
         </View>
 
         <View style={orderStyles.section}>
@@ -202,6 +231,16 @@ export default function AdminOrder() {
           </View>
         </View>
       </ScrollView>
+
+      <ConfirmationModal
+        visible={showCancelModal}
+        title="Cancel Order"
+        message="Are you sure you want to cancel this order? This cannot be undone."
+        cancelText="No"
+        confirmText="Yes, cancel"
+        onCancel={() => setShowCancelModal(false)}
+        onConfirm={saveStatus}
+      />
     </SafeAreaView>
   );
 }
