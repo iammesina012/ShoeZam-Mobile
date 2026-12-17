@@ -288,7 +288,7 @@ export const orderStyles = StyleSheet.create({
     fontWeight: "600",
   },
   total: {
-    color: COLORS.primary,
+    color: COLORS.accent,
     fontSize: 15,
     fontWeight: "700",
   },
