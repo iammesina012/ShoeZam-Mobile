@@ -144,7 +144,7 @@ export const styles = StyleSheet.create({
   },
   addressText: {
     marginTop: 4,
-    color: COLORS.fieldValue,
+    color: COLORS.secondary,
     fontSize: 14,
     lineHeight: 20,
   },
