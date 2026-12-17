@@ -40,5 +40,7 @@ export type OrderContextType = {
   orders: Order[];
   // saves the order to Supabase; throws if the save fails.
   createOrder: (order: NewOrder) => Promise<void>;
+  // loads the latest orders (and their status) in the background.
+  refreshOrders: () => Promise<void>;
   persistence: PersistenceState;
 };

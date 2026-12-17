@@ -2,14 +2,22 @@ import CheckoutHeader from "@/components/CheckoutHeader";
 import EmptyState from "@/components/EmptyState";
 import OrderCard from "@/components/OrderCard";
 import { useOrders } from "@/context/OrderContext";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { useCallback } from "react";
 import { ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { styles } from "@/styles/order-history.styles";
 
 export default function OrderHistory() {
-  const { orders } = useOrders();
+  const { orders, refreshOrders } = useOrders();
+
+  // load the latest status each time this screen is opened.
+  useFocusEffect(
+    useCallback(() => {
+      void refreshOrders();
+    }, [refreshOrders]),
+  );
 
   return (
     <SafeAreaView style={styles.screen}>

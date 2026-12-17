@@ -11,6 +11,7 @@ import type {
 } from "@/types";
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useState,
@@ -83,6 +84,27 @@ export function OrderProvider({ children }: { children: ReactNode }) {
     },
   };
 
+  // Fetches the orders again without a loading screen, so a status changed by an admin
+  // shows up. If it fails, the orders already on the screen are kept.
+  const refreshOrders = useCallback(async () => {
+    if (!userId) return;
+
+    const { data, error } = await getSupabaseClient()
+      .from("orders")
+      .select(ORDER_COLUMNS)
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      console.error("Unable to refresh the orders from Supabase:", error);
+      return;
+    }
+
+    setOrders(
+      (data as OrderRow[]).map((row) => toOrder(row, row.order_items ?? [])),
+    );
+  }, [userId]);
+
   // Placing an order is done by the database function place_order, which saves
   // the order and its items together. It throws if that fails.
   async function createOrder(order: NewOrder) {
@@ -138,7 +160,12 @@ export function OrderProvider({ children }: { children: ReactNode }) {
 
   return (
     <OrderContext.Provider
-      value={{ orders: ordersWithImages, createOrder, persistence }}
+      value={{
+        orders: ordersWithImages,
+        createOrder,
+        refreshOrders,
+        persistence,
+      }}
     >
       {children}
     </OrderContext.Provider>

@@ -7,8 +7,9 @@ import { formatShippingAddress } from "@/utils/address";
 import { formatCurrency } from "@/utils/money";
 import { formatOrderDate } from "@/utils/order";
 import { firstParam } from "@/utils/route";
-import { router, useLocalSearchParams } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { useCallback } from "react";
 import { Image, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -22,7 +23,14 @@ const STEPS: { status: OrderStatus; label: string }[] = [
 
 export default function OrderDetails() {
   const { id } = useLocalSearchParams<{ id?: string | string[] }>();
-  const { orders } = useOrders();
+  const { orders, refreshOrders } = useOrders();
+
+  // load the latest status each time this screen is opened.
+  useFocusEffect(
+    useCallback(() => {
+      void refreshOrders();
+    }, [refreshOrders]),
+  );
   const order = orders.find((candidate) => candidate.id === firstParam(id));
 
   if (!order) {
