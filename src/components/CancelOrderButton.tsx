@@ -59,10 +59,10 @@ export default function CancelOrderButton({ order }: { order: Order }) {
 
       <ConfirmationModal
         visible={isAsking}
-        title="Cancel this order?"
-        message="This cannot be undone."
-        cancelText="Keep Order"
-        confirmText="Cancel Order"
+        title="Cancel Order"
+        message="Are you sure you want to cancel this order? This cannot be undone."
+        cancelText="No"
+        confirmText="Yes, cancel"
         onCancel={() => setIsAsking(false)}
         onConfirm={confirmCancel}
       />

@@ -238,7 +238,7 @@ export default function BrandForm() {
 
       <ConfirmationModal
         visible={showDeleteModal}
-        title="Delete brand?"
+        title="Delete Brand"
         message="This removes the brand. A brand that still has products cannot be deleted."
         cancelText="Cancel"
         confirmText="Delete"
