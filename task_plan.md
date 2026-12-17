@@ -96,7 +96,7 @@ Goal: an admin sets products, descriptions and shoe images instead of them being
 - [x] A4. (done 2026-12-15, one commit per screen; `src/data/products.ts` deleted) App: read products from Supabase instead of the code (Home, Shop, Brand, Search, Product, Bag, Wishlist, Checkout), with loading and error states like the other contexts. Shoe images come from Storage URLs instead of `require`; order items keep only `product_id` and the picture is looked up again. This is the biggest step.
 - [x] A5. (done 2026-12-15; picture upload only tested by reading the code, the web test cannot open the file picker) Admin screens, products: list, add, edit, hide or delete (name, brand, price, description, colors, sizes, images).
 - [x] A6. (done 2026-12-15) Admin screens, orders: list all orders and change their status (placed, processing, shipping, delivered, cancelled), so the status timeline on Order Details becomes real. Needs an SQL policy so admins can read all orders and update their status.
-- [ ] A8. (asked 2026-12-17) Customer "Cancel Order" button on Order Details, only while the order is still "Placed". Needs a Supabase rule (show the SQL first).
+- [x] A8. (done 2026-12-17) (asked 2026-12-17) Customer "Cancel Order" button on Order Details, only while the order is still "Placed". Needs a Supabase rule (show the SQL first).
 - [x] A7. (done 2026-12-17) Test with two accounts (admin and normal): a normal user must not see the panel and must be refused by the database if they try to write products.
 
 - [x] A5b. (2026-12-15) Brands in a table: `supabase/brands.sql` applied, `BrandsContext`, admin Brands list and form. Done: logos uploaded, built-in files deleted.
