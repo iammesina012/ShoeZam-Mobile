@@ -245,19 +245,38 @@ export const orderStyles = StyleSheet.create({
     fontSize: 15,
     fontWeight: "600",
   },
-  customer: {
+  heading: {
     flex: 1,
+    gap: 2,
+  },
+  detail: {
+    color: COLORS.secondary,
+    fontSize: 13,
+  },
+  items: {
+    gap: 2,
+  },
+  item: {
     flexDirection: "row",
   },
-  customerName: {
+  itemName: {
     flexShrink: 1,
     color: COLORS.secondary,
     fontSize: 13,
   },
-  orderDate: {
+  quantity: {
     flexShrink: 0,
-    color: COLORS.secondary,
+    color: COLORS.primary,
     fontSize: 13,
+  },
+  divider: {
+    height: 1,
+    backgroundColor: COLORS.divider,
+  },
+  customerName: {
+    flex: 1,
+    color: COLORS.primary,
+    fontSize: 14,
   },
   badge: {
     paddingHorizontal: 10,

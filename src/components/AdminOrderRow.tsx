@@ -19,7 +19,10 @@ export default function AdminOrderRow({ order }: { order: Order }) {
       }
     >
       <View style={orderStyles.cardLine}>
-        <Text style={orderStyles.orderNumber}>Order #{order.id}</Text>
+        <View style={orderStyles.heading}>
+          <Text style={orderStyles.orderNumber}>Order #{order.id}</Text>
+          <Text style={orderStyles.detail}>{formatOrderDate(order.date)}</Text>
+        </View>
         <View
           style={[
             orderStyles.badge,
@@ -32,14 +35,27 @@ export default function AdminOrderRow({ order }: { order: Order }) {
         </View>
       </View>
 
+      <View style={orderStyles.items}>
+        {order.items.map((item) => (
+          // a long shoe name is cut off, the quantity next to it always shows.
+          <View
+            key={`${item.productId}-${item.color}-${item.size}`}
+            style={orderStyles.item}
+          >
+            <Text numberOfLines={1} style={orderStyles.itemName}>
+              {item.productName}
+            </Text>
+            <Text style={orderStyles.quantity}> x{item.quantity}</Text>
+          </View>
+        ))}
+      </View>
+
+      <View style={orderStyles.divider} />
+
       <View style={orderStyles.cardLine}>
-        {/* a long name is cut off, the date next to it always shows. */}
-        <View style={orderStyles.customer}>
-          <Text numberOfLines={1} style={orderStyles.customerName}>
-            {order.shippingAddress?.fullName ?? "Unknown customer"}
-          </Text>
-          <Text style={orderStyles.orderDate}> · {formatOrderDate(order.date)}</Text>
-        </View>
+        <Text numberOfLines={1} style={orderStyles.customerName}>
+          {order.shippingAddress?.fullName ?? "Unknown customer"}
+        </Text>
         <Text style={orderStyles.total}>{formatCurrency(order.total)}</Text>
       </View>
     </Pressable>
