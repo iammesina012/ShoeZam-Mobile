@@ -72,7 +72,7 @@ export default function AdminOrder() {
 
       <ScrollView contentContainerStyle={formStyles.content}>
         <View style={orderStyles.section}>
-          <Text style={orderStyles.sectionTitle}>Status</Text>
+          <Text style={orderStyles.sectionTitle}>Order Status</Text>
           <View style={orderStyles.statusOptions}>
             {ORDER_STATUSES.map((value) => {
               const isSelected = value === chosen;
@@ -124,7 +124,7 @@ export default function AdminOrder() {
         </View>
 
         <View style={orderStyles.section}>
-          <Text style={orderStyles.sectionTitle}>Customer</Text>
+          <Text style={orderStyles.sectionTitle}>Customer Information</Text>
           <View style={orderStyles.infoCard}>
             {order.shippingAddress ? (
               <>
@@ -146,7 +146,7 @@ export default function AdminOrder() {
         </View>
 
         <View style={orderStyles.section}>
-          <Text style={orderStyles.sectionTitle}>Products</Text>
+          <Text style={orderStyles.sectionTitle}>Products Ordered</Text>
           {order.items.map((item) => (
             <View
               key={`${item.productId}-${item.color}-${item.size}`}
@@ -182,7 +182,7 @@ export default function AdminOrder() {
         </View>
 
         <View style={orderStyles.section}>
-          <Text style={orderStyles.sectionTitle}>Order</Text>
+          <Text style={orderStyles.sectionTitle}>Order Summary</Text>
           <View style={orderStyles.infoCard}>
             <View style={orderStyles.cardLine}>
               <Text style={orderStyles.infoText}>Date placed</Text>
