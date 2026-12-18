@@ -22,6 +22,8 @@ type AuthStatus = "loading" | "ready" | "error";
 
 type AuthContextValue = {
   session: Session | null;
+  // false for someone who signs in only with Google: they have no password to change.
+  hasPassword: boolean;
   status: AuthStatus;
   initializationError: string | null;
   canRetryInitialization: boolean;
@@ -323,10 +325,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [completeGoogleSignIn],
   );
 
+  // an email identity means the account has a password. A person who signed up with Google
+  // and later set one with "Forgot password" gets an email identity too.
+  const user = session?.user;
+  const hasPassword = user?.identities
+    ? user.identities.some((identity) => identity.provider === "email")
+    : user?.app_metadata?.provider === "email";
+
   return (
     <AuthContext.Provider
       value={{
         session,
+        hasPassword,
         status,
         initializationError,
         canRetryInitialization: supabaseClient !== null,

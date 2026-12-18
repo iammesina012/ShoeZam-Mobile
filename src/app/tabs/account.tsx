@@ -20,7 +20,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function Account() {
-  const { session, signOut } = useAuth();
+  const { session, signOut, hasPassword } = useAuth();
   const { profile, isAdmin } = useProfile();
   const authFullName = session?.user.user_metadata.full_name;
   const accountName =
@@ -106,11 +106,14 @@ export default function Account() {
             onPress={() => router.push("/profile")}
           />
 
-          <MenuItem
-            icon="lock-closed-outline"
-            label="Change Password"
-            onPress={() => router.push("/change-password")}
-          />
+          {/* a Google account has no password here to change. */}
+          {hasPassword ? (
+            <MenuItem
+              icon="lock-closed-outline"
+              label="Change Password"
+              onPress={() => router.push("/change-password")}
+            />
+          ) : null}
 
           <MenuItem
             icon="location-outline"

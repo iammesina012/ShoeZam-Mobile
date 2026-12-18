@@ -7,7 +7,7 @@ import {
   WRONG_CURRENT_PASSWORD_ERROR,
 } from "@/utils/authErrors";
 import { MIN_PASSWORD_LENGTH } from "@/utils/validation";
-import { router } from "expo-router";
+import { Redirect, router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import {
@@ -21,7 +21,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function ChangePassword() {
-  const { changePassword } = useAuth();
+  const { changePassword, hasPassword } = useAuth();
   const [currentPassword, setCurrentPassword] = useState("");
   const [currentPasswordError, setCurrentPasswordError] = useState<string | null>(null);
   const [password, setPassword] = useState("");
@@ -81,6 +81,9 @@ export default function ChangePassword() {
       setIsSubmitting(false);
     }
   }
+
+  // someone who signs in only with Google has no password to change.
+  if (!hasPassword) return <Redirect href="/tabs/account" />;
 
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={styles.screen}>
