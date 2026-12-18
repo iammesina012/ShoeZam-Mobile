@@ -136,8 +136,10 @@ export default function ForgotPassword() {
 
             {isGoogleOnly ? (
               <View accessibilityRole="alert" style={styles.sentBox}>
-                <Text style={styles.sentTitle}>This account uses Google Sign-In</Text>
-                <Text style={styles.submitNotice}>
+                <Text style={[styles.sentTitle, { textAlign: "center" }]}>
+                  This account uses Google Sign-In
+                </Text>
+                <Text style={[styles.submitNotice, { textAlign: "center" }]}>
                   Please sign in with Google instead.
                 </Text>
                 <View style={{ marginTop: 10 }}>
