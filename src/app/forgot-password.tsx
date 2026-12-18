@@ -139,6 +139,13 @@ export default function ForgotPassword() {
                 <Text style={styles.submitNotice}>
                   Please return to the login page and click &apos;Continue with Google&apos;.
                 </Text>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => router.replace("/login")}
+                  style={[styles.submitButton, { marginTop: 10 }]}
+                >
+                  <Text style={styles.submitButtonText}>Continue to Login</Text>
+                </Pressable>
               </View>
             ) : null}
 
