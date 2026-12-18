@@ -1,12 +1,12 @@
 import AuthField from "@/components/AuthField";
 import { useAuth } from "@/context/AuthContext";
+import { useWishlist } from "@/context/WishlistContext";
 import { styles } from "@/styles/auth.styles";
 import { getFriendlyAuthError } from "@/utils/authErrors";
 import { MIN_PASSWORD_LENGTH } from "@/utils/validation";
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import {
-  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -23,6 +23,8 @@ import {
 export default function ResetPassword() {
   const insets = useSafeAreaInsets();
   const { updatePassword, signOut } = useAuth();
+  // the bottom message is shared by the whole app (it lives in the root layout).
+  const { showWishlistToast } = useWishlist();
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showValidationErrors, setShowValidationErrors] = useState(false);
@@ -47,7 +49,7 @@ export default function ResetPassword() {
     try {
       // Once the password is saved, the app moves on to the home screen.
       await updatePassword(password);
-      Alert.alert("Password updated", "You can now use your new password.");
+      showWishlistToast("Password updated. You can now use your new password.");
     } catch (error) {
       setAuthError(
         getFriendlyAuthError(

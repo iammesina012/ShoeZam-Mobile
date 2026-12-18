@@ -1,9 +1,9 @@
+import { useWishlist } from "@/context/WishlistContext";
 import { COLORS } from "@/theme/colors";
 import type { HeaderProps } from "@/types";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import {
-  Alert,
   Image,
   StyleSheet,
   Text,
@@ -23,6 +23,9 @@ export default function Header({
   onBackPress,
   backgroundColor = "transparent",
 }: HeaderProps) {
+  // the bottom message is shared by the whole app (it lives in the root layout).
+  const { showWishlistToast } = useWishlist();
+
   return (
     <View style={[styles.header, { backgroundColor }]}>
       {/* use the screen's custom destination when it provides one. */}
@@ -71,9 +74,7 @@ export default function Header({
           accessibilityLabel="Notifications"
           accessibilityRole="button"
           style={styles.headerButton}
-          onPress={() =>
-            Alert.alert("Notifications", "Notifications are coming soon.")
-          }
+          onPress={() => showWishlistToast("Notifications are coming soon.")}
         >
           <Ionicons
             name="notifications-outline"
