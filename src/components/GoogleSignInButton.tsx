@@ -11,12 +11,15 @@ type GoogleSignInButtonProps = {
   mode: GoogleMode;
   // called with a message when sign-in fails, or null when a new attempt starts.
   onError: (message: string | null) => void;
+  // the "or" line above the button. Off where the button stands alone.
+  showDivider?: boolean;
 };
 
 // An "or" divider and a "Continue with Google" button, shared by Login and Register.
 export default function GoogleSignInButton({
   mode,
   onError,
+  showDivider = true,
 }: GoogleSignInButtonProps) {
   const { signInWithGoogle } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
@@ -42,11 +45,13 @@ export default function GoogleSignInButton({
 
   return (
     <>
-      <View style={styles.divider}>
-        <View style={styles.dividerLine} />
-        <Text style={styles.dividerText}>or</Text>
-        <View style={styles.dividerLine} />
-      </View>
+      {showDivider ? (
+        <View style={styles.divider}>
+          <View style={styles.dividerLine} />
+          <Text style={styles.dividerText}>or</Text>
+          <View style={styles.dividerLine} />
+        </View>
+      ) : null}
 
       <Pressable
         accessibilityRole="button"

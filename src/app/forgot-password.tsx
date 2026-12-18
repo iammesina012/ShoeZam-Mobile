@@ -1,4 +1,5 @@
 import AuthField from "@/components/AuthField";
+import GoogleSignInButton from "@/components/GoogleSignInButton";
 import { useAuth } from "@/context/AuthContext";
 import { useCooldown } from "@/hooks/useCooldown";
 import { styles } from "@/styles/auth.styles";
@@ -137,15 +138,15 @@ export default function ForgotPassword() {
               <View accessibilityRole="alert" style={styles.sentBox}>
                 <Text style={styles.sentTitle}>This account uses Google Sign-In</Text>
                 <Text style={styles.submitNotice}>
-                  Please return to the login page and click &apos;Continue with Google&apos;.
+                  Please sign in with Google instead.
                 </Text>
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => router.replace("/login")}
-                  style={[styles.submitButton, { marginTop: 10 }]}
-                >
-                  <Text style={styles.submitButtonText}>Continue to Login</Text>
-                </Pressable>
+                <View style={{ marginTop: 10 }}>
+                  <GoogleSignInButton
+                    mode="login"
+                    onError={setAuthError}
+                    showDivider={false}
+                  />
+                </View>
               </View>
             ) : null}
 
