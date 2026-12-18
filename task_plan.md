@@ -78,7 +78,9 @@ Rules for every code step: one change, then `npx tsc --noEmit` and `npx expo lin
 - [x] Profile picture is saved in Supabase Storage (bucket `avatars`) so it follows the account to other devices.
 - [ ] Real product descriptions (still placeholder text). The admin can now edit them in Admin Panel > Products, so this is data entry, not code.
 - [x] Remove unused dependencies (peer dependencies verified first).
-- [ ] Tests (decided on 2026-12-14 to skip for now). Options when wanted: unit tests for the helpers in src/utils (price, bag total, filters, card masking, error messages) and/or a few Playwright flows (login, checkout) against a test Supabase account.
+- [ ] Dark Mode and Notifications (the user wants to do these next, planned for 2026-12-19). Today they are marked "Coming soon"; the bell shows the on-screen message.
+- [ ] Hosted web version (asked 2026-12-18, NOT now, after the app is finished). The web build works: `npx expo export --platform web` makes `dist/` (8.7 MB, only the publishable key inside). Plan: `eas login`, `eas deploy` (free Expo hosting, gives a `something.expo.app` link), add that link to Supabase Authentication > URL Configuration (and Google Cloud if Google sign-in fails there). Catch found: on a plain static host `/product/<id>` and `/brand/<id>` give "not found" unless the host sends them to `product/[id].html` and `brand/[id].html` (Vercel needs a rewrite; Expo hosting should handle it, untested). Also check how it looks on a wide desktop screen first. Link goes in the README and job applications.
+- [ ] Tests (asked again 2026-12-18, wanted today). The plan is a few unit tests for the helpers in src/utils (see below). Options when wanted: unit tests for the helpers in src/utils (price, bag total, filters, card masking, error messages) and/or a few Playwright flows (login, checkout) against a test Supabase account.
 
 ### Admin panel (planned 2026-12-15, not started)
 Goal: an admin sets products, descriptions and shoe images instead of them being hard-coded. Kept simple on purpose.
