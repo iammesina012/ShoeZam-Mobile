@@ -25,11 +25,12 @@ const RESEND_SECONDS = 60;
 
 export default function ForgotPassword() {
   const insets = useSafeAreaInsets();
-  const { sendPasswordReset } = useAuth();
+  const { sendPasswordReset, isGoogleOnlyEmail } = useAuth();
   const [email, setEmail] = useState("");
   const [showValidationErrors, setShowValidationErrors] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [hasSent, setHasSent] = useState(false);
+  const [isGoogleOnly, setIsGoogleOnly] = useState(false);
   const { secondsLeft: cooldown, start: startCooldown } = useCooldown();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -49,12 +50,19 @@ export default function ForgotPassword() {
     setShowValidationErrors(true);
     setAuthError(null);
     setHasSent(false);
+    setIsGoogleOnly(false);
 
     if (!EMAIL_PATTERN.test(email.trim())) return;
 
     setIsSubmitting(true);
 
     try {
+      // a Google account has no password to reset, so no email is sent.
+      if (await isGoogleOnlyEmail(email.trim())) {
+        setIsGoogleOnly(true);
+        return;
+      }
+
       await sendPasswordReset(email.trim());
       setHasSent(true);
       startCooldown(RESEND_SECONDS);
@@ -121,6 +129,15 @@ export default function ForgotPassword() {
                   If an account exists for this email, we sent a link to reset
                   your password. Open it in the same browser or app where you
                   asked for it, and use only the newest email.
+                </Text>
+              </View>
+            ) : null}
+
+            {isGoogleOnly ? (
+              <View accessibilityRole="alert" style={styles.sentBox}>
+                <Text style={styles.sentTitle}>This account uses Google Sign-In</Text>
+                <Text style={styles.submitNotice}>
+                  Please return to the login page and click &apos;Continue with Google&apos;.
                 </Text>
               </View>
             ) : null}

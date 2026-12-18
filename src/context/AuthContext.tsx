@@ -36,6 +36,9 @@ type AuthContextValue = {
   ) => Promise<boolean>;
   signOut: () => Promise<void>;
   sendPasswordReset: (email: string) => Promise<void>;
+  // true if the email belongs to an account that signs in only with Google. If the check
+  // cannot be made, it answers false, so the normal reset still works.
+  isGoogleOnlyEmail: (email: string) => Promise<boolean>;
   resendConfirmation: (email: string) => Promise<void>;
   // true after the user opens a reset link, until they choose a new password.
   isPasswordRecovery: boolean;
@@ -196,6 +199,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (error) throw error;
   }, []);
 
+  const isGoogleOnlyEmail = useCallback(async (email: string) => {
+    const { data, error } = await getSupabaseClient().rpc("is_google_only_email", {
+      p_email: email,
+    });
+
+    if (error) {
+      console.error("Unable to check the sign-in method of the email:", error);
+      return false;
+    }
+
+    return data === true;
+  }, []);
+
   const updatePassword = useCallback(async (newPassword: string) => {
     const client = getSupabaseClient();
     const { error } = await client.auth.updateUser({ password: newPassword });
@@ -345,6 +361,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         signUp,
         signOut,
         sendPasswordReset,
+        isGoogleOnlyEmail,
         resendConfirmation,
         isPasswordRecovery,
         updatePassword,
