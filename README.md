@@ -25,6 +25,7 @@ I wanted to recreate one of my old school projects and try building it with mode
 - Register and sign in with email and password (email confirmation, Forgot Password, Change Password) or with Google
 - Profile (name and photo), saved shipping addresses, and sample saved e-wallet and card details (only a masked value is kept)
 - Help Center and Terms & Privacy screens
+- Dark Mode for the whole app, switched on in My Account and remembered on the device
 
 ### Admin Panel
 
@@ -35,7 +36,7 @@ Admin accounts get an Admin Panel on the Account screen, with a bottom bar:
 - **Brands:** add, rename, or delete brands, with a logo upload
 - **Orders:** every customer's order, with its items, address, and a status update (in the app, a cancelled order cannot be changed again)
 
-> **Project status:** This is a portfolio project, so it is not meant for real customers. Payments are simulated on purpose: checkout supports Cash on Delivery only, and the e-wallet and card screens never take real payment details. Dark mode is shown as "Coming soon". Notifications are inside the app only (no push notifications).
+> **Project status:** This is a portfolio project, so it is not meant for real customers. Payments are simulated on purpose: checkout supports Cash on Delivery only, and the e-wallet and card screens never take real payment details. Notifications are inside the app only (no push notifications).
 
 ## Tech Stack
 

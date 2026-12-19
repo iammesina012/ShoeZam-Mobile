@@ -7,7 +7,7 @@ import type { AppNotification, OrderStatus } from "@/types";
 import {
   formatOrderDate,
   formatOrderTime,
-  STATUS_STYLES,
+  getStatusStyles,
 } from "@/utils/order";
 import { formatOrderNumber } from "@/utils/orderRows";
 import { Ionicons } from "@expo/vector-icons";
@@ -41,7 +41,7 @@ const UPDATES: Record<
 const PREVIEW_COUNT = 10;
 
 export default function Notifications() {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const styles = useThemedStyles(createStyles);
   const [showAll, setShowAll] = useState(false);
   const {
@@ -106,7 +106,7 @@ export default function Notifications() {
 
           {shown.map((notification) => {
             const update = UPDATES[notification.status];
-            const badge = STATUS_STYLES[notification.status];
+            const badge = getStatusStyles(isDark)[notification.status];
             const message = `Your order ${formatOrderNumber(notification.orderDbId)} ${update.text}.`;
 
             return (

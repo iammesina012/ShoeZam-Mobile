@@ -7,7 +7,7 @@ import { createStyles as createDetailStyles } from "@/styles/order-details.style
 import type { OrderStatus } from "@/types";
 import { formatShippingAddress } from "@/utils/address";
 import { formatCurrency } from "@/utils/money";
-import { formatOrderDate, ORDER_STATUSES, STATUS_STYLES } from "@/utils/order";
+import { formatOrderDate, ORDER_STATUSES, getStatusStyles } from "@/utils/order";
 import { firstParam } from "@/utils/route";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
@@ -19,7 +19,8 @@ import ThemedStatusBar from "@/components/ThemedStatusBar";
 // One order of any customer: what was bought, where it goes, and its status, which the
 // admin can change. The customer sees the change on their order timeline.
 export default function AdminOrder() {
-  const { colors } = useTheme();
+  const { isDark } = useTheme();
+  const statusStyles = getStatusStyles(isDark);
   const detailStyles = useThemedStyles(createDetailStyles);
   const formStyles = useThemedStyles(createFormStyles);
   const orderStyles = useThemedStyles(createOrderStyles);
@@ -56,7 +57,7 @@ export default function AdminOrder() {
   const hasChange = chosen !== order.status;
   // an order only moves forward. Cancelling is possible until it is delivered.
   const currentStep = ORDER_STATUSES.indexOf(order.status);
-  const chosenName = STATUS_STYLES[chosen].label.toLowerCase();
+  const chosenName = statusStyles[chosen].label.toLowerCase();
 
   async function saveStatus() {
     if (!order || !hasChange) return;
@@ -100,10 +101,7 @@ export default function AdminOrder() {
               This order was{" "}
               <Text
                 style={{
-                  color:
-                    order.status === "cancelled"
-                      ? colors.accent
-                      : STATUS_STYLES[order.status].color,
+                  color: statusStyles[order.status].color,
                   fontWeight: "700",
                 }}
               >
@@ -139,7 +137,7 @@ export default function AdminOrder() {
                         isSelected && orderStyles.statusOptionTextSelected,
                       ]}
                     >
-                      {STATUS_STYLES[value].label}
+                      {statusStyles[value].label}
                     </Text>
                   </Pressable>
                 );

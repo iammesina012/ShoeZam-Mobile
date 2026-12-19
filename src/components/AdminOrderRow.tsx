@@ -1,15 +1,16 @@
 import { createOrderStyles } from "@/styles/admin.styles";
 import type { Order } from "@/types";
 import { formatCurrency } from "@/utils/money";
-import { formatOrderDate, STATUS_STYLES } from "@/utils/order";
+import { formatOrderDate, getStatusStyles } from "@/utils/order";
 import { router } from "expo-router";
 import { Pressable, Text, View } from "react-native";
-import { useThemedStyles } from "@/context/ThemeContext";
+import { useTheme, useThemedStyles } from "@/context/ThemeContext";
 
 // One customer order in the admin lists. Tapping it opens the order.
 export default function AdminOrderRow({ order }: { order: Order }) {
   const orderStyles = useThemedStyles(createOrderStyles);
-  const statusStyle = STATUS_STYLES[order.status];
+  const { isDark } = useTheme();
+  const statusStyle = getStatusStyles(isDark)[order.status];
 
   return (
     <Pressable
