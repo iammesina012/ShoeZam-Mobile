@@ -14,7 +14,7 @@ import { formatOrderNumber } from "@/utils/orderRows";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useFocusEffect } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useCallback, type ComponentProps } from "react";
+import { useCallback, useState, type ComponentProps } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -37,7 +37,11 @@ const UPDATES: Record<
   cancelled: { icon: "close-circle-outline", text: "was cancelled" },
 };
 
+// how many are shown before "See all" is tapped.
+const PREVIEW_COUNT = 10;
+
 export default function Notifications() {
+  const [showAll, setShowAll] = useState(false);
   const {
     notifications,
     unreadCount,
@@ -65,6 +69,10 @@ export default function Notifications() {
   }
 
   function renderContent() {
+    const shown = showAll
+      ? notifications
+      : notifications.slice(0, PREVIEW_COUNT);
+
     if (notifications.length > 0) {
       return (
         <ScrollView
@@ -94,7 +102,7 @@ export default function Notifications() {
             <Text style={styles.markAllText}>Mark all as read</Text>
           </TouchableOpacity>
 
-          {notifications.map((notification) => {
+          {shown.map((notification) => {
             const update = UPDATES[notification.status];
             const colors = STATUS_STYLES[notification.status];
             const message = `Your order ${formatOrderNumber(notification.orderDbId)} ${update.text}.`;
@@ -133,6 +141,17 @@ export default function Notifications() {
               </Pressable>
             );
           })}
+
+          {shown.length < notifications.length ? (
+            <TouchableOpacity
+              accessibilityRole="button"
+              activeOpacity={0.6}
+              onPress={() => setShowAll(true)}
+              style={styles.seeAll}
+            >
+              <Text style={styles.seeAllText}>See all</Text>
+            </TouchableOpacity>
+          ) : null}
         </ScrollView>
       );
     }

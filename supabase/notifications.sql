@@ -36,7 +36,8 @@ create policy "Users can mark their own notifications as read"
   with check ((select auth.uid()) = user_id);
 
 -- 3. The database adds the notification by itself, whoever changes the order
---    (place_order, an admin, or cancel_order).
+--    (place_order, an admin, or cancel_order). Only the 20 newest per customer are kept;
+--    older ones are deleted when a new one is added.
 create or replace function public.notify_order_status()
 returns trigger
 language plpgsql
@@ -46,6 +47,17 @@ as $$
 begin
   insert into public.notifications (user_id, order_id, status)
   values (new.user_id, new.id, new.status);
+
+  -- keep only this customer's 20 newest.
+  delete from public.notifications
+  where user_id = new.user_id
+    and id not in (
+      select id from public.notifications
+      where user_id = new.user_id
+      order by created_at desc, id desc
+      limit 20
+    );
+
   return new;
 end;
 $$;

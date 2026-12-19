@@ -59,7 +59,8 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       .select("id, order_id, status, is_read, created_at")
       .eq("user_id", userId)
       .order("created_at", { ascending: false })
-      .limit(50);
+      // the database keeps only this many, see supabase/notifications.sql.
+      .limit(20);
 
     if (error) {
       console.error("Unable to load the notifications from Supabase:", error);

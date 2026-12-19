@@ -31,6 +31,19 @@ export const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: "600",
   },
+  seeAll: {
+    alignSelf: "center",
+    paddingHorizontal: 24,
+    paddingVertical: 10,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: COLORS.accent,
+  },
+  seeAllText: {
+    color: COLORS.accent,
+    fontSize: 13,
+    fontWeight: "600",
+  },
   card: {
     flexDirection: "row",
     alignItems: "center",
