@@ -37,7 +37,7 @@ const UPDATES: Record<
   cancelled: { icon: "close-circle-outline", text: "was cancelled" },
 };
 
-// how many are shown before "See all" is tapped.
+// how many are shown until "See all" is tapped.
 const PREVIEW_COUNT = 10;
 
 export default function Notifications() {
@@ -142,14 +142,16 @@ export default function Notifications() {
             );
           })}
 
-          {shown.length < notifications.length ? (
+          {notifications.length > PREVIEW_COUNT ? (
             <TouchableOpacity
               accessibilityRole="button"
               activeOpacity={0.6}
-              onPress={() => setShowAll(true)}
+              onPress={() => setShowAll((current) => !current)}
               style={styles.seeAll}
             >
-              <Text style={styles.seeAllText}>See all</Text>
+              <Text style={styles.seeAllText}>
+                {showAll ? "See less" : "See all"}
+              </Text>
             </TouchableOpacity>
           ) : null}
         </ScrollView>
