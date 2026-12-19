@@ -14,41 +14,51 @@ type DocumentSection = {
 const DOCUMENTS: Record<"terms" | "privacy", DocumentSection[]> = {
   terms: [
     {
-      title: "Prototype app",
+      title: "Demo app",
       body:
-        "ShoeZam is currently a shopping-app prototype. Product listings, prices, and availability are for demonstration and may not represent items available for sale.",
+        "ShoeZam is a portfolio demo, not a real store. The shoes, prices, and availability are only for showing how the app works.",
+    },
+    {
+      title: "Your account",
+      body:
+        "You need an account to shop. You can sign up with your email and a password, or continue with Google. Keep your password to yourself.",
     },
     {
       title: "Orders and payments",
       body:
-        "Placing an order currently saves it to Order History on this device. It does not submit a real purchase or arrange delivery. Cash on Delivery is the only checkout payment option currently available; online payments are not processed.",
+        "Orders are saved to your account, but nothing is charged or delivered. Checkout offers Cash on Delivery only. You can cancel an order while it is still Placed. An admin can see orders and change their status.",
     },
     {
       title: "Using the app",
       body:
-        "Use ShoeZam lawfully and provide accurate information when trying its profile, address, and checkout features. Features and sample content may change as the prototype is developed.",
+        "Use ShoeZam lawfully. Because this is a demo, you do not need to enter your real address or phone number. Features and sample content may change.",
     },
   ],
   privacy: [
     {
-      title: "Information saved in the app",
+      title: "What the app saves",
       body:
-        "The app can save profile details you enter, including your name and profile photo reference. Your sign-in email is kept with your account. It can also save shipping addresses, bag and wishlist contents, order history, and your selected payment option.",
+        "Your name, sign-in email, and profile photo (if you add one). Also your shipping addresses, bag, wishlist, orders, order notifications, and saved payment methods. If you continue with Google, Google shares your name and email with the app.",
     },
     {
-      title: "Where information is stored",
+      title: "Where it is stored",
       body:
-        "In this version, app information is saved locally on your device. ShoeZam does not currently have account sign-in or cloud sync, so saved information is not synced between devices.",
+        "Your information is stored online with Supabase, so it stays with your account when you sign in on another device. Your device also keeps your sign-in, a copy of your profile, and your Dark Mode choice.",
+    },
+    {
+      title: "Who can see it",
+      body:
+        "Your bag, wishlist, saved addresses, and payment methods are only visible to your account in the app. Admins can see your orders, including the name, phone number, and shipping address on them. The developer who runs ShoeZam can access the stored data. A profile photo can be viewed by anyone who has its web address.",
     },
     {
       title: "Payment details",
       body:
-        "Payment methods are for demonstration only. When you save a payment method, the app stores the account name and a masked identifier, not the full card number or account identifier. Do not enter real payment credentials into this prototype.",
+        "Payment methods are for demonstration only. The app saves the account name and a masked identifier, not the full card or account number. Do not enter real payment details.",
     },
     {
-      title: "Prototype notice",
+      title: "Deleting your information",
       body:
-        "This notice describes the current app behavior and is not a final legal policy. Review and update it before releasing ShoeZam with real purchases, accounts, or online data services.",
+        "You can edit your saved addresses and remove saved payment methods. There is no button yet to delete an address or your whole account.",
     },
   ],
 };
@@ -109,10 +119,10 @@ export default function TermsPrivacy() {
         </View>
 
         <View style={styles.notice}>
-          <Text style={styles.noticeTitle}>Prototype information</Text>
+          <Text style={styles.noticeTitle}>Demo app</Text>
           <Text style={styles.noticeText}>
-            This summary reflects how ShoeZam works today. It is not final
-            legal copy.
+            This explains how ShoeZam works today, in simple words. It is
+            not a final legal policy.
           </Text>
         </View>
 
