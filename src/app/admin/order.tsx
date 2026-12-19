@@ -100,7 +100,16 @@ export default function AdminOrder() {
           <Text style={orderStyles.sectionTitle}>Order Status</Text>
           {isFinal ? (
             <Text style={orderStyles.infoText}>
-              This order was {order.status} and can&apos;t be changed.
+              This order was{" "}
+              <Text
+                style={{
+                  color: STATUS_STYLES[order.status].color,
+                  fontWeight: "700",
+                }}
+              >
+                {order.status}
+              </Text>{" "}
+              and can&apos;t be changed.
             </Text>
           ) : (
             <View style={orderStyles.statusOptions}>
