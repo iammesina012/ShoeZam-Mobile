@@ -1,10 +1,13 @@
 import { useWishlist } from "@/context/WishlistContext";
-import { COLORS } from "@/theme/colors";
+import { useTheme, useThemedStyles } from "@/context/ThemeContext";
+import type { Colors } from "@/theme/colors";
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, View } from "react-native";
 
 export default function WishlistToast() {
   const { toastMessage, toastIsError } = useWishlist();
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
 
   if (!toastMessage) return null;
 
@@ -13,30 +16,31 @@ export default function WishlistToast() {
       <Ionicons
         name={toastIsError ? "alert-circle" : "checkmark-circle"}
         size={20}
-        color={COLORS.background}
+        color={colors.background}
       />
       <Text style={styles.toastText}>{toastMessage}</Text>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  toast: {
-    position: "absolute",
-    bottom: 100,
-    alignSelf: "center",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    backgroundColor: COLORS.primary,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: 24,
-    zIndex: 1,
-    elevation: 4,
-  },
-  toastText: {
-    color: COLORS.background,
-    fontWeight: 600,
-  },
-});
+const createStyles = (colors: Colors) =>
+  StyleSheet.create({
+    toast: {
+      position: "absolute",
+      bottom: 100,
+      alignSelf: "center",
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      backgroundColor: colors.primary,
+      paddingHorizontal: 16,
+      paddingVertical: 12,
+      borderRadius: 24,
+      zIndex: 1,
+      elevation: 4,
+    },
+    toastText: {
+      color: colors.background,
+      fontWeight: 600,
+    },
+  });

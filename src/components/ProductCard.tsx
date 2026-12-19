@@ -1,4 +1,5 @@
-import { COLORS } from "@/theme/colors";
+import { useTheme, useThemedStyles } from "@/context/ThemeContext";
+import type { Colors } from "@/theme/colors";
 import { formatCurrency } from "@/utils/money";
 import type { ProductCardProps } from "@/types";
 import { Ionicons } from "@expo/vector-icons";
@@ -10,6 +11,8 @@ export default function ProductCard({
   onToggleWishlist,
   onPress,
 }: ProductCardProps) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   return (
     <Pressable
       accessibilityLabel={`${product.name}, ${formatCurrency(product.price)}`}
@@ -49,7 +52,7 @@ export default function ProductCard({
           <Ionicons
             name={isInWishlist ? "heart" : "heart-outline"}
             size={18}
-            color={isInWishlist ? COLORS.accent : COLORS.primary}
+            color={isInWishlist ? colors.accent : colors.primary}
           />
         </Pressable>
       </View>
@@ -57,53 +60,54 @@ export default function ProductCard({
   );
 }
 
-const styles = StyleSheet.create({
-  productCard: {
-    // keeps the image and product details together as one card.
-    width: "48%",
-    padding: 10,
-    backgroundColor: COLORS.background,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    borderRadius: 16,
-  },
-  productImageContainer: {
-    width: "100%",
-    height: 150,
-    backgroundColor: COLORS.surface,
-    borderRadius: 12,
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 12,
-  },
-  productImage: {
-    width: "100%",
-    height: "100%",
-  },
-  productName: {
-    fontSize: 14,
-    fontWeight: "bold",
-    color: COLORS.primary,
-    marginTop: 8,
-    minHeight: 38,
-  },
-  productBottomRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginTop: 4,
-  },
-  productPrice: {
-    fontSize: 16,
-    fontWeight: "bold",
-    color: COLORS.accent,
-  },
-  wishlistButton: {
-    width: 32,
-    height: 32,
-    backgroundColor: COLORS.surface,
-    borderRadius: 10,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-});
+const createStyles = (colors: Colors) =>
+  StyleSheet.create({
+    productCard: {
+      // keeps the image and product details together as one card.
+      width: "48%",
+      padding: 10,
+      backgroundColor: colors.background,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 16,
+    },
+    productImageContainer: {
+      width: "100%",
+      height: 150,
+      backgroundColor: colors.imageSurface,
+      borderRadius: 12,
+      justifyContent: "center",
+      alignItems: "center",
+      padding: 12,
+    },
+    productImage: {
+      width: "100%",
+      height: "100%",
+    },
+    productName: {
+      fontSize: 14,
+      fontWeight: "bold",
+      color: colors.primary,
+      marginTop: 8,
+      minHeight: 38,
+    },
+    productBottomRow: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      marginTop: 4,
+    },
+    productPrice: {
+      fontSize: 16,
+      fontWeight: "bold",
+      color: colors.accent,
+    },
+    wishlistButton: {
+      width: 32,
+      height: 32,
+      backgroundColor: colors.surface,
+      borderRadius: 10,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+  });

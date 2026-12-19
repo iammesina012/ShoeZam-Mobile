@@ -56,13 +56,6 @@ export const styles = StyleSheet.create({
     fontWeight: "normal",
     color: COLORS.primary,
   },
-  comingSoonRow: {
-    opacity: 0.55,
-  },
-  comingSoonText: {
-    fontSize: 12,
-    color: COLORS.secondary,
-  },
   notificationsContainer: {
     marginTop: -12,
   },

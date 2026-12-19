@@ -7,6 +7,7 @@ import { PaymentProvider } from "@/context/PaymentContext";
 import { BrandsProvider } from "@/context/BrandsContext";
 import { ProductsProvider } from "@/context/ProductsContext";
 import { ProfileProvider } from "@/context/ProfileContext";
+import { ThemeProvider } from "@/context/ThemeContext";
 import { WishlistProvider } from "@/context/WishlistContext";
 import ErrorScreen from "@/components/ErrorScreen";
 import PersistenceGate from "@/components/PersistenceGate";
@@ -19,34 +20,36 @@ import { ActivityIndicator, StyleSheet, View } from "react-native";
 
 export default function RootLayout() {
   return (
-    <AuthProvider>
-      <ProductsProvider>
-        <BrandsProvider>
-          <ProfileProvider>
-            <AddressProvider>
-              <WishlistProvider>
-                <OrderProvider>
-                  <PaymentProvider>
-                    <BagProvider>
-                      <NotificationProvider>
-                        <GestureHandlerRootView style={{ flex: 1 }}>
-                          <PersistenceGate>
-                            <>
-                              <RootNavigator />
-                              <WishlistToast />
-                            </>
-                          </PersistenceGate>
-                        </GestureHandlerRootView>
-                      </NotificationProvider>
-                    </BagProvider>
-                  </PaymentProvider>
-                </OrderProvider>
-              </WishlistProvider>
-            </AddressProvider>
-          </ProfileProvider>
-        </BrandsProvider>
-      </ProductsProvider>
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <ProductsProvider>
+          <BrandsProvider>
+            <ProfileProvider>
+              <AddressProvider>
+                <WishlistProvider>
+                  <OrderProvider>
+                    <PaymentProvider>
+                      <BagProvider>
+                        <NotificationProvider>
+                          <GestureHandlerRootView style={{ flex: 1 }}>
+                            <PersistenceGate>
+                              <>
+                                <RootNavigator />
+                                <WishlistToast />
+                              </>
+                            </PersistenceGate>
+                          </GestureHandlerRootView>
+                        </NotificationProvider>
+                      </BagProvider>
+                    </PaymentProvider>
+                  </OrderProvider>
+                </WishlistProvider>
+              </AddressProvider>
+            </ProfileProvider>
+          </BrandsProvider>
+        </ProductsProvider>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
 

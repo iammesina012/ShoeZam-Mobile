@@ -4,7 +4,8 @@ import SearchBar from "@/components/SearchBar";
 import { useBrands } from "@/context/BrandsContext";
 import { useNotifications } from "@/context/NotificationContext";
 import { useProducts } from "@/context/ProductsContext";
-import { styles } from "@/styles/home.styles";
+import { useTheme, useThemedStyles } from "@/context/ThemeContext";
+import { createStyles } from "@/styles/home.styles";
 import { router, useFocusEffect } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { Image, Pressable, ScrollView, Text, View } from "react-native";
@@ -20,6 +21,8 @@ export default function Home() {
   const { products } = useProducts();
   const { brands } = useBrands();
   const { refreshNotifications } = useNotifications();
+  const { isDark } = useTheme();
+  const styles = useThemedStyles(createStyles);
 
   // so the red dot on the bell is up to date each time Home is opened.
   useFocusEffect(
@@ -30,7 +33,7 @@ export default function Home() {
 
   return (
     <SafeAreaView style={styles.screen}>
-      <StatusBar style="dark" />
+      <StatusBar style={isDark ? "light" : "dark"} />
       {/* App Bar */}
       <Header showLogo showNotification />
 

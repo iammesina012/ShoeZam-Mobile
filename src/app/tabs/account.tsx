@@ -4,6 +4,7 @@ import MenuItem from "@/components/MenuItem";
 import ProfileAvatar from "@/components/ProfileAvatar";
 import { useAuth } from "@/context/AuthContext";
 import { useProfile } from "@/context/ProfileContext";
+import { useTheme } from "@/context/ThemeContext";
 import { styles } from "@/styles/account.styles";
 import { COLORS } from "@/theme/colors";
 import { Ionicons } from "@expo/vector-icons";
@@ -22,6 +23,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 export default function Account() {
   const { session, signOut, hasPassword } = useAuth();
   const { profile, isAdmin } = useProfile();
+  const { isDark, setDarkMode } = useTheme();
   const authFullName = session?.user.user_metadata.full_name;
   const accountName =
     profile.fullName.trim() ||
@@ -134,17 +136,13 @@ export default function Account() {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Preferences</Text>
 
-          <View
-            accessibilityLabel="Dark Mode, coming soon"
-            accessibilityState={{ disabled: true }}
-            style={[styles.darkModeRow, styles.comingSoonRow]}
-          >
+          <View style={styles.darkModeRow}>
             <Ionicons name="moon-outline" size={22} color={COLORS.primary} />
             <Text style={styles.darkModeText}>Dark Mode</Text>
-            <Text style={styles.comingSoonText}>Coming soon</Text>
             <Switch
-              disabled
-              value={false}
+              accessibilityLabel="Dark Mode"
+              value={isDark}
+              onValueChange={setDarkMode}
               trackColor={{
                 false: COLORS.borderStrong,
                 true: COLORS.accent,

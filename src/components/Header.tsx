@@ -1,5 +1,6 @@
 import { useNotifications } from "@/context/NotificationContext";
-import { COLORS } from "@/theme/colors";
+import { useTheme, useThemedStyles } from "@/context/ThemeContext";
+import type { Colors } from "@/theme/colors";
 import type { HeaderProps } from "@/types";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
@@ -24,6 +25,8 @@ export default function Header({
   backgroundColor = "transparent",
 }: HeaderProps) {
   const { unreadCount } = useNotifications();
+  const { colors, isDark } = useTheme();
+  const styles = useThemedStyles(createStyles);
 
   return (
     <View style={[styles.header, { backgroundColor }]}>
@@ -38,7 +41,7 @@ export default function Header({
           <Ionicons
             name="arrow-back-outline"
             size={backIconSize}
-            color={COLORS.primary}
+            color={colors.primary}
           />
         </TouchableOpacity>
       )}
@@ -47,7 +50,11 @@ export default function Header({
         <View style={styles.search}>{search}</View>
       ) : showLogo ? (
         <Image
-          source={require("@/assets/logo.png")}
+          source={
+            isDark
+              ? require("@/assets/logo-dark.png")
+              : require("@/assets/logo.png")
+          }
           style={styles.logo}
           resizeMode="contain"
         ></Image>
@@ -64,7 +71,7 @@ export default function Header({
           style={styles.headerButton}
           onPress={() => router.push("/tabs/bag")}
         >
-          <Ionicons name="bag-outline" size={24} color={COLORS.accent} />
+          <Ionicons name="bag-outline" size={24} color={colors.accent} />
         </TouchableOpacity>
       )}
 
@@ -82,7 +89,7 @@ export default function Header({
           <Ionicons
             name="notifications-outline"
             size={24}
-            color={COLORS.accent}
+            color={colors.accent}
           />
           {unreadCount > 0 && <View style={styles.unreadDot} />}
         </TouchableOpacity>
@@ -94,48 +101,49 @@ export default function Header({
     </View>
   );
 }
-const styles = StyleSheet.create({
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-  },
-  headerButton: {
-    // gives header icons a consistent, easy-to-tap area.
-    width: 40,
-    height: 40,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  // the red dot on the bell when there is something unread.
-  unreadDot: {
-    position: "absolute",
-    top: 8,
-    right: 8,
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    borderWidth: 2,
-    borderColor: COLORS.background,
-    backgroundColor: COLORS.accent,
-  },
-  logo: {
-    width: 150,
-    height: 32,
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: "700",
-    color: COLORS.primary,
-  },
-  centerTitle: {
-    flex: 1,
-    textAlign: "center",
-  },
-  search: {
-    flex: 1,
-    marginHorizontal: 8,
-  },
-});
+const createStyles = (colors: Colors) =>
+  StyleSheet.create({
+    header: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      paddingVertical: 10,
+      paddingHorizontal: 20,
+    },
+    headerButton: {
+      // gives header icons a consistent, easy-to-tap area.
+      width: 40,
+      height: 40,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    // the red dot on the bell when there is something unread.
+    unreadDot: {
+      position: "absolute",
+      top: 8,
+      right: 8,
+      width: 10,
+      height: 10,
+      borderRadius: 5,
+      borderWidth: 2,
+      borderColor: colors.background,
+      backgroundColor: colors.accent,
+    },
+    logo: {
+      width: 150,
+      height: 32,
+    },
+    title: {
+      fontSize: 20,
+      fontWeight: "700",
+      color: colors.primary,
+    },
+    centerTitle: {
+      flex: 1,
+      textAlign: "center",
+    },
+    search: {
+      flex: 1,
+      marginHorizontal: 8,
+    },
+  });
