@@ -74,7 +74,10 @@ export default function Home() {
             </Pressable>
           </View>
 
-          <Image source={require("@/assets/images/hero/newbalance-hero.png")} style={styles.rightImage} />
+          <Image
+            source={require("@/assets/images/hero/newbalance-hero.png")}
+            style={styles.rightImage}
+          />
         </View>
 
         {/* Shop by Brand */}
@@ -83,7 +86,11 @@ export default function Home() {
             Shop by <Text style={styles.highlightText}>Brand</Text>
           </Text>
 
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.brandScrollContainer}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.brandScrollContainer}
+          >
             {/* opens the full catalog instead of filtering to one brand. */}
             <Pressable
               style={styles.brandItem}
