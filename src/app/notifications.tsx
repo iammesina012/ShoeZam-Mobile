@@ -1,0 +1,157 @@
+import CheckoutHeader from "@/components/CheckoutHeader";
+import EmptyState from "@/components/EmptyState";
+import { useNotifications } from "@/context/NotificationContext";
+import { useOrders } from "@/context/OrderContext";
+import { styles } from "@/styles/notifications.styles";
+import { COLORS } from "@/theme/colors";
+import type { AppNotification, OrderStatus } from "@/types";
+import { formatOrderDate, STATUS_STYLES } from "@/utils/order";
+import { formatOrderNumber } from "@/utils/orderRows";
+import { Ionicons } from "@expo/vector-icons";
+import { router, useFocusEffect } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { useCallback, type ComponentProps } from "react";
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+// What happened to the order, and the icon shown beside it.
+const UPDATES: Record<
+  OrderStatus,
+  { icon: ComponentProps<typeof Ionicons>["name"]; text: string }
+> = {
+  placed: { icon: "receipt-outline", text: "was placed" },
+  processing: { icon: "time-outline", text: "is being processed" },
+  shipping: { icon: "car-outline", text: "has been shipped" },
+  delivered: { icon: "checkmark-circle-outline", text: "was delivered" },
+  cancelled: { icon: "close-circle-outline", text: "was cancelled" },
+};
+
+export default function Notifications() {
+  const {
+    notifications,
+    unreadCount,
+    loadFailed,
+    isLoading,
+    refreshNotifications,
+    markAsRead,
+  } = useNotifications();
+  const { refreshOrders } = useOrders();
+
+  // load the latest updates (and orders, so tapping one can open it).
+  useFocusEffect(
+    useCallback(() => {
+      void refreshNotifications();
+      void refreshOrders();
+    }, [refreshNotifications, refreshOrders]),
+  );
+
+  function openNotification(notification: AppNotification) {
+    if (!notification.isRead) void markAsRead([notification.id]);
+    router.push({
+      pathname: "/order-details",
+      params: { id: formatOrderNumber(notification.orderDbId) },
+    });
+  }
+
+  function renderContent() {
+    if (notifications.length > 0) {
+      return (
+        <ScrollView
+          contentContainerStyle={styles.listContent}
+          showsVerticalScrollIndicator={false}
+        >
+          {unreadCount > 0 ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() =>
+                void markAsRead(
+                  notifications
+                    .filter((item) => !item.isRead)
+                    .map((item) => item.id),
+                )
+              }
+              style={styles.markAll}
+            >
+              <Text style={styles.markAllText}>Mark all as read</Text>
+            </Pressable>
+          ) : null}
+
+          {notifications.map((notification) => {
+            const update = UPDATES[notification.status];
+            const colors = STATUS_STYLES[notification.status];
+            const message = `Your order ${formatOrderNumber(notification.orderDbId)} ${update.text}.`;
+
+            return (
+              <Pressable
+                key={notification.id}
+                accessibilityRole="button"
+                accessibilityLabel={`${notification.isRead ? "" : "Unread. "}${message}`}
+                onPress={() => openNotification(notification)}
+                style={[styles.card, !notification.isRead && styles.unreadCard]}
+              >
+                <View
+                  style={[
+                    styles.icon,
+                    { backgroundColor: colors.backgroundColor },
+                  ]}
+                >
+                  <Ionicons name={update.icon} size={22} color={colors.color} />
+                </View>
+                <View style={styles.body}>
+                  <Text
+                    style={[
+                      styles.message,
+                      !notification.isRead && styles.unreadMessage,
+                    ]}
+                  >
+                    {message}
+                  </Text>
+                  <Text style={styles.date}>
+                    {formatOrderDate(notification.date)}
+                  </Text>
+                </View>
+                {notification.isRead ? null : <View style={styles.dot} />}
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      );
+    }
+
+    if (isLoading) return <ActivityIndicator color={COLORS.accent} />;
+
+    if (loadFailed) {
+      return (
+        <EmptyState
+          icon="cloud-offline-outline"
+          title="Couldn’t load notifications"
+          message="Check your internet connection and try again."
+          actionLabel="Try Again"
+          onAction={() => void refreshNotifications()}
+        />
+      );
+    }
+
+    return (
+      <EmptyState
+        icon="notifications-outline"
+        title="No notifications yet"
+        message="Updates about your orders will appear here."
+      />
+    );
+  }
+
+  return (
+    <SafeAreaView style={styles.screen}>
+      <StatusBar style="dark" />
+      <CheckoutHeader title="Notifications" onBackPress={() => router.back()} />
+      {renderContent()}
+    </SafeAreaView>
+  );
+}

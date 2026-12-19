@@ -1,4 +1,4 @@
-import { useWishlist } from "@/context/WishlistContext";
+import { useNotifications } from "@/context/NotificationContext";
 import { COLORS } from "@/theme/colors";
 import type { HeaderProps } from "@/types";
 import { Ionicons } from "@expo/vector-icons";
@@ -23,8 +23,7 @@ export default function Header({
   onBackPress,
   backgroundColor = "transparent",
 }: HeaderProps) {
-  // the bottom message is shared by the whole app (it lives in the root layout).
-  const { showWishlistToast } = useWishlist();
+  const { unreadCount } = useNotifications();
 
   return (
     <View style={[styles.header, { backgroundColor }]}>
@@ -71,16 +70,21 @@ export default function Header({
 
       {showNotification && (
         <TouchableOpacity
-          accessibilityLabel="Notifications"
+          accessibilityLabel={
+            unreadCount > 0
+              ? `Notifications, ${unreadCount} unread`
+              : "Notifications"
+          }
           accessibilityRole="button"
           style={styles.headerButton}
-          onPress={() => showWishlistToast("Notifications are coming soon.")}
+          onPress={() => router.push("/notifications")}
         >
           <Ionicons
             name="notifications-outline"
             size={24}
             color={COLORS.accent}
           />
+          {unreadCount > 0 && <View style={styles.unreadDot} />}
         </TouchableOpacity>
       )}
 
@@ -104,6 +108,18 @@ const styles = StyleSheet.create({
     height: 40,
     alignItems: "center",
     justifyContent: "center",
+  },
+  // the red dot on the bell when there is something unread.
+  unreadDot: {
+    position: "absolute",
+    top: 8,
+    right: 8,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    borderWidth: 2,
+    borderColor: COLORS.background,
+    backgroundColor: COLORS.accent,
   },
   logo: {
     width: 150,

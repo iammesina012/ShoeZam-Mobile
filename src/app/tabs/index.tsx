@@ -2,13 +2,14 @@ import Header from "@/components/Header";
 import ProductGrid from "@/components/ProductGrid";
 import SearchBar from "@/components/SearchBar";
 import { useBrands } from "@/context/BrandsContext";
+import { useNotifications } from "@/context/NotificationContext";
 import { useProducts } from "@/context/ProductsContext";
 import { styles } from "@/styles/home.styles";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { Image, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
 // the New Balance 574 shown in the big banner (its id in the Supabase products table).
 const FEATURED_PRODUCT_ID = "e8d37ba4-e872-4ca1-a506-3d73a354e0ba";
@@ -18,6 +19,14 @@ export default function Home() {
   const [searchQuery, setSearchQuery] = useState("");
   const { products } = useProducts();
   const { brands } = useBrands();
+  const { refreshNotifications } = useNotifications();
+
+  // so the red dot on the bell is up to date each time Home is opened.
+  useFocusEffect(
+    useCallback(() => {
+      void refreshNotifications();
+    }, [refreshNotifications]),
+  );
 
   return (
     <SafeAreaView style={styles.screen}>

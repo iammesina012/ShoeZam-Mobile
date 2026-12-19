@@ -155,9 +155,9 @@ export default function Account() {
 
           <View style={styles.notificationsContainer}>
             <MenuItem
-              comingSoon
               icon="notifications-outline"
               label="Notifications"
+              onPress={() => router.push("/notifications")}
             />
           </View>
         </View>

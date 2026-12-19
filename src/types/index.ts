@@ -9,3 +9,4 @@ export * from "./order";
 export * from "./address";
 export * from "./payment";
 export * from "./profile";
+export * from "./notification";

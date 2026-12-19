@@ -18,6 +18,7 @@ I wanted to recreate one of my old school projects and try building it with mode
 - Check out with a saved shipping address and Cash on Delivery
 - Order History and Order Details with a status timeline, from Placed to Delivered
 - Cancel an order while it is still Placed
+- Order update notifications on the bell, with a red dot for unread ones
 
 ### Account
 
@@ -34,7 +35,7 @@ Admin accounts get an Admin Panel on the Account screen, with a bottom bar:
 - **Brands:** add, rename, or delete brands, with a logo upload
 - **Orders:** every customer's order, with its items, address, and a status update (in the app, a cancelled order cannot be changed again)
 
-> **Project status:** This is a portfolio project, so it is not meant for real customers. Payments are simulated on purpose: checkout supports Cash on Delivery only, and the e-wallet and card screens never take real payment details. Dark mode and notifications are shown as "Coming soon".
+> **Project status:** This is a portfolio project, so it is not meant for real customers. Payments are simulated on purpose: checkout supports Cash on Delivery only, and the e-wallet and card screens never take real payment details. Dark mode is shown as "Coming soon". Notifications are inside the app only (no push notifications).
 
 ## Tech Stack
 
@@ -47,7 +48,7 @@ Admin accounts get an Admin Panel on the Account screen, with a bottom bar:
 
 Every Supabase table has row-level security, so the app only ever receives the rows the signed-in person is allowed to see, whatever the app code asks for.
 
-- Customers can read and change only their own profile, addresses, wishlist, bag, saved payment methods, and orders.
+- Customers can read and change only their own profile, addresses, wishlist, bag, saved payment methods, orders, and notifications.
 - Orders are created by a database function (`place_order`) that works out the total itself, so a customer cannot send their own price. A customer can only cancel their own order, and only while it is still Placed (`cancel_order`).
 - The Admin Panel is a convenience for the screen. The database itself refuses admin actions from anyone who is not an admin, and nobody can give themselves the admin role from the app.
 - Hidden products are never sent to customers.
@@ -80,7 +81,7 @@ Check the code with `npx expo lint` and `npx tsc --noEmit`.
 3. Copy `.env.example` to `.env.local` and add the project URL and publishable key from the Supabase project settings. Use the `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_KEY` variable names. Restart Expo after changing them.
 4. Run the files in `supabase/` once each, in this order, in the Supabase SQL Editor (each is safe to run twice):
 
-   `profiles`, `registered`, `avatars`, `addresses`, `wishlist`, `payment_methods`, `admin_role`, `products`, `brands`, `orders`, `order_shipping`, `bag`, `admin_orders`, `cancel_order`, `google_only_email`, `close_internal_functions`
+   `profiles`, `registered`, `avatars`, `addresses`, `wishlist`, `payment_methods`, `admin_role`, `products`, `brands`, `orders`, `order_shipping`, `bag`, `admin_orders`, `cancel_order`, `google_only_email`, `close_internal_functions`, `notifications`
 
    `product_ids.sql` was a one-time cleanup of my own data and is not needed for a new project.
 5. Make your own account an admin with the commented statement at the end of `admin_role.sql` (replace the email with yours).

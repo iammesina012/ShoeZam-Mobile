@@ -1,6 +1,7 @@
 import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { AddressProvider } from "@/context/AddressContext";
 import { BagProvider } from "@/context/BagContext";
+import { NotificationProvider } from "@/context/NotificationContext";
 import { OrderProvider } from "@/context/OrderContext";
 import { PaymentProvider } from "@/context/PaymentContext";
 import { BrandsProvider } from "@/context/BrandsContext";
@@ -27,14 +28,16 @@ export default function RootLayout() {
                 <OrderProvider>
                   <PaymentProvider>
                     <BagProvider>
-                      <GestureHandlerRootView style={{ flex: 1 }}>
-                        <PersistenceGate>
-                          <>
-                            <RootNavigator />
-                            <WishlistToast />
-                          </>
-                        </PersistenceGate>
-                      </GestureHandlerRootView>
+                      <NotificationProvider>
+                        <GestureHandlerRootView style={{ flex: 1 }}>
+                          <PersistenceGate>
+                            <>
+                              <RootNavigator />
+                              <WishlistToast />
+                            </>
+                          </PersistenceGate>
+                        </GestureHandlerRootView>
+                      </NotificationProvider>
                     </BagProvider>
                   </PaymentProvider>
                 </OrderProvider>
@@ -117,6 +120,7 @@ function RootNavigator() {
         <Stack.Screen name="payment-method-form" />
         <Stack.Screen name="order-history" />
         <Stack.Screen name="order-details" />
+        <Stack.Screen name="notifications" />
         <Stack.Screen name="order-confirmation" />
         <Stack.Screen name="profile" />
         <Stack.Screen name="change-password" />
