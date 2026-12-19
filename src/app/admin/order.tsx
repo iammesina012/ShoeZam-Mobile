@@ -23,10 +23,7 @@ export default function AdminOrder() {
   const order = orders.find((item) => item.dbId === firstParam(params.id));
   const [selected, setSelected] = useState<OrderStatus | null>(null);
   const [isSaving, setIsSaving] = useState(false);
-  // the status being asked about before it is saved.
-  const [confirming, setConfirming] = useState<"cancelled" | "delivered" | null>(
-    null,
-  );
+  const [isConfirming, setIsConfirming] = useState(false);
   const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(
     null,
   );
@@ -51,20 +48,14 @@ export default function AdminOrder() {
     order.status === "delivered" || order.status === "cancelled";
   const chosen = selected ?? order.status;
   const hasChange = chosen !== order.status;
-
-  // these two cannot be undone, so they are asked about first.
-  function onUpdatePress() {
-    if (chosen === "cancelled" || chosen === "delivered") {
-      setConfirming(chosen);
-    } else {
-      void saveStatus();
-    }
-  }
+  // an order only moves forward. Cancelling is possible until it is delivered.
+  const currentStep = ORDER_STATUSES.indexOf(order.status);
+  const chosenName = STATUS_STYLES[chosen].label.toLowerCase();
 
   async function saveStatus() {
     if (!order || !hasChange) return;
 
-    setConfirming(null);
+    setIsConfirming(false);
     setMessage(null);
     setIsSaving(true);
 
@@ -115,15 +106,21 @@ export default function AdminOrder() {
             <View style={orderStyles.statusOptions}>
               {ORDER_STATUSES.map((value) => {
                 const isSelected = value === chosen;
+                const isPast = ORDER_STATUSES.indexOf(value) < currentStep;
 
                 return (
                   <Pressable
                     key={value}
                     accessibilityRole="radio"
-                    accessibilityState={{ selected: isSelected }}
+                    accessibilityState={{
+                      selected: isSelected,
+                      disabled: isPast,
+                    }}
+                    disabled={isPast}
                     style={[
                       orderStyles.statusOption,
                       isSelected && orderStyles.statusOptionSelected,
+                      isPast && formStyles.disabled,
                     ]}
                     onPress={() => setSelected(value)}
                   >
@@ -156,7 +153,7 @@ export default function AdminOrder() {
                 formStyles.saveButton,
                 (!hasChange || isSaving) && formStyles.disabled,
               ]}
-              onPress={onUpdatePress}
+              onPress={() => setIsConfirming(true)}
             >
               <Text style={formStyles.saveButtonText}>
                 {isSaving ? "Saving..." : "Update Status"}
@@ -246,16 +243,16 @@ export default function AdminOrder() {
       </ScrollView>
 
       <ConfirmationModal
-        visible={confirming !== null}
-        title={confirming === "delivered" ? "Mark as Delivered" : "Cancel Order"}
+        visible={isConfirming}
+        title={chosen === "cancelled" ? "Cancel Order" : "Update Status"}
         message={
-          confirming === "delivered"
-            ? "Are you sure you want to mark this order as delivered? This cannot be undone."
-            : "Are you sure you want to cancel this order? This cannot be undone."
+          chosen === "cancelled"
+            ? "Are you sure you want to cancel this order? This cannot be undone."
+            : `Are you sure you want to mark this order as ${chosenName}? This cannot be undone.`
         }
         cancelText="No"
-        confirmText={confirming === "delivered" ? "Yes, delivered" : "Yes, cancel"}
-        onCancel={() => setConfirming(null)}
+        confirmText={chosen === "cancelled" ? "Yes, cancel" : "Yes, update"}
+        onCancel={() => setIsConfirming(false)}
         onConfirm={saveStatus}
       />
     </SafeAreaView>
