@@ -5,7 +5,11 @@ import { useOrders } from "@/context/OrderContext";
 import { styles } from "@/styles/notifications.styles";
 import { COLORS } from "@/theme/colors";
 import type { AppNotification, OrderStatus } from "@/types";
-import { formatOrderDate, STATUS_STYLES } from "@/utils/order";
+import {
+  formatOrderDate,
+  formatOrderTime,
+  STATUS_STYLES,
+} from "@/utils/order";
 import { formatOrderNumber } from "@/utils/orderRows";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useFocusEffect } from "expo-router";
@@ -16,6 +20,7 @@ import {
   Pressable,
   ScrollView,
   Text,
+  TouchableOpacity,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -66,21 +71,28 @@ export default function Notifications() {
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
         >
-          {unreadCount > 0 ? (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() =>
-                void markAsRead(
-                  notifications
-                    .filter((item) => !item.isRead)
-                    .map((item) => item.id),
-                )
-              }
-              style={styles.markAll}
-            >
-              <Text style={styles.markAllText}>Mark all as read</Text>
-            </Pressable>
-          ) : null}
+          {/* stays on the screen (faded) when everything is read, so the tap visibly did something. */}
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityState={{ disabled: unreadCount === 0 }}
+            activeOpacity={0.6}
+            disabled={unreadCount === 0}
+            onPress={() =>
+              void markAsRead(
+                notifications
+                  .filter((item) => !item.isRead)
+                  .map((item) => item.id),
+              )
+            }
+            style={[styles.markAll, unreadCount === 0 && styles.markAllDisabled]}
+          >
+            <Ionicons
+              name="checkmark-done-outline"
+              size={16}
+              color={COLORS.accent}
+            />
+            <Text style={styles.markAllText}>Mark all as read</Text>
+          </TouchableOpacity>
 
           {notifications.map((notification) => {
             const update = UPDATES[notification.status];
@@ -113,7 +125,8 @@ export default function Notifications() {
                     {message}
                   </Text>
                   <Text style={styles.date}>
-                    {formatOrderDate(notification.date)}
+                    {formatOrderDate(notification.date)} ·{" "}
+                    {formatOrderTime(notification.date)}
                   </Text>
                 </View>
                 {notification.isRead ? null : <View style={styles.dot} />}

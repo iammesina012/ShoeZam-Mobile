@@ -14,7 +14,17 @@ export const styles = StyleSheet.create({
   },
   markAll: {
     alignSelf: "flex-end",
-    paddingVertical: 4,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: COLORS.accent,
+  },
+  markAllDisabled: {
+    opacity: 0.4,
   },
   markAllText: {
     color: COLORS.accent,

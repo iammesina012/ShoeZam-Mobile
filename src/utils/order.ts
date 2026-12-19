@@ -48,3 +48,12 @@ export function formatOrderDate(date: string) {
     })
     .replace(" ", ". ");
 }
+
+// "3:05 PM" style time.
+export function formatOrderTime(date: string) {
+  return new Date(date).toLocaleTimeString("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  });
+}
