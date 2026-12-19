@@ -23,7 +23,10 @@ export default function AdminOrder() {
   const order = orders.find((item) => item.dbId === firstParam(params.id));
   const [selected, setSelected] = useState<OrderStatus | null>(null);
   const [isSaving, setIsSaving] = useState(false);
-  const [showCancelModal, setShowCancelModal] = useState(false);
+  // the status being asked about before it is saved.
+  const [confirming, setConfirming] = useState<"cancelled" | "delivered" | null>(
+    null,
+  );
   const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(
     null,
   );
@@ -43,15 +46,16 @@ export default function AdminOrder() {
     );
   }
 
-  // a cancelled order stays cancelled.
-  const isCancelled = order.status === "cancelled";
+  // a delivered or cancelled order is finished: its status stays.
+  const isFinal =
+    order.status === "delivered" || order.status === "cancelled";
   const chosen = selected ?? order.status;
   const hasChange = chosen !== order.status;
 
-  // cancelling cannot be undone, so it is asked about first.
+  // these two cannot be undone, so they are asked about first.
   function onUpdatePress() {
-    if (chosen === "cancelled") {
-      setShowCancelModal(true);
+    if (chosen === "cancelled" || chosen === "delivered") {
+      setConfirming(chosen);
     } else {
       void saveStatus();
     }
@@ -60,7 +64,7 @@ export default function AdminOrder() {
   async function saveStatus() {
     if (!order || !hasChange) return;
 
-    setShowCancelModal(false);
+    setConfirming(null);
     setMessage(null);
     setIsSaving(true);
 
@@ -94,9 +98,9 @@ export default function AdminOrder() {
       <ScrollView contentContainerStyle={formStyles.content}>
         <View style={orderStyles.section}>
           <Text style={orderStyles.sectionTitle}>Order Status</Text>
-          {isCancelled ? (
+          {isFinal ? (
             <Text style={orderStyles.infoText}>
-              This order was cancelled and can&apos;t be changed.
+              This order was {order.status} and can&apos;t be changed.
             </Text>
           ) : (
             <View style={orderStyles.statusOptions}>
@@ -135,7 +139,7 @@ export default function AdminOrder() {
               {message.text}
             </Text>
           ) : null}
-          {isCancelled ? null : (
+          {isFinal ? null : (
             <Pressable
               accessibilityRole="button"
               disabled={!hasChange || isSaving}
@@ -233,12 +237,16 @@ export default function AdminOrder() {
       </ScrollView>
 
       <ConfirmationModal
-        visible={showCancelModal}
-        title="Cancel Order"
-        message="Are you sure you want to cancel this order? This cannot be undone."
+        visible={confirming !== null}
+        title={confirming === "delivered" ? "Mark as Delivered" : "Cancel Order"}
+        message={
+          confirming === "delivered"
+            ? "Are you sure you want to mark this order as delivered? This cannot be undone."
+            : "Are you sure you want to cancel this order? This cannot be undone."
+        }
         cancelText="No"
-        confirmText="Yes, cancel"
-        onCancel={() => setShowCancelModal(false)}
+        confirmText={confirming === "delivered" ? "Yes, delivered" : "Yes, cancel"}
+        onCancel={() => setConfirming(null)}
         onConfirm={saveStatus}
       />
     </SafeAreaView>
