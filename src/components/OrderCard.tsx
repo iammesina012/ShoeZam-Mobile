@@ -1,13 +1,15 @@
 import CancelOrderButton from "@/components/CancelOrderButton";
-import { styles } from "@/styles/order-history.styles";
+import { createStyles } from "@/styles/order-history.styles";
 import type { Order } from "@/types";
 import { formatCurrency } from "@/utils/money";
 import { formatOrderDate, STATUS_STYLES } from "@/utils/order";
 import { router } from "expo-router";
 import { Image, Pressable, Text, View } from "react-native";
+import { useThemedStyles } from "@/context/ThemeContext";
 
 // One placed order: its items, payment method, and total. Tapping it opens the details.
 export default function OrderCard({ order }: { order: Order }) {
+  const styles = useThemedStyles(createStyles);
   const statusStyle = STATUS_STYLES[order.status];
   const openDetails = () =>
     router.push({ pathname: "/order-details", params: { id: order.id } });

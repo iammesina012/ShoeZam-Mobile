@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { styles } from "@/styles/auth.styles";
+import { createStyles } from "@/styles/auth.styles";
 import { Pressable, Text, View } from "react-native";
+import { useThemedStyles } from "@/context/ThemeContext";
 
 type AuthModeSwitchProps = {
   mode: "login" | "register";
@@ -13,6 +14,7 @@ export default function AuthModeSwitch({
   onChange,
   compact = false,
 }: AuthModeSwitchProps) {
+  const styles = useThemedStyles(createStyles);
   const [isSwitching, setIsSwitching] = useState(false);
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 

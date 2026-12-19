@@ -5,9 +5,8 @@ import { getFriendlyAuthError, NO_ACCOUNT_ERROR } from "@/utils/authErrors";
 import { firstParam } from "@/utils/route";
 import { EMAIL_PATTERN } from "@/utils/validation";
 import { useAuth } from "@/context/AuthContext";
-import { styles } from "@/styles/auth.styles";
+import { createStyles } from "@/styles/auth.styles";
 import { router, useLocalSearchParams } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import {
   KeyboardAvoidingView,
@@ -21,8 +20,11 @@ import {
   SafeAreaView,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
+import { useThemedStyles } from "@/context/ThemeContext";
+import ThemedStatusBar from "@/components/ThemedStatusBar";
 
 export default function Login() {
+  const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
   const { signIn } = useAuth();
   const [email, setEmail] = useState("");
@@ -64,7 +66,7 @@ export default function Login() {
 
   return (
     <SafeAreaView edges={["left", "right"]} style={styles.screen}>
-      <StatusBar style="dark" />
+      <ThemedStatusBar />
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={styles.keyboardAvoidingView}

@@ -1,13 +1,15 @@
 import ConfirmationModal from "@/components/ConfirmationModal";
 import { useOrders } from "@/context/OrderContext";
-import { COLORS } from "@/theme/colors";
 import type { Order } from "@/types";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useThemedStyles } from "@/context/ThemeContext";
+import type { Colors } from "@/theme/colors";
 
 // Lets a customer cancel an order that is still "placed", after asking if they are sure.
 // Shows nothing for other orders, unless a cancel just failed and the reason is shown.
 export default function CancelOrderButton({ order }: { order: Order }) {
+  const styles = useThemedStyles(createStyles);
   const { cancelOrder } = useOrders();
   const [isAsking, setIsAsking] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
@@ -70,28 +72,29 @@ export default function CancelOrderButton({ order }: { order: Order }) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flexShrink: 1,
-    alignItems: "flex-end",
-    gap: 8,
-  },
-  button: {
-    paddingHorizontal: 18,
-    paddingVertical: 10,
-    borderRadius: 10,
-    backgroundColor: COLORS.accent,
-  },
-  buttonText: {
-    color: COLORS.background,
-    fontSize: 14,
-    fontWeight: "600",
-  },
-  disabled: {
-    opacity: 0.5,
-  },
-  error: {
-    color: COLORS.accent,
-    fontSize: 13,
-  },
-});
+const createStyles = (colors: Colors) =>
+  StyleSheet.create({
+    container: {
+      flexShrink: 1,
+      alignItems: "flex-end",
+      gap: 8,
+    },
+    button: {
+      paddingHorizontal: 18,
+      paddingVertical: 10,
+      borderRadius: 10,
+      backgroundColor: colors.accent,
+    },
+    buttonText: {
+      color: colors.white,
+      fontSize: 14,
+      fontWeight: "600",
+    },
+    disabled: {
+      opacity: 0.5,
+    },
+    error: {
+      color: colors.accent,
+      fontSize: 13,
+    },
+  });

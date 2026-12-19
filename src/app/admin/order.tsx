@@ -3,7 +3,8 @@ import ConfirmationModal from "@/components/ConfirmationModal";
 import EmptyState from "@/components/EmptyState";
 import { useAdminOrders } from "@/context/AdminOrdersContext";
 import { formStyles, orderStyles, styles as listStyles } from "@/styles/admin.styles";
-import { styles as detailStyles } from "@/styles/order-details.styles";
+import { createStyles as createDetailStyles } from "@/styles/order-details.styles";
+import { COLORS } from "@/theme/colors";
 import type { OrderStatus } from "@/types";
 import { formatShippingAddress } from "@/utils/address";
 import { formatCurrency } from "@/utils/money";
@@ -14,6 +15,8 @@ import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import { Image, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+
+const detailStyles = createDetailStyles(COLORS);
 
 // One order of any customer: what was bought, where it goes, and its status, which the
 // admin can change. The customer sees the change on their order timeline.

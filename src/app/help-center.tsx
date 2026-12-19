@@ -1,11 +1,11 @@
 import CheckoutHeader from "@/components/CheckoutHeader";
-import { COLORS } from "@/theme/colors";
 import { Ionicons } from "@expo/vector-icons";
-import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { styles } from "@/styles/help-center.styles";
+import { createStyles } from "@/styles/help-center.styles";
+import { useTheme, useThemedStyles } from "@/context/ThemeContext";
+import ThemedStatusBar from "@/components/ThemedStatusBar";
 
 const FAQ_ITEMS = [
   {
@@ -31,11 +31,13 @@ const FAQ_ITEMS = [
 ];
 
 export default function HelpCenter() {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const [expandedIndex, setExpandedIndex] = useState<number | null>(0);
 
   return (
     <SafeAreaView style={styles.screen} edges={["top", "left", "right"]}>
-      <StatusBar style="dark" />
+      <ThemedStatusBar />
       <CheckoutHeader title="Help Center" />
 
       <ScrollView
@@ -47,7 +49,7 @@ export default function HelpCenter() {
             <Ionicons
               name="chatbubbles-outline"
               size={28}
-              color={COLORS.accent}
+              color={colors.accent}
             />
           </View>
           <Text style={styles.title}>How can we help?</Text>
@@ -76,7 +78,7 @@ export default function HelpCenter() {
                   <Ionicons
                     name={isExpanded ? "remove" : "add"}
                     size={22}
-                    color={COLORS.primary}
+                    color={colors.primary}
                   />
                 </Pressable>
                 {isExpanded && (
@@ -91,7 +93,7 @@ export default function HelpCenter() {
           <Ionicons
             name="information-circle-outline"
             size={20}
-            color={COLORS.secondary}
+            color={colors.secondary}
           />
           <Text style={styles.contactText}>
             More support options will be added here soon.

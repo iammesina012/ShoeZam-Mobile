@@ -1,7 +1,8 @@
-import { COLORS } from "@/theme/colors";
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
+import { useTheme, useThemedStyles } from "@/context/ThemeContext";
+import type { Colors } from "@/theme/colors";
 
 type ProfileAvatarProps = {
   photoUri: string | null;
@@ -12,6 +13,8 @@ export default function ProfileAvatar({
   photoUri,
   size,
 }: ProfileAvatarProps) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   // the picture address that failed to load; the person icon is shown instead.
   const [failedUri, setFailedUri] = useState<string | null>(null);
   const showPhoto = photoUri !== null && photoUri !== failedUri;
@@ -34,7 +37,7 @@ export default function ProfileAvatar({
         <Ionicons
           name="person"
           size={size * 0.84}
-          color={COLORS.secondary}
+          color={colors.secondary}
           style={styles.placeholderIcon}
         />
       )}
@@ -42,22 +45,23 @@ export default function ProfileAvatar({
   );
 }
 
-const styles = StyleSheet.create({
-  avatar: {
-    alignItems: "center",
-    justifyContent: "center",
-    overflow: "hidden",
-    borderWidth: 1,
-    borderColor: COLORS.borderStrong,
-    backgroundColor: COLORS.surface,
-  },
-  photo: {
-    width: "100%",
-    height: "100%",
-  },
-  placeholderIcon: {
-    position: "absolute",
-    bottom: -8,
-    alignSelf: "center",
-  },
-});
+const createStyles = (colors: Colors) =>
+  StyleSheet.create({
+    avatar: {
+      alignItems: "center",
+      justifyContent: "center",
+      overflow: "hidden",
+      borderWidth: 1,
+      borderColor: colors.borderStrong,
+      backgroundColor: colors.surface,
+    },
+    photo: {
+      width: "100%",
+      height: "100%",
+    },
+    placeholderIcon: {
+      position: "absolute",
+      bottom: -8,
+      alignSelf: "center",
+    },
+  });

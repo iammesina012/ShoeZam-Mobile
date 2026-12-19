@@ -1,9 +1,10 @@
 import CheckoutHeader from "@/components/CheckoutHeader";
-import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { styles } from "@/styles/terms-privacy.styles";
+import { createStyles } from "@/styles/terms-privacy.styles";
+import { useThemedStyles } from "@/context/ThemeContext";
+import ThemedStatusBar from "@/components/ThemedStatusBar";
 
 type DocumentSection = {
   title: string;
@@ -53,6 +54,7 @@ const DOCUMENTS: Record<"terms" | "privacy", DocumentSection[]> = {
 };
 
 export default function TermsPrivacy() {
+  const styles = useThemedStyles(createStyles);
   const [activeDocument, setActiveDocument] = useState<"terms" | "privacy">(
     "terms",
   );
@@ -60,7 +62,7 @@ export default function TermsPrivacy() {
 
   return (
     <SafeAreaView style={styles.screen} edges={["top", "left", "right"]}>
-      <StatusBar style="dark" />
+      <ThemedStatusBar />
       <CheckoutHeader title="Terms & Privacy" />
 
       <ScrollView

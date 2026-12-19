@@ -2,11 +2,10 @@ import AuthField from "@/components/AuthField";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 import { useAuth } from "@/context/AuthContext";
 import { useCooldown } from "@/hooks/useCooldown";
-import { styles } from "@/styles/auth.styles";
+import { createStyles } from "@/styles/auth.styles";
 import { getFriendlyAuthError } from "@/utils/authErrors";
 import { EMAIL_PATTERN } from "@/utils/validation";
 import { router } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import {
   KeyboardAvoidingView,
@@ -20,11 +19,14 @@ import {
   SafeAreaView,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
+import { useThemedStyles } from "@/context/ThemeContext";
+import ThemedStatusBar from "@/components/ThemedStatusBar";
 
 // Supabase only allows one reset email per address about every minute.
 const RESEND_SECONDS = 60;
 
 export default function ForgotPassword() {
+  const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
   const { sendPasswordReset, isGoogleOnlyEmail } = useAuth();
   const [email, setEmail] = useState("");
@@ -83,7 +85,7 @@ export default function ForgotPassword() {
 
   return (
     <SafeAreaView edges={["left", "right"]} style={styles.screen}>
-      <StatusBar style="dark" />
+      <ThemedStatusBar />
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={styles.keyboardAvoidingView}

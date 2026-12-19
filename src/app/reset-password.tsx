@@ -1,10 +1,9 @@
 import AuthField from "@/components/AuthField";
 import { useAuth } from "@/context/AuthContext";
 import { useWishlist } from "@/context/WishlistContext";
-import { styles } from "@/styles/auth.styles";
+import { createStyles } from "@/styles/auth.styles";
 import { getFriendlyAuthError } from "@/utils/authErrors";
 import { MIN_PASSWORD_LENGTH } from "@/utils/validation";
-import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import {
   KeyboardAvoidingView,
@@ -18,9 +17,12 @@ import {
   SafeAreaView,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
+import { useThemedStyles } from "@/context/ThemeContext";
+import ThemedStatusBar from "@/components/ThemedStatusBar";
 
 // Shown after the user opens the link from the password reset email.
 export default function ResetPassword() {
+  const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
   const { updatePassword, signOut } = useAuth();
   // the bottom message is shared by the whole app (it lives in the root layout).
@@ -64,7 +66,7 @@ export default function ResetPassword() {
 
   return (
     <SafeAreaView edges={["left", "right"]} style={styles.screen}>
-      <StatusBar style="dark" />
+      <ThemedStatusBar />
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={styles.keyboardAvoidingView}

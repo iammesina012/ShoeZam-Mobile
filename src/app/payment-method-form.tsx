@@ -10,11 +10,9 @@ import {
   maskIdentifier,
 } from "@/utils/payment";
 import { usePayment } from "@/context/PaymentContext";
-import { COLORS } from "@/theme/colors";
-import { styles } from "@/styles/payment-method-form.styles";
+import { createStyles } from "@/styles/payment-method-form.styles";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import {
   KeyboardAvoidingView,
@@ -27,8 +25,12 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTheme, useThemedStyles } from "@/context/ThemeContext";
+import ThemedStatusBar from "@/components/ThemedStatusBar";
 
 export default function PaymentMethodForm() {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const {
     provider: routeProvider,
     methodId: routeMethodId,
@@ -63,7 +65,7 @@ export default function PaymentMethodForm() {
   ) {
     return (
       <SafeAreaView edges={["top", "left", "right"]} style={styles.screen}>
-        <StatusBar style="dark" />
+        <ThemedStatusBar />
         <CheckoutHeader title="Add Payment Method" />
         <View style={styles.invalidState}>
           <Text style={styles.invalidMessage}>
@@ -131,7 +133,7 @@ export default function PaymentMethodForm() {
 
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={styles.screen}>
-      <StatusBar style="dark" />
+      <ThemedStatusBar />
       <CheckoutHeader
         title={`${isEditing ? "Edit" : "Add"} ${selectedProvider}`}
       />
@@ -149,7 +151,7 @@ export default function PaymentMethodForm() {
             <Ionicons
               name="information-circle-outline"
               size={20}
-              color={COLORS.accent}
+              color={colors.accent}
             />
             <Text style={styles.demoNoticeText}>
               {isEditing
@@ -169,7 +171,7 @@ export default function PaymentMethodForm() {
               placeholder={
                 isCard ? "Enter the cardholder name" : "Enter the account name"
               }
-              placeholderTextColor={COLORS.secondary}
+              placeholderTextColor={colors.secondary}
               style={[styles.input, hasAccountNameError && styles.inputError]}
               value={accountName}
             />
@@ -195,7 +197,7 @@ export default function PaymentMethodForm() {
               }
               onChangeText={setIdentifier}
               placeholder={getIdentifierPlaceholder(selectedProvider)}
-              placeholderTextColor={COLORS.secondary}
+              placeholderTextColor={colors.secondary}
               style={[styles.input, hasIdentifierError && styles.inputError]}
               value={identifier}
             />

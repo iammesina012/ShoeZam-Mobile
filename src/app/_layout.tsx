@@ -7,14 +7,14 @@ import { PaymentProvider } from "@/context/PaymentContext";
 import { BrandsProvider } from "@/context/BrandsContext";
 import { ProductsProvider } from "@/context/ProductsContext";
 import { ProfileProvider } from "@/context/ProfileContext";
-import { ThemeProvider } from "@/context/ThemeContext";
+import { ThemeProvider, useTheme, useThemedStyles } from "@/context/ThemeContext";
+import ThemedStatusBar from "@/components/ThemedStatusBar";
 import { WishlistProvider } from "@/context/WishlistContext";
 import ErrorScreen from "@/components/ErrorScreen";
 import PersistenceGate from "@/components/PersistenceGate";
 import WishlistToast from "@/components/WishlistToast";
-import { COLORS } from "@/theme/colors";
+import type { Colors } from "@/theme/colors";
 import { Stack } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 
@@ -54,6 +54,8 @@ export default function RootLayout() {
 }
 
 function RootNavigator() {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const {
     session,
     status,
@@ -66,8 +68,8 @@ function RootNavigator() {
   if (status === "loading") {
     return (
       <View style={styles.loading}>
-        <StatusBar style="dark" />
-        <ActivityIndicator color={COLORS.accent} />
+        <ThemedStatusBar />
+        <ActivityIndicator color={colors.accent} />
       </View>
     );
   }
@@ -75,7 +77,7 @@ function RootNavigator() {
   if (status === "error") {
     return (
       <>
-        <StatusBar style="dark" />
+        <ThemedStatusBar />
         <ErrorScreen
           title="Unable to start ShoeZam"
           message={initializationError}
@@ -143,11 +145,12 @@ function RootNavigator() {
   );
 }
 
-const styles = StyleSheet.create({
-  loading: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: COLORS.background,
-  },
-});
+const createStyles = (colors: Colors) =>
+  StyleSheet.create({
+    loading: {
+      flex: 1,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.background,
+    },
+  });

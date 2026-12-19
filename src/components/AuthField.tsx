@@ -1,8 +1,8 @@
-import { COLORS } from "@/theme/colors";
-import { styles } from "@/styles/auth.styles";
+import { createStyles } from "@/styles/auth.styles";
 import { Ionicons } from "@expo/vector-icons";
 import { useState, type ComponentProps } from "react";
 import { Pressable, Text, TextInput, View, type TextInputProps } from "react-native";
+import { useTheme, useThemedStyles } from "@/context/ThemeContext";
 
 type AuthFieldProps = Omit<
   TextInputProps,
@@ -27,6 +27,8 @@ export default function AuthField({
   isPassword = false,
   ...inputProps
 }: AuthFieldProps) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const iconSize = compact ? 20 : 22;
 
@@ -41,7 +43,7 @@ export default function AuthField({
         <Ionicons name={icon} size={iconSize} style={styles.inputIcon} />
         <TextInput
           accessibilityLabel={label}
-          placeholderTextColor={COLORS.secondary}
+          placeholderTextColor={colors.secondary}
           secureTextEntry={isPassword && !isPasswordVisible}
           style={[styles.input, compact && styles.registerInput]}
           underlineColorAndroid="transparent"

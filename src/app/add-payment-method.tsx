@@ -4,18 +4,20 @@ import {
   EWALLET_PROVIDERS,
   type PaymentProvider,
 } from "@/data/paymentProviders";
-import { COLORS } from "@/theme/colors";
-import { styles } from "@/styles/add-payment-method.styles";
+import { createStyles } from "@/styles/add-payment-method.styles";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useState } from "react";
-import { StatusBar } from "expo-status-bar";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTheme, useThemedStyles } from "@/context/ThemeContext";
+import ThemedStatusBar from "@/components/ThemedStatusBar";
 
 type PaymentCategory = "ewallet" | "card";
 
 export default function AddPaymentMethod() {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const [expandedCategory, setExpandedCategory] =
     useState<PaymentCategory | null>(null);
 
@@ -34,7 +36,7 @@ export default function AddPaymentMethod() {
 
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={styles.screen}>
-      <StatusBar style="dark" />
+      <ThemedStatusBar />
       <CheckoutHeader title="Add Payment Method" />
 
       <ScrollView
@@ -56,7 +58,7 @@ export default function AddPaymentMethod() {
             <Ionicons
               name="phone-portrait-outline"
               size={24}
-              color={COLORS.primary}
+              color={colors.primary}
             />
           </View>
           <View style={styles.methodDetails}>
@@ -72,7 +74,7 @@ export default function AddPaymentMethod() {
                 : "chevron-down"
             }
             size={20}
-            color={COLORS.secondary}
+            color={colors.secondary}
           />
         </Pressable>
         {expandedCategory === "ewallet" ? (
@@ -89,7 +91,7 @@ export default function AddPaymentMethod() {
                 <Ionicons
                   name="chevron-forward"
                   size={18}
-                  color={COLORS.secondary}
+                  color={colors.secondary}
                 />
               </Pressable>
             ))}
@@ -106,7 +108,7 @@ export default function AddPaymentMethod() {
             <Ionicons
               name="card-outline"
               size={24}
-              color={COLORS.primary}
+              color={colors.primary}
             />
           </View>
           <View style={styles.methodDetails}>
@@ -118,7 +120,7 @@ export default function AddPaymentMethod() {
               expandedCategory === "card" ? "chevron-up" : "chevron-down"
             }
             size={20}
-            color={COLORS.secondary}
+            color={colors.secondary}
           />
         </Pressable>
         {expandedCategory === "card" ? (
@@ -135,7 +137,7 @@ export default function AddPaymentMethod() {
                 <Ionicons
                   name="chevron-forward"
                   size={18}
-                  color={COLORS.secondary}
+                  color={colors.secondary}
                 />
               </Pressable>
             ))}

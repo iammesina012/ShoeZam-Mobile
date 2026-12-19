@@ -2,17 +2,18 @@ import CancelOrderButton from "@/components/CancelOrderButton";
 import CheckoutHeader from "@/components/CheckoutHeader";
 import EmptyState from "@/components/EmptyState";
 import { useOrders } from "@/context/OrderContext";
-import { styles } from "@/styles/order-details.styles";
+import { createStyles } from "@/styles/order-details.styles";
 import type { OrderStatus } from "@/types";
 import { formatShippingAddress } from "@/utils/address";
 import { formatCurrency } from "@/utils/money";
 import { formatOrderDate } from "@/utils/order";
 import { firstParam } from "@/utils/route";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import { useCallback } from "react";
 import { Image, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useThemedStyles } from "@/context/ThemeContext";
+import ThemedStatusBar from "@/components/ThemedStatusBar";
 
 // The steps an order goes through, in order. A cancelled order is shown separately.
 const STEPS: { status: OrderStatus; label: string }[] = [
@@ -23,6 +24,7 @@ const STEPS: { status: OrderStatus; label: string }[] = [
 ];
 
 export default function OrderDetails() {
+  const styles = useThemedStyles(createStyles);
   const { id } = useLocalSearchParams<{ id?: string | string[] }>();
   const { orders, refreshOrders } = useOrders();
 
@@ -37,7 +39,7 @@ export default function OrderDetails() {
   if (!order) {
     return (
       <SafeAreaView style={styles.screen}>
-        <StatusBar style="dark" />
+        <ThemedStatusBar />
         <CheckoutHeader title="Order" onBackPress={() => router.back()} />
         <EmptyState
           icon="receipt-outline"
@@ -58,7 +60,7 @@ export default function OrderDetails() {
 
   return (
     <SafeAreaView style={styles.screen} edges={["top", "left", "right"]}>
-      <StatusBar style="dark" />
+      <ThemedStatusBar />
       <CheckoutHeader
         title={`Order #${order.id}`}
         onBackPress={() => router.back()}

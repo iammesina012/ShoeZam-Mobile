@@ -2,11 +2,9 @@ import CheckoutHeader from "@/components/CheckoutHeader";
 import EmptyState from "@/components/EmptyState";
 import ConfirmationModal from "@/components/ConfirmationModal";
 import type { PaymentProvider } from "@/data/paymentProviders";
-import { COLORS } from "@/theme/colors";
-import { styles } from "@/styles/payment-methods.styles";
+import { createStyles } from "@/styles/payment-methods.styles";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import {
   ScrollView,
   Text,
@@ -16,8 +14,12 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { usePayment } from "@/context/PaymentContext";
 import { useState } from "react";
+import { useTheme, useThemedStyles } from "@/context/ThemeContext";
+import ThemedStatusBar from "@/components/ThemedStatusBar";
 
 export default function PaymentMethods() {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { savedPaymentMethods, removeSavedPaymentMethod } = usePayment();
   const [paymentMethodToRemove, setPaymentMethodToRemove] = useState<{
     id: string;
@@ -45,7 +47,7 @@ export default function PaymentMethods() {
 
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={styles.screen}>
-      <StatusBar style="dark" />
+      <ThemedStatusBar />
       <CheckoutHeader title="Payment Methods" />
       <ConfirmationModal
         visible={paymentMethodToRemove !== null}
@@ -81,7 +83,7 @@ export default function PaymentMethods() {
                         : "phone-portrait-outline"
                     }
                     size={22}
-                    color={COLORS.primary}
+                    color={colors.primary}
                   />
                 </View>
                 <View style={styles.methodDetails}>
@@ -109,7 +111,7 @@ export default function PaymentMethods() {
                     <Ionicons
                       name="create-outline"
                       size={20}
-                      color={COLORS.primary}
+                      color={colors.primary}
                     />
                   </TouchableOpacity>
                   <TouchableOpacity
@@ -126,7 +128,7 @@ export default function PaymentMethods() {
                     <Ionicons
                       name="trash-outline"
                       size={20}
-                      color={COLORS.accent}
+                      color={colors.accent}
                     />
                   </TouchableOpacity>
                 </View>
@@ -145,7 +147,7 @@ export default function PaymentMethods() {
               onPress={() => router.push("/add-payment-method")}
               style={styles.addButton}
             >
-              <Ionicons name="add" size={21} color={COLORS.background} />
+              <Ionicons name="add" size={21} color={colors.white} />
               <Text style={styles.addButtonText}>Add Payment Method</Text>
             </TouchableOpacity>
           </SafeAreaView>

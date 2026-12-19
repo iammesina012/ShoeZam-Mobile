@@ -5,9 +5,8 @@ import { getFriendlyAuthError } from "@/utils/authErrors";
 import { EMAIL_PATTERN, MIN_PASSWORD_LENGTH } from "@/utils/validation";
 import { useAuth } from "@/context/AuthContext";
 import { useCooldown } from "@/hooks/useCooldown";
-import { styles } from "@/styles/auth.styles";
+import { createStyles } from "@/styles/auth.styles";
 import { router } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import {
   KeyboardAvoidingView,
@@ -21,11 +20,14 @@ import {
   SafeAreaView,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
+import { useThemedStyles } from "@/context/ThemeContext";
+import ThemedStatusBar from "@/components/ThemedStatusBar";
 
 // Supabase only allows one email per address about every minute.
 const RESEND_SECONDS = 60;
 
 export default function Register() {
+  const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
   const { signUp, resendConfirmation } = useAuth();
   const { secondsLeft, start: startCooldown } = useCooldown();
@@ -127,7 +129,7 @@ export default function Register() {
 
   return (
     <SafeAreaView edges={["left", "right"]} style={styles.screen}>
-      <StatusBar style="dark" />
+      <ThemedStatusBar />
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={styles.keyboardAvoidingView}

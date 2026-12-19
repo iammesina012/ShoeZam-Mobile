@@ -8,13 +8,16 @@ import { useProducts } from "@/context/ProductsContext";
 import { useProfile } from "@/context/ProfileContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
-import { COLORS } from "@/theme/colors";
+import { useTheme, useThemedStyles } from "@/context/ThemeContext";
+import type { Colors } from "@/theme/colors";
 
 export default function PersistenceGate({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const persistenceStates = [
     useBag().persistence,
     useWishlist().persistence,
@@ -58,24 +61,25 @@ export default function PersistenceGate({
         </View>
       ) : isLoading ? (
         <View style={styles.loadingOverlay}>
-          <ActivityIndicator color={COLORS.accent} />
+          <ActivityIndicator color={colors.accent} />
         </View>
       ) : null}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  overlay: {
-    ...StyleSheet.absoluteFill,
-  },
-  loadingOverlay: {
-    ...StyleSheet.absoluteFill,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: COLORS.background,
-  },
-});
+const createStyles = (colors: Colors) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+    },
+    overlay: {
+      ...StyleSheet.absoluteFill,
+    },
+    loadingOverlay: {
+      ...StyleSheet.absoluteFill,
+      justifyContent: "center",
+      alignItems: "center",
+      backgroundColor: colors.background,
+    },
+  });

@@ -2,10 +2,8 @@ import { useAuth } from "@/context/AuthContext";
 import { getFriendlyAuthError, NO_ACCOUNT_ERROR } from "@/utils/authErrors";
 import { takeGoogleIntent } from "@/utils/googleIntent";
 import { firstParam } from "@/utils/route";
-import { COLORS } from "@/theme/colors";
-import { styles } from "@/styles/auth.styles";
+import { createStyles } from "@/styles/auth.styles";
 import { router, useLocalSearchParams } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -15,8 +13,14 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTheme, useThemedStyles } from "@/context/ThemeContext";
+import type { Colors } from "@/theme/colors";
+import ThemedStatusBar from "@/components/ThemedStatusBar";
 
 export default function AuthCallback() {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
+  const callbackStyles = useThemedStyles(createCallbackStyles);
   const { exchangeCodeForSession, completeGoogleSignIn } = useAuth();
   const {
     code: routeCode,
@@ -99,11 +103,11 @@ export default function AuthCallback() {
 
   return (
     <SafeAreaView style={styles.screen} edges={["top", "left", "right"]}>
-      <StatusBar style="dark" />
+      <ThemedStatusBar />
       <View style={callbackStyles.content}>
         {isProcessing ? (
           <>
-            <ActivityIndicator color={COLORS.accent} />
+            <ActivityIndicator color={colors.accent} />
             <Text style={callbackStyles.message}>
               Checking your link...
             </Text>
@@ -132,24 +136,25 @@ export default function AuthCallback() {
   );
 }
 
-const callbackStyles = StyleSheet.create({
-  content: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 16,
-    paddingHorizontal: 24,
-  },
-  title: {
-    color: COLORS.primary,
-    fontSize: 20,
-    fontWeight: "700",
-    textAlign: "center",
-  },
-  message: {
-    color: COLORS.fieldValue,
-    fontSize: 14,
-    lineHeight: 21,
-    textAlign: "center",
-  },
-});
+const createCallbackStyles = (colors: Colors) =>
+  StyleSheet.create({
+    content: {
+      flex: 1,
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 16,
+      paddingHorizontal: 24,
+    },
+    title: {
+      color: colors.primary,
+      fontSize: 20,
+      fontWeight: "700",
+      textAlign: "center",
+    },
+    message: {
+      color: colors.fieldValue,
+      fontSize: 14,
+      lineHeight: 21,
+      textAlign: "center",
+    },
+  });

@@ -1,14 +1,13 @@
 import AuthField from "@/components/AuthField";
 import Header from "@/components/Header";
 import { useAuth } from "@/context/AuthContext";
-import { styles } from "@/styles/profile.styles";
+import { createStyles } from "@/styles/profile.styles";
 import {
   getFriendlyAuthError,
   WRONG_CURRENT_PASSWORD_ERROR,
 } from "@/utils/authErrors";
 import { MIN_PASSWORD_LENGTH } from "@/utils/validation";
 import { Redirect, router } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import {
   KeyboardAvoidingView,
@@ -19,8 +18,11 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useThemedStyles } from "@/context/ThemeContext";
+import ThemedStatusBar from "@/components/ThemedStatusBar";
 
 export default function ChangePassword() {
+  const styles = useThemedStyles(createStyles);
   const { changePassword, hasPassword } = useAuth();
   const [currentPassword, setCurrentPassword] = useState("");
   const [currentPasswordError, setCurrentPasswordError] = useState<string | null>(null);
@@ -87,7 +89,7 @@ export default function ChangePassword() {
 
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={styles.screen}>
-      <StatusBar style="dark" />
+      <ThemedStatusBar />
       <Header title="Change Password" centerTitle showBack />
 
       <KeyboardAvoidingView

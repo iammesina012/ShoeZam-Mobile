@@ -3,12 +3,10 @@ import ProfileAvatar from "@/components/ProfileAvatar";
 import { useAuth } from "@/context/AuthContext";
 import { useOrders } from "@/context/OrderContext";
 import { useProfile } from "@/context/ProfileContext";
-import { styles } from "@/styles/profile.styles";
-import { COLORS } from "@/theme/colors";
+import { createStyles } from "@/styles/profile.styles";
 import { Ionicons } from "@expo/vector-icons";
 import type { Session } from "@supabase/supabase-js";
 import * as ImagePicker from "expo-image-picker";
-import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import {
   KeyboardAvoidingView,
@@ -21,6 +19,8 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTheme, useThemedStyles } from "@/context/ThemeContext";
+import ThemedStatusBar from "@/components/ThemedStatusBar";
 
 function getAccountFullName(session: Session | null) {
   const name: unknown = session?.user.user_metadata?.full_name;
@@ -37,6 +37,8 @@ function formatMemberSince(createdAt: string | undefined) {
 }
 
 export default function Profile() {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { session } = useAuth();
   const { profile, updateProfile } = useProfile();
   const { orders } = useOrders();
@@ -118,7 +120,7 @@ export default function Profile() {
 
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={styles.screen}>
-      <StatusBar style="dark" />
+      <ThemedStatusBar />
       <Header
         title="Profile"
         centerTitle
@@ -143,7 +145,7 @@ export default function Profile() {
             >
               <ProfileAvatar photoUri={photoUri} size={112} />
               <View style={styles.editPhotoBadge}>
-                <Ionicons name="pencil" size={16} color={COLORS.background} />
+                <Ionicons name="pencil" size={16} color={colors.white} />
               </View>
             </Pressable>
           </View>
@@ -174,7 +176,7 @@ export default function Profile() {
                   setSaveError(null);
                 }}
                 placeholder="Enter your full name"
-                placeholderTextColor={COLORS.secondary}
+                placeholderTextColor={colors.secondary}
                 style={[styles.input, hasFullNameError && styles.inputError]}
                 value={fullName}
               />

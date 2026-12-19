@@ -4,12 +4,9 @@ import MenuItem from "@/components/MenuItem";
 import ProfileAvatar from "@/components/ProfileAvatar";
 import { useAuth } from "@/context/AuthContext";
 import { useProfile } from "@/context/ProfileContext";
-import { useTheme } from "@/context/ThemeContext";
-import { styles } from "@/styles/account.styles";
-import { COLORS } from "@/theme/colors";
+import { createStyles } from "@/styles/account.styles";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import {
   Pressable,
@@ -19,11 +16,14 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTheme, useThemedStyles } from "@/context/ThemeContext";
+import ThemedStatusBar from "@/components/ThemedStatusBar";
 
 export default function Account() {
+  const styles = useThemedStyles(createStyles);
   const { session, signOut, hasPassword } = useAuth();
   const { profile, isAdmin } = useProfile();
-  const { isDark, setDarkMode } = useTheme();
+  const { isDark, setDarkMode, colors } = useTheme();
   const authFullName = session?.user.user_metadata.full_name;
   const accountName =
     profile.fullName.trim() ||
@@ -50,7 +50,7 @@ export default function Account() {
 
   return (
     <SafeAreaView style={styles.screen}>
-      <StatusBar style="dark" />
+      <ThemedStatusBar />
       {/* App Bar */}
       <Header title="My Account" centerTitle />
 
@@ -137,17 +137,17 @@ export default function Account() {
           <Text style={styles.sectionTitle}>Preferences</Text>
 
           <View style={styles.darkModeRow}>
-            <Ionicons name="moon-outline" size={22} color={COLORS.primary} />
+            <Ionicons name="moon-outline" size={22} color={colors.primary} />
             <Text style={styles.darkModeText}>Dark Mode</Text>
             <Switch
               accessibilityLabel="Dark Mode"
               value={isDark}
               onValueChange={setDarkMode}
               trackColor={{
-                false: COLORS.borderStrong,
-                true: COLORS.accent,
+                false: colors.borderStrong,
+                true: colors.accent,
               }}
-              thumbColor={COLORS.background}
+              thumbColor={colors.white}
             />
           </View>
 
@@ -190,7 +190,7 @@ export default function Account() {
             }}
             style={styles.logoutButton}
           >
-            <Ionicons name="log-out-outline" size={22} color={COLORS.accent} />
+            <Ionicons name="log-out-outline" size={22} color={colors.accent} />
             <Text style={styles.logoutText}>Log Out</Text>
           </Pressable>
 

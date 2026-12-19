@@ -1,10 +1,11 @@
 import { useAuth } from "@/context/AuthContext";
-import { COLORS } from "@/theme/colors";
 import { getFriendlyAuthError } from "@/utils/authErrors";
 import type { GoogleMode } from "@/utils/googleIntent";
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useTheme, useThemedStyles } from "@/context/ThemeContext";
+import type { Colors } from "@/theme/colors";
 
 type GoogleSignInButtonProps = {
   // Login only lets registered people in; Register is the one that creates accounts.
@@ -21,6 +22,8 @@ export default function GoogleSignInButton({
   onError,
   showDivider = true,
 }: GoogleSignInButtonProps) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { signInWithGoogle } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -60,7 +63,7 @@ export default function GoogleSignInButton({
         onPress={handlePress}
         style={[styles.button, isLoading && styles.buttonDisabled]}
       >
-        <Ionicons name="logo-google" size={20} color={COLORS.primary} />
+        <Ionicons name="logo-google" size={20} color={colors.primary} />
         <Text style={styles.buttonText}>
           {isLoading ? "Opening Google..." : "Continue with Google"}
         </Text>
@@ -69,38 +72,39 @@ export default function GoogleSignInButton({
   );
 }
 
-const styles = StyleSheet.create({
-  divider: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
-  dividerLine: {
-    flex: 1,
-    height: 1,
-    backgroundColor: COLORS.border,
-  },
-  dividerText: {
-    color: COLORS.secondary,
-    fontSize: 13,
-  },
-  button: {
-    minHeight: 50,
-    borderRadius: 29,
-    borderWidth: 1,
-    borderColor: COLORS.borderStrong,
-    backgroundColor: COLORS.background,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 10,
-  },
-  buttonDisabled: {
-    opacity: 0.65,
-  },
-  buttonText: {
-    color: COLORS.primary,
-    fontSize: 15,
-    fontWeight: "600",
-  },
-});
+const createStyles = (colors: Colors) =>
+  StyleSheet.create({
+    divider: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+    },
+    dividerLine: {
+      flex: 1,
+      height: 1,
+      backgroundColor: colors.border,
+    },
+    dividerText: {
+      color: colors.secondary,
+      fontSize: 13,
+    },
+    button: {
+      minHeight: 50,
+      borderRadius: 29,
+      borderWidth: 1,
+      borderColor: colors.borderStrong,
+      backgroundColor: colors.background,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 10,
+    },
+    buttonDisabled: {
+      opacity: 0.65,
+    },
+    buttonText: {
+      color: colors.primary,
+      fontSize: 15,
+      fontWeight: "600",
+    },
+  });
