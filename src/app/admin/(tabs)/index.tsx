@@ -3,19 +3,22 @@ import CheckoutHeader from "@/components/CheckoutHeader";
 import EmptyState from "@/components/EmptyState";
 import { useAdminOrders } from "@/context/AdminOrdersContext";
 import { useProducts } from "@/context/ProductsContext";
-import { dashboardStyles, styles } from "@/styles/admin.styles";
-import { COLORS } from "@/theme/colors";
+import { createDashboardStyles, createStyles } from "@/styles/admin.styles";
 import { formatCurrency } from "@/utils/money";
 import { router, useFocusEffect } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import { useCallback } from "react";
 import { ActivityIndicator, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTheme, useThemedStyles } from "@/context/ThemeContext";
+import ThemedStatusBar from "@/components/ThemedStatusBar";
 
 const RECENT_ORDERS = 5;
 
 // The start of the admin area: a few numbers and the newest orders.
 export default function AdminDashboard() {
+  const { colors } = useTheme();
+  const dashboardStyles = useThemedStyles(createDashboardStyles);
+  const styles = useThemedStyles(createStyles);
   const { orders, status, retry, refresh } = useAdminOrders();
   const { allProducts } = useProducts();
 
@@ -42,14 +45,14 @@ export default function AdminDashboard() {
 
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={styles.screen}>
-      <StatusBar style="dark" />
+      <ThemedStatusBar />
       <CheckoutHeader
         title="Dashboard"
         onBackPress={() => router.replace("/tabs/account")}
       />
 
       {status === "loading" ? (
-        <ActivityIndicator style={{ marginTop: 40 }} color={COLORS.accent} />
+        <ActivityIndicator style={{ marginTop: 40 }} color={colors.accent} />
       ) : status === "error" ? (
         <EmptyState
           icon="cloud-offline-outline"

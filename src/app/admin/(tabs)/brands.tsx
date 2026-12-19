@@ -1,21 +1,23 @@
 import CheckoutHeader from "@/components/CheckoutHeader";
 import EmptyState from "@/components/EmptyState";
 import { useBrands } from "@/context/BrandsContext";
-import { styles } from "@/styles/admin.styles";
-import { COLORS } from "@/theme/colors";
+import { createStyles } from "@/styles/admin.styles";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import { FlatList, Image, Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTheme, useThemedStyles } from "@/context/ThemeContext";
+import ThemedStatusBar from "@/components/ThemedStatusBar";
 
 // Lists every brand and opens the add and edit screen.
 export default function AdminBrands() {
+  const { colors, isDark } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { brands } = useBrands();
 
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={styles.screen}>
-      <StatusBar style="dark" />
+      <ThemedStatusBar />
       <CheckoutHeader title="Brands" onBackPress={() => router.replace("/admin")} />
 
       <FlatList
@@ -31,7 +33,7 @@ export default function AdminBrands() {
               style={styles.addButton}
               onPress={() => router.push("/admin/brand-form")}
             >
-              <Ionicons name="add" size={20} color={COLORS.background} />
+              <Ionicons name="add" size={20} color={colors.white} />
               <Text style={styles.addButtonText}>Add Brand</Text>
             </Pressable>
           </View>
@@ -60,6 +62,7 @@ export default function AdminBrands() {
                 <Image
                   source={brand.logo}
                   style={styles.productImage}
+                  tintColor={isDark ? colors.white : undefined}
                   resizeMode="contain"
                 />
               ) : (
@@ -75,7 +78,7 @@ export default function AdminBrands() {
                 <Text style={styles.productMeta}>No logo yet</Text>
               ) : null}
             </View>
-            <Ionicons name="chevron-forward" size={20} color={COLORS.secondary} />
+            <Ionicons name="chevron-forward" size={20} color={colors.secondary} />
           </Pressable>
         )}
       />

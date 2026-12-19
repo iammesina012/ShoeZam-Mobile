@@ -2,14 +2,12 @@ import CheckoutHeader from "@/components/CheckoutHeader";
 import ConfirmationModal from "@/components/ConfirmationModal";
 import { useProducts } from "@/context/ProductsContext";
 import { useBrands } from "@/context/BrandsContext";
-import { formStyles as styles } from "@/styles/admin.styles";
-import { COLORS } from "@/theme/colors";
+import { createFormStyles } from "@/styles/admin.styles";
 import type { PictureFile } from "@/types";
 import { pickPicture } from "@/utils/picture";
 import { firstParam } from "@/utils/route";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import {
   Image,
@@ -23,9 +21,14 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTheme, useThemedStyles } from "@/context/ThemeContext";
+import ThemedStatusBar from "@/components/ThemedStatusBar";
 
 // Adds a product, or changes the one whose id comes in the route.
 export default function ProductForm() {
+  // "colors" is already the shoe colors on this form.
+  const { colors: theme } = useTheme();
+  const styles = useThemedStyles(createFormStyles);
   const params = useLocalSearchParams<{ id?: string | string[] }>();
   const productId = firstParam(params.id);
   const { allProducts, addProduct, updateProduct, deleteProduct } =
@@ -51,7 +54,8 @@ export default function ProductForm() {
   // a wrong id in the route (for example a product that was just deleted).
   if (isEditing && !product && !isSaving) {
     return (
-      <SafeAreaView edges={["top", "left", "right"]} style={{ flex: 1 }}>
+      <SafeAreaView edges={["top", "left", "right"]} style={{ flex: 1, backgroundColor: theme.background }}>
+        <ThemedStatusBar />
         <CheckoutHeader title="Edit Product" onBackPress={() => router.back()} />
         <Text style={[styles.hint, { padding: 20 }]}>
           We couldn&apos;t find that product.
@@ -159,8 +163,8 @@ export default function ProductForm() {
   const shownPicture = pictureUri ? { uri: pictureUri } : product?.image;
 
   return (
-    <SafeAreaView edges={["top", "left", "right"]} style={{ flex: 1, backgroundColor: COLORS.background }}>
-      <StatusBar style="dark" />
+    <SafeAreaView edges={["top", "left", "right"]} style={{ flex: 1, backgroundColor: theme.background }}>
+      <ThemedStatusBar />
       <CheckoutHeader
         title={isEditing ? "Edit Product" : "Add Product"}
         onBackPress={() => router.back()}
@@ -197,7 +201,7 @@ export default function ProductForm() {
                   <Ionicons
                     name="cloud-upload-outline"
                     size={36}
-                    color={COLORS.fieldValue}
+                    color={theme.fieldValue}
                   />
                   <Text style={styles.uploadText}>Tap to upload image</Text>
                 </>
@@ -221,7 +225,7 @@ export default function ProductForm() {
               value={name}
               onChangeText={setName}
               placeholder="Product name"
-              placeholderTextColor={COLORS.secondary}
+              placeholderTextColor={theme.secondary}
               style={[styles.input, showErrors && nameError ? styles.inputError : null]}
             />
             {showErrors && nameError ? (
@@ -270,7 +274,7 @@ export default function ProductForm() {
               onChangeText={setPrice}
               keyboardType="decimal-pad"
               placeholder="0.00"
-              placeholderTextColor={COLORS.secondary}
+              placeholderTextColor={theme.secondary}
               style={[styles.input, showErrors && priceError ? styles.inputError : null]}
             />
             {showErrors && priceError ? (
@@ -286,7 +290,7 @@ export default function ProductForm() {
               value={colors}
               onChangeText={setColors}
               placeholder="White, Wolf Grey, Yellow Strike"
-              placeholderTextColor={COLORS.secondary}
+              placeholderTextColor={theme.secondary}
               style={[styles.input, showErrors && colorsError ? styles.inputError : null]}
             />
             <Text style={styles.hint}>Separate the colors with commas.</Text>
@@ -303,7 +307,7 @@ export default function ProductForm() {
               value={sizes}
               onChangeText={setSizes}
               placeholder="7, 7.5, 8, 8.5"
-              placeholderTextColor={COLORS.secondary}
+              placeholderTextColor={theme.secondary}
               style={[styles.input, showErrors && sizesError ? styles.inputError : null]}
             />
             <Text style={styles.hint}>Separate the sizes with commas.</Text>
@@ -321,7 +325,7 @@ export default function ProductForm() {
               onChangeText={setDescription}
               multiline
               placeholder="Tell customers about this shoe"
-              placeholderTextColor={COLORS.secondary}
+              placeholderTextColor={theme.secondary}
               style={[
                 styles.input,
                 styles.multiline,
@@ -345,8 +349,8 @@ export default function ProductForm() {
               accessibilityLabel="Hide from customers"
               value={isHidden}
               onValueChange={setIsHidden}
-              trackColor={{ false: COLORS.borderStrong, true: COLORS.accent }}
-              thumbColor={COLORS.background}
+              trackColor={{ false: theme.borderStrong, true: theme.accent }}
+              thumbColor={theme.white}
             />
           </View>
 

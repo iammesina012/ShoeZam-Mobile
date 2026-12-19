@@ -2,25 +2,28 @@ import CheckoutHeader from "@/components/CheckoutHeader";
 import ConfirmationModal from "@/components/ConfirmationModal";
 import EmptyState from "@/components/EmptyState";
 import { useAdminOrders } from "@/context/AdminOrdersContext";
-import { formStyles, orderStyles, styles as listStyles } from "@/styles/admin.styles";
+import { createFormStyles, createOrderStyles, createStyles } from "@/styles/admin.styles";
 import { createStyles as createDetailStyles } from "@/styles/order-details.styles";
-import { COLORS } from "@/theme/colors";
 import type { OrderStatus } from "@/types";
 import { formatShippingAddress } from "@/utils/address";
 import { formatCurrency } from "@/utils/money";
 import { formatOrderDate, ORDER_STATUSES, STATUS_STYLES } from "@/utils/order";
 import { firstParam } from "@/utils/route";
 import { router, useLocalSearchParams } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import { Image, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-
-const detailStyles = createDetailStyles(COLORS);
+import { useTheme, useThemedStyles } from "@/context/ThemeContext";
+import ThemedStatusBar from "@/components/ThemedStatusBar";
 
 // One order of any customer: what was bought, where it goes, and its status, which the
 // admin can change. The customer sees the change on their order timeline.
 export default function AdminOrder() {
+  const { colors } = useTheme();
+  const detailStyles = useThemedStyles(createDetailStyles);
+  const formStyles = useThemedStyles(createFormStyles);
+  const orderStyles = useThemedStyles(createOrderStyles);
+  const listStyles = useThemedStyles(createStyles);
   const params = useLocalSearchParams<{ id?: string | string[] }>();
   const { orders, updateStatus } = useAdminOrders();
   const order = orders.find((item) => item.dbId === firstParam(params.id));
@@ -86,7 +89,7 @@ export default function AdminOrder() {
 
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={listStyles.screen}>
-      <StatusBar style="dark" />
+      <ThemedStatusBar />
       <CheckoutHeader title={`Order #${order.id}`} onBackPress={() => router.back()} />
 
       <ScrollView contentContainerStyle={formStyles.content}>
@@ -97,7 +100,10 @@ export default function AdminOrder() {
               This order was{" "}
               <Text
                 style={{
-                  color: STATUS_STYLES[order.status].color,
+                  color:
+                    order.status === "cancelled"
+                      ? colors.accent
+                      : STATUS_STYLES[order.status].color,
                   fontWeight: "700",
                 }}
               >

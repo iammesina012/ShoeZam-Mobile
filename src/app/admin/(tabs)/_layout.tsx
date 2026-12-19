@@ -1,7 +1,7 @@
-import { COLORS } from "@/theme/colors";
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 import type { ComponentProps } from "react";
+import { useTheme } from "@/context/ThemeContext";
 
 type IconName = ComponentProps<typeof Ionicons>["name"];
 
@@ -30,16 +30,17 @@ function tabOptions(title: string, icon: IconName, activeIcon: IconName) {
 // The admin bottom bar. Forms and single orders are outside this folder, so they open
 // full screen without the bar.
 export default function AdminTabsLayout() {
+  const { colors } = useTheme();
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: COLORS.accent,
-        tabBarInactiveTintColor: COLORS.secondary,
+        tabBarActiveTintColor: colors.accent,
+        tabBarInactiveTintColor: colors.secondary,
         tabBarStyle: {
-          backgroundColor: COLORS.background,
+          backgroundColor: colors.background,
           borderTopWidth: 1,
-          borderTopColor: COLORS.divider,
+          borderTopColor: colors.divider,
           height: 80,
           paddingTop: 8,
         },

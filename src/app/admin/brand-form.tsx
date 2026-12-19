@@ -1,14 +1,12 @@
 import CheckoutHeader from "@/components/CheckoutHeader";
 import ConfirmationModal from "@/components/ConfirmationModal";
 import { useBrands } from "@/context/BrandsContext";
-import { formStyles as styles } from "@/styles/admin.styles";
-import { COLORS } from "@/theme/colors";
+import { createFormStyles } from "@/styles/admin.styles";
 import type { PictureFile } from "@/types";
 import { pickPicture } from "@/utils/picture";
 import { firstParam } from "@/utils/route";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import {
   Image,
@@ -21,6 +19,8 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTheme, useThemedStyles } from "@/context/ThemeContext";
+import ThemedStatusBar from "@/components/ThemedStatusBar";
 
 // The database error codes that get their own message.
 const DUPLICATE_NAME = "23505";
@@ -32,6 +32,8 @@ function errorCode(error: unknown) {
 
 // Adds a brand, or changes the one whose id comes in the route.
 export default function BrandForm() {
+  const { colors, isDark } = useTheme();
+  const styles = useThemedStyles(createFormStyles);
   const params = useLocalSearchParams<{ id?: string | string[] }>();
   const brandId = firstParam(params.id);
   const { brands, addBrand, updateBrand, deleteBrand } = useBrands();
@@ -49,7 +51,8 @@ export default function BrandForm() {
   // a wrong id in the route (for example a brand that was just deleted).
   if (isEditing && !brand && !isSaving) {
     return (
-      <SafeAreaView edges={["top", "left", "right"]} style={{ flex: 1 }}>
+      <SafeAreaView edges={["top", "left", "right"]} style={{ flex: 1, backgroundColor: colors.background }}>
+        <ThemedStatusBar />
         <CheckoutHeader title="Edit Brand" onBackPress={() => router.back()} />
         <Text style={[styles.hint, { padding: 20 }]}>
           We couldn&apos;t find that brand.
@@ -128,9 +131,9 @@ export default function BrandForm() {
   return (
     <SafeAreaView
       edges={["top", "left", "right"]}
-      style={{ flex: 1, backgroundColor: COLORS.background }}
+      style={{ flex: 1, backgroundColor: colors.background }}
     >
-      <StatusBar style="dark" />
+      <ThemedStatusBar />
       <CheckoutHeader
         title={isEditing ? "Edit Brand" : "Add Brand"}
         onBackPress={() => router.back()}
@@ -160,6 +163,7 @@ export default function BrandForm() {
                 <Image
                   source={shownLogo}
                   style={styles.uploadPicture}
+                  tintColor={isDark ? colors.white : undefined}
                   resizeMode="contain"
                 />
               ) : (
@@ -167,7 +171,7 @@ export default function BrandForm() {
                   <Ionicons
                     name="cloud-upload-outline"
                     size={36}
-                    color={COLORS.fieldValue}
+                    color={colors.fieldValue}
                   />
                   <Text style={styles.uploadText}>Tap to upload image</Text>
                 </>
@@ -191,7 +195,7 @@ export default function BrandForm() {
               value={name}
               onChangeText={setName}
               placeholder="Brand name"
-              placeholderTextColor={COLORS.secondary}
+              placeholderTextColor={colors.secondary}
               style={[styles.input, showErrors && nameError ? styles.inputError : null]}
             />
             {isEditing ? (
