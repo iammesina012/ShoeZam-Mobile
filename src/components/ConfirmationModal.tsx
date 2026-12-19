@@ -1,5 +1,6 @@
-import { styles } from "@/styles/confirmation-modal.styles";
+import { createStyles } from "@/styles/confirmation-modal.styles";
 import { Modal, Text, TouchableOpacity, View } from "react-native";
+import { useThemedStyles } from "@/context/ThemeContext";
 
 type ConfirmationModalProps = {
   visible: boolean;
@@ -20,6 +21,7 @@ export default function ConfirmationModal({
   onCancel,
   onConfirm,
 }: ConfirmationModalProps) {
+  const styles = useThemedStyles(createStyles);
   return (
     <Modal
       animationType="fade"

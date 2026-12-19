@@ -2,8 +2,7 @@ import CheckoutHeader from "@/components/CheckoutHeader";
 import EmptyState from "@/components/EmptyState";
 import { useNotifications } from "@/context/NotificationContext";
 import { useOrders } from "@/context/OrderContext";
-import { styles } from "@/styles/notifications.styles";
-import { COLORS } from "@/theme/colors";
+import { createStyles } from "@/styles/notifications.styles";
 import type { AppNotification, OrderStatus } from "@/types";
 import {
   formatOrderDate,
@@ -13,7 +12,6 @@ import {
 import { formatOrderNumber } from "@/utils/orderRows";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useFocusEffect } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import { useCallback, useState, type ComponentProps } from "react";
 import {
   ActivityIndicator,
@@ -24,6 +22,8 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTheme, useThemedStyles } from "@/context/ThemeContext";
+import ThemedStatusBar from "@/components/ThemedStatusBar";
 
 // What happened to the order, and the icon shown beside it.
 const UPDATES: Record<
@@ -41,6 +41,8 @@ const UPDATES: Record<
 const PREVIEW_COUNT = 10;
 
 export default function Notifications() {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const [showAll, setShowAll] = useState(false);
   const {
     notifications,
@@ -97,14 +99,14 @@ export default function Notifications() {
             <Ionicons
               name="checkmark-done-outline"
               size={16}
-              color={COLORS.accent}
+              color={colors.accent}
             />
             <Text style={styles.markAllText}>Mark all as read</Text>
           </TouchableOpacity>
 
           {shown.map((notification) => {
             const update = UPDATES[notification.status];
-            const colors = STATUS_STYLES[notification.status];
+            const badge = STATUS_STYLES[notification.status];
             const message = `Your order ${formatOrderNumber(notification.orderDbId)} ${update.text}.`;
 
             return (
@@ -118,10 +120,10 @@ export default function Notifications() {
                 <View
                   style={[
                     styles.icon,
-                    { backgroundColor: colors.backgroundColor },
+                    { backgroundColor: badge.backgroundColor },
                   ]}
                 >
-                  <Ionicons name={update.icon} size={22} color={colors.color} />
+                  <Ionicons name={update.icon} size={22} color={badge.color} />
                 </View>
                 <View style={styles.body}>
                   <Text
@@ -158,7 +160,7 @@ export default function Notifications() {
       );
     }
 
-    if (isLoading) return <ActivityIndicator color={COLORS.accent} />;
+    if (isLoading) return <ActivityIndicator color={colors.accent} />;
 
     if (loadFailed) {
       return (
@@ -183,7 +185,7 @@ export default function Notifications() {
 
   return (
     <SafeAreaView style={styles.screen}>
-      <StatusBar style="dark" />
+      <ThemedStatusBar />
       <CheckoutHeader title="Notifications" onBackPress={() => router.back()} />
       {renderContent()}
     </SafeAreaView>

@@ -1,7 +1,8 @@
-import { styles } from "@/styles/checkout.styles";
+import { createStyles } from "@/styles/checkout.styles";
 import type { ShippingAddress } from "@/types";
 import { formatShippingAddress } from "@/utils/address";
 import { Text, View } from "react-native";
+import { useThemedStyles } from "@/context/ThemeContext";
 
 // Shows an address as "name phone" followed by the full address.
 export default function AddressSummary({
@@ -9,6 +10,7 @@ export default function AddressSummary({
 }: {
   address: ShippingAddress;
 }) {
+  const styles = useThemedStyles(createStyles);
   return (
     <>
       <View style={styles.addressContactRow}>

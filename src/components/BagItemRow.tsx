@@ -1,5 +1,4 @@
-import { styles } from "@/styles/bag.styles";
-import { COLORS } from "@/theme/colors";
+import { createStyles } from "@/styles/bag.styles";
 import type { BagItem } from "@/types";
 import type { BagLine } from "@/utils/bag";
 import { formatCurrency } from "@/utils/money";
@@ -7,6 +6,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { Image, Pressable, Text, TouchableOpacity, View } from "react-native";
 import ReanimatedSwipeable from "react-native-gesture-handler/ReanimatedSwipeable";
+import { useTheme, useThemedStyles } from "@/context/ThemeContext";
 
 type BagItemRowProps = {
   line: BagLine;
@@ -23,6 +23,8 @@ export default function BagItemRow({
   onDecrease,
   onRequestRemove,
 }: BagItemRowProps) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { item, product, lineTotal } = line;
 
   return (
@@ -42,7 +44,7 @@ export default function BagItemRow({
           style={styles.deleteAction}
           onPress={() => onRequestRemove(item)}
         >
-          <Ionicons name="trash-outline" size={22} color={COLORS.background} />
+          <Ionicons name="trash-outline" size={22} color={colors.white} />
           <Text style={styles.deleteText}>Delete</Text>
         </Pressable>
       )}
@@ -87,7 +89,7 @@ export default function BagItemRow({
                 <Ionicons
                   name="remove-outline"
                   size={16}
-                  color={COLORS.primary}
+                  color={colors.primary}
                 />
               </TouchableOpacity>
 
@@ -100,7 +102,7 @@ export default function BagItemRow({
                 style={styles.quantityButton}
                 onPress={() => onIncrease(item)}
               >
-                <Ionicons name="add-outline" size={16} color={COLORS.primary} />
+                <Ionicons name="add-outline" size={16} color={colors.primary} />
               </TouchableOpacity>
             </View>
           </View>

@@ -2,10 +2,9 @@ import CheckoutHeader from "@/components/CheckoutHeader";
 import EmptyState from "@/components/EmptyState";
 import { firstParam } from "@/utils/route";
 import { useAddress } from "@/context/AddressContext";
-import { styles } from "@/styles/checkout.styles";
+import { createStyles } from "@/styles/checkout.styles";
 import type { ShippingAddress, ShippingAddressInput } from "@/types";
 import { router, useLocalSearchParams } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import {
   KeyboardAvoidingView,
@@ -18,6 +17,8 @@ import {
   type KeyboardTypeOptions,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useThemedStyles } from "@/context/ThemeContext";
+import ThemedStatusBar from "@/components/ThemedStatusBar";
 
 type AddressField = {
   key: keyof ShippingAddressInput;
@@ -115,6 +116,7 @@ export default function AddressForm() {
 }
 
 function AddressFormFields({ addressId }: { addressId?: string }) {
+  const styles = useThemedStyles(createStyles);
   const { addresses, addAddress, updateAddress } = useAddress();
   const existingAddress = addresses.find(
     (address) => address.id === addressId,
@@ -210,7 +212,7 @@ function AddressFormFields({ addressId }: { addressId?: string }) {
         edges={["top", "left", "right"]}
         style={styles.selectionScreen}
       >
-        <StatusBar style="dark" />
+        <ThemedStatusBar />
         <CheckoutHeader title="Edit Address" />
         <EmptyState
           icon="location-outline"
@@ -230,7 +232,7 @@ function AddressFormFields({ addressId }: { addressId?: string }) {
       edges={["top", "left", "right"]}
       style={styles.selectionScreen}
     >
-      <StatusBar style="dark" />
+      <ThemedStatusBar />
       <CheckoutHeader title={title} />
 
       <KeyboardAvoidingView

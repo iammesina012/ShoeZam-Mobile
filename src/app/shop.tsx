@@ -4,14 +4,16 @@ import Header from "@/components/Header";
 import ProductGrid from "@/components/ProductGrid";
 import { useProducts } from "@/context/ProductsContext";
 import { useCatalogFilters } from "@/hooks/useCatalogFilters";
-import { styles } from "@/styles/catalog.styles";
+import { createStyles } from "@/styles/catalog.styles";
 import { CATALOG_SORT_OPTIONS } from "@/utils/catalog";
 import { router } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import { ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useThemedStyles } from "@/context/ThemeContext";
+import ThemedStatusBar from "@/components/ThemedStatusBar";
 
 export default function ShopAll() {
+  const styles = useThemedStyles(createStyles);
   const { products } = useProducts();
   const {
     filterSections,
@@ -24,7 +26,7 @@ export default function ShopAll() {
 
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={styles.screen}>
-      <StatusBar style="dark" />
+      <ThemedStatusBar />
       {/* return to home even when this screen was opened directly. */}
       <Header
         title="All Products"

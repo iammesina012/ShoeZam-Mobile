@@ -1,15 +1,17 @@
 import CheckoutHeader from "@/components/CheckoutHeader";
 import { usePayment } from "@/context/PaymentContext";
 import { PAYMENT_METHODS } from "@/data/paymentMethods";
-import { COLORS } from "@/theme/colors";
-import { styles } from "@/styles/payment-method-selection.styles";
+import { createStyles } from "@/styles/payment-method-selection.styles";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTheme, useThemedStyles } from "@/context/ThemeContext";
+import ThemedStatusBar from "@/components/ThemedStatusBar";
 
 export default function PaymentMethodSelection() {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const { selectedPaymentMethodId, selectPaymentMethod } = usePayment();
 
   function choosePaymentMethod(
@@ -21,7 +23,7 @@ export default function PaymentMethodSelection() {
 
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={styles.screen}>
-      <StatusBar style="dark" />
+      <ThemedStatusBar />
       <CheckoutHeader title="Choose Payment Method" />
 
       <ScrollView
@@ -56,7 +58,7 @@ export default function PaymentMethodSelection() {
                 <Ionicons
                   name={method.icon}
                   size={23}
-                  color={method.available ? COLORS.primary : COLORS.secondary}
+                  color={method.available ? colors.primary : colors.secondary}
                 />
               </View>
 
@@ -71,7 +73,7 @@ export default function PaymentMethodSelection() {
                 <Ionicons
                   name={isSelected ? "radio-button-on" : "radio-button-off"}
                   size={22}
-                  color={isSelected ? COLORS.accent : COLORS.secondary}
+                  color={isSelected ? colors.accent : colors.secondary}
                 />
               ) : (
                 <Text style={styles.comingSoon}>Coming soon</Text>
@@ -86,7 +88,7 @@ export default function PaymentMethodSelection() {
           <Ionicons
             name="shield-checkmark-outline"
             size={18}
-            color={COLORS.secondary}
+            color={colors.secondary}
           />
           <Text style={styles.noticeText}>
             Digital payments will be enabled once secure payment processing is

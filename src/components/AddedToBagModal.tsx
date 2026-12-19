@@ -1,7 +1,7 @@
-import { styles } from "@/styles/product.styles";
-import { COLORS } from "@/theme/colors";
+import { createStyles } from "@/styles/product.styles";
 import { Ionicons } from "@expo/vector-icons";
 import { Modal, Pressable, Text, TouchableOpacity, View } from "react-native";
+import { useTheme, useThemedStyles } from "@/context/ThemeContext";
 
 type AddedToBagModalProps = {
   visible: boolean;
@@ -15,6 +15,8 @@ export default function AddedToBagModal({
   onViewBag,
   onContinueShopping,
 }: AddedToBagModalProps) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   return (
     <Modal
       visible={visible}
@@ -25,7 +27,7 @@ export default function AddedToBagModal({
       <View style={styles.addedModalOverlay}>
         <View style={styles.addedModal}>
           <View style={styles.addedModalHeading}>
-            <Ionicons name="checkmark-circle" size={40} color={COLORS.accent} />
+            <Ionicons name="checkmark-circle" size={40} color={colors.accent} />
             <Text style={styles.addedModalTitle}>Added to bag</Text>
           </View>
 

@@ -3,8 +3,7 @@ import EmptyState from "@/components/EmptyState";
 import Header from "@/components/Header";
 import { formatCurrency } from "@/utils/money";
 import ConfirmationModal from "@/components/ConfirmationModal";
-import { styles } from "@/styles/bag.styles";
-import { StatusBar } from "expo-status-bar";
+import { createStyles } from "@/styles/bag.styles";
 import {
   TouchableOpacity,
   ScrollView,
@@ -18,8 +17,11 @@ import { useProducts } from "@/context/ProductsContext";
 import { getBagLines, getBagTotal } from "@/utils/bag";
 import { useState } from "react";
 import type { BagItem } from "@/types";
+import { useThemedStyles } from "@/context/ThemeContext";
+import ThemedStatusBar from "@/components/ThemedStatusBar";
 
 export default function Bag() {
+  const styles = useThemedStyles(createStyles);
   const [isRemoveModalVisible, setIsRemoveModalVisible] = useState(false);
   const [selectedItemToRemove, setSelectedItemToRemove] =
     useState<BagItem | null>(null);
@@ -50,7 +52,7 @@ export default function Bag() {
 
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={styles.screen}>
-      <StatusBar style="dark" />
+      <ThemedStatusBar />
       {/* App Bar */}
       <Header title="My Shopping Bag" />
 

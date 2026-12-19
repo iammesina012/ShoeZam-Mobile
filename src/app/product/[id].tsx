@@ -7,11 +7,9 @@ import { formatCurrency } from "@/utils/money";
 import { useWishlist } from "@/context/WishlistContext";
 import { useBag } from "@/context/BagContext";
 import { useProducts } from "@/context/ProductsContext";
-import { styles } from "@/styles/product.styles";
-import { COLORS } from "@/theme/colors";
+import { createStyles } from "@/styles/product.styles";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import {
   Image,
@@ -22,8 +20,12 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTheme, useThemedStyles } from "@/context/ThemeContext";
+import ThemedStatusBar from "@/components/ThemedStatusBar";
 
 export default function ProductDetails() {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   // Context and route values
   const { addToBag } = useBag();
   const { products } = useProducts();
@@ -44,7 +46,7 @@ export default function ProductDetails() {
   if (!product) {
     return (
       <SafeAreaView style={styles.screen} edges={["top", "left", "right"]}>
-        <StatusBar style="dark" />
+        <ThemedStatusBar />
         <Header showBack showBag />
         <View style={styles.notFound}>
           <Text style={styles.notFoundText}>We couldn&apos;t find that product.</Text>
@@ -103,8 +105,8 @@ export default function ProductDetails() {
 
   return (
     <SafeAreaView style={styles.screen} edges={["top", "left", "right"]}>
-      <StatusBar style="dark" />
-      <Header showBack showBag backgroundColor={COLORS.surface} />
+      <ThemedStatusBar />
+      <Header showBack showBag backgroundColor={colors.imageSurface} />
 
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Product Image Section */}
@@ -132,7 +134,7 @@ export default function ProductDetails() {
               <Ionicons
                 name={isInWishlist ? "heart" : "heart-outline"}
                 size={24}
-                color={isInWishlist ? COLORS.accent : COLORS.primary}
+                color={isInWishlist ? colors.accent : colors.primary}
               />
             </Pressable>
           </View>
@@ -182,7 +184,7 @@ export default function ProductDetails() {
           disabled={isAdding}
           onPress={handleAddToBag}
         >
-          <Ionicons name="bag-outline" size={24} color={COLORS.background} />
+          <Ionicons name="bag-outline" size={24} color={colors.white} />
           <Text style={styles.addToBagText}>Add to Bag</Text>
         </TouchableOpacity>
       </SafeAreaView>

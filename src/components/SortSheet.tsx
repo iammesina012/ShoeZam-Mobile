@@ -1,8 +1,9 @@
 import BottomSheet from "@/components/BottomSheet";
-import { COLORS } from "@/theme/colors";
 import type { CatalogSortOption, CatalogSortValue } from "@/utils/catalog";
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, TouchableOpacity } from "react-native";
+import { useTheme, useThemedStyles } from "@/context/ThemeContext";
+import type { Colors } from "@/theme/colors";
 
 type SortSheetProps = {
   options: CatalogSortOption[];
@@ -17,6 +18,8 @@ export default function SortSheet({
   onSelect,
   onClose,
 }: SortSheetProps) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   return (
     <BottomSheet title="Sort by" onClose={onClose}>
       {/* show each sort choice and mark the active one. */}
@@ -34,7 +37,7 @@ export default function SortSheet({
         >
           <Text style={styles.optionText}>{option.label}</Text>
           {selectedValue === option.value && (
-            <Ionicons name="checkmark" size={22} color={COLORS.accent} />
+            <Ionicons name="checkmark" size={22} color={colors.accent} />
           )}
         </TouchableOpacity>
       ))}
@@ -42,18 +45,19 @@ export default function SortSheet({
   );
 }
 
-const styles = StyleSheet.create({
-  option: {
-    minHeight: 52,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginHorizontal: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
-  },
-  optionText: {
-    color: COLORS.primary,
-    fontSize: 15,
-  },
-});
+const createStyles = (colors: Colors) =>
+  StyleSheet.create({
+    option: {
+      minHeight: 52,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      marginHorizontal: 20,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    optionText: {
+      color: colors.primary,
+      fontSize: 15,
+    },
+  });

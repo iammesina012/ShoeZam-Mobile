@@ -1,15 +1,17 @@
-import { styles } from "@/styles/order-confirmation.styles";
-import { COLORS } from "@/theme/colors";
+import { createStyles } from "@/styles/order-confirmation.styles";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import { Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTheme, useThemedStyles } from "@/context/ThemeContext";
+import ThemedStatusBar from "@/components/ThemedStatusBar";
 
 export default function OrderConfirmation() {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   return (
     <SafeAreaView edges={["top", "bottom", "left", "right"]} style={styles.screen}>
-      <StatusBar style="dark" />
+      <ThemedStatusBar />
 
       <View style={styles.content}>
         <View style={styles.confirmation}>
@@ -17,7 +19,7 @@ export default function OrderConfirmation() {
             <Ionicons
               name="checkmark"
               size={42}
-              color={COLORS.background}
+              color={colors.white}
             />
           </View>
           <Text style={styles.title}>Order placed successfully!</Text>

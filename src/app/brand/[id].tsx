@@ -5,14 +5,16 @@ import CatalogControls from "@/components/CatalogControls";
 import { useBrands } from "@/context/BrandsContext";
 import { useProducts } from "@/context/ProductsContext";
 import { useCatalogFilters } from "@/hooks/useCatalogFilters";
-import { styles } from "@/styles/brand.styles";
+import { createStyles } from "@/styles/brand.styles";
 import { CATALOG_SORT_OPTIONS } from "@/utils/catalog";
 import { useLocalSearchParams } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import { ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useThemedStyles } from "@/context/ThemeContext";
+import ThemedStatusBar from "@/components/ThemedStatusBar";
 
 export default function BrandCollection() {
+  const styles = useThemedStyles(createStyles);
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { products } = useProducts();
   const { brands } = useBrands();
@@ -32,7 +34,7 @@ export default function BrandCollection() {
 
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={styles.screen}>
-      <StatusBar style="dark" />
+      <ThemedStatusBar />
       <Header
         title={brand?.name ?? "Brand"}
         centerTitle

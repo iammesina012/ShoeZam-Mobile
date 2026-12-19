@@ -15,6 +15,11 @@ export const COLORS = {
   black: "#000000",
   // behind shoe pictures and brand logos.
   imageSurface: "#F2F2F2",
+  // small grey text, such as the rest of an address.
+  detail: "#666666",
+  // popups and bottom sheets, and the grey button inside them.
+  popup: "#FFFFFF",
+  popupButton: "#F2F2F2",
 };
 
 export type Colors = typeof COLORS;
@@ -36,4 +41,7 @@ export const DARK_COLORS: Colors = {
   white: "#FFFFFF",
   black: "#000000",
   imageSurface: "#262626",
+  detail: "#B0B0B5",
+  popup: "#1C1C1E",
+  popupButton: "#2C2C2E",
 };

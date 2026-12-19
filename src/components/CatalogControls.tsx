@@ -2,11 +2,12 @@ import FilterSheet, {
   type CatalogFilterSection,
 } from "@/components/FilterSheet";
 import SortSheet from "@/components/SortSheet";
-import { COLORS } from "@/theme/colors";
 import type { CatalogSortOption, CatalogSortValue } from "@/utils/catalog";
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { useTheme, useThemedStyles } from "@/context/ThemeContext";
+import type { Colors } from "@/theme/colors";
 
 // screens import these types from here.
 export type { CatalogFilterSection, CatalogSortOption };
@@ -29,6 +30,8 @@ export default function CatalogControls({
   selectedSort,
   onSortChange,
 }: CatalogControlsProps) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(createStyles);
   const [isFilterVisible, setIsFilterVisible] = useState(false);
   const [isSortVisible, setIsSortVisible] = useState(false);
 
@@ -41,7 +44,7 @@ export default function CatalogControls({
           style={styles.catalogControlButton}
           onPress={() => setIsFilterVisible(true)}
         >
-          <Ionicons name="options-outline" size={20} color={COLORS.accent} />
+          <Ionicons name="options-outline" size={20} color={colors.accent} />
           <Text style={styles.catalogControlText}>Filter</Text>
         </TouchableOpacity>
 
@@ -54,7 +57,7 @@ export default function CatalogControls({
           <Ionicons
             name="swap-vertical-outline"
             size={20}
-            color={COLORS.accent}
+            color={colors.accent}
           />
           <Text style={styles.catalogControlText}>Sort by</Text>
         </TouchableOpacity>
@@ -81,26 +84,27 @@ export default function CatalogControls({
   );
 }
 
-const styles = StyleSheet.create({
-  catalogControls: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginHorizontal: 20,
-    marginTop: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
-  },
-  catalogControlButton: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    minHeight: 48,
-  },
-  catalogControlText: {
-    color: COLORS.primary,
-    fontSize: 14,
-    fontWeight: "600",
-  },
-});
+const createStyles = (colors: Colors) =>
+  StyleSheet.create({
+    catalogControls: {
+      flexDirection: "row",
+      alignItems: "center",
+      marginHorizontal: 20,
+      marginTop: 12,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    catalogControlButton: {
+      flex: 1,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 6,
+      minHeight: 48,
+    },
+    catalogControlText: {
+      color: colors.primary,
+      fontSize: 14,
+      fontWeight: "600",
+    },
+  });

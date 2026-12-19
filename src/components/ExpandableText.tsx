@@ -1,4 +1,3 @@
-import { COLORS } from "@/theme/colors";
 import { useState } from "react";
 import {
   Pressable,
@@ -8,6 +7,7 @@ import {
   type StyleProp,
   type TextStyle,
 } from "react-native";
+import { useTheme } from "@/context/ThemeContext";
 
 type ExpandableTextProps = {
   children: string;
@@ -26,6 +26,7 @@ export default function ExpandableText({
   collapsedLines = 4,
   lineHeight = 22,
 }: ExpandableTextProps) {
+  const { colors } = useTheme();
   // how tall the whole text is on this screen. Unknown until it is drawn once in full,
   // and kept after that (the cut-short text is shorter).
   const [fullHeight, setFullHeight] = useState<number | null>(null);
@@ -56,7 +57,7 @@ export default function ExpandableText({
           onPress={() => setIsExpanded((current) => !current)}
           style={{ alignSelf: "flex-start", marginTop: 8 }}
         >
-          <Text style={{ color: COLORS.accent, fontWeight: "600" }}>
+          <Text style={{ color: colors.accent, fontWeight: "600" }}>
             {isExpanded ? "See less" : "See all"}
           </Text>
         </Pressable>

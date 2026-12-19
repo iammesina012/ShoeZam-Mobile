@@ -1,6 +1,7 @@
-import { styles } from "@/styles/product.styles";
+import { createStyles } from "@/styles/product.styles";
 import type { Product } from "@/types";
 import { Pressable, Text, View } from "react-native";
+import { useThemedStyles } from "@/context/ThemeContext";
 
 type ColorPickerProps = {
   colors: Product["colors"];
@@ -16,6 +17,7 @@ export default function ColorPicker({
   showError,
   onSelect,
 }: ColorPickerProps) {
+  const styles = useThemedStyles(createStyles);
   return (
     <View>
       <Text style={styles.productColor}>Colors</Text>

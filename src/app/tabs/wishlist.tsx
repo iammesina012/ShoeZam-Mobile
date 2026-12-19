@@ -4,14 +4,16 @@ import ProductGrid from "@/components/ProductGrid";
 import { useWishlist } from "@/context/WishlistContext";
 import { useBrands } from "@/context/BrandsContext";
 import { useProducts } from "@/context/ProductsContext";
-import { styles } from "@/styles/wishlist.styles";
+import { createStyles } from "@/styles/wishlist.styles";
 import { router } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useState } from "react";
+import { useThemedStyles } from "@/context/ThemeContext";
+import ThemedStatusBar from "@/components/ThemedStatusBar";
 
 export default function Wishlist() {
+  const styles = useThemedStyles(createStyles);
   const [selectedBrand, setSelectedBrand] = useState<string | null>(null);
   const { wishlistIds } = useWishlist();
   const { products } = useProducts();
@@ -34,7 +36,7 @@ export default function Wishlist() {
 
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={styles.screen}>
-      <StatusBar style="dark" />
+      <ThemedStatusBar />
       {/* App Bar */}
       <Header title="My Wishlist" />
 

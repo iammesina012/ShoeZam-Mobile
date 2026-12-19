@@ -4,16 +4,18 @@ import SearchBar from "@/components/SearchBar";
 import CatalogControls from "@/components/CatalogControls";
 import ProductGrid from "@/components/ProductGrid";
 import Header from "@/components/Header";
-import { COLORS } from "@/theme/colors";
 import { useCatalogFilters } from "@/hooks/useCatalogFilters";
 import { CATALOG_SORT_OPTIONS } from "@/utils/catalog";
 import { useLocalSearchParams } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useState } from "react";
+import { useThemedStyles } from "@/context/ThemeContext";
+import type { Colors } from "@/theme/colors";
+import ThemedStatusBar from "@/components/ThemedStatusBar";
 
 export default function SearchResults() {
+  const styles = useThemedStyles(createStyles);
   // reads the search text sent from the home screen.
   const { query: routeQuery } = useLocalSearchParams<{ query?: string }>();
   const { products } = useProducts();
@@ -41,7 +43,7 @@ export default function SearchResults() {
 
   return (
     <SafeAreaView style={styles.screen}>
-      <StatusBar style="dark" />
+      <ThemedStatusBar />
       {/* back button, search bar, and bag. */}
       <Header
         showBack
@@ -84,21 +86,22 @@ export default function SearchResults() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: COLORS.background,
-  },
-  // ---------- Product Catalog ----------
-  productCatalogSection: {
-    marginTop: 0,
-  },
-  productGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-    marginTop: 14,
-    paddingHorizontal: 20,
-    rowGap: 20,
-  },
-});
+const createStyles = (colors: Colors) =>
+  StyleSheet.create({
+    screen: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    // ---------- Product Catalog ----------
+    productCatalogSection: {
+      marginTop: 0,
+    },
+    productGrid: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      justifyContent: "space-between",
+      marginTop: 14,
+      paddingHorizontal: 20,
+      rowGap: 20,
+    },
+  });

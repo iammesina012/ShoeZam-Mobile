@@ -1,5 +1,6 @@
-import { styles } from "@/styles/product.styles";
+import { createStyles } from "@/styles/product.styles";
 import { Pressable, ScrollView, Text, View } from "react-native";
+import { useThemedStyles } from "@/context/ThemeContext";
 
 type SizePickerProps = {
   sizes: string[];
@@ -18,6 +19,7 @@ export default function SizePicker({
   errorMessage,
   onSelect,
 }: SizePickerProps) {
+  const styles = useThemedStyles(createStyles);
   return (
     <View>
       <Text style={styles.productSize}>Sizes</Text>

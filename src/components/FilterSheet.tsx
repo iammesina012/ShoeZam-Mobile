@@ -1,7 +1,8 @@
 import BottomSheet from "@/components/BottomSheet";
-import { COLORS } from "@/theme/colors";
 import { useState } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { useThemedStyles } from "@/context/ThemeContext";
+import type { Colors } from "@/theme/colors";
 
 // describes one group of filter choices.
 export type CatalogFilterSection = {
@@ -25,6 +26,7 @@ export default function FilterSheet({
   onApply,
   onClose,
 }: FilterSheetProps) {
+  const styles = useThemedStyles(createStyles);
   // keep choices separate until the shopper applies them. Start with the
   // filters that are already active.
   const [draftFilters, setDraftFilters] = useState<Record<string, string[]>>(
@@ -125,78 +127,79 @@ export default function FilterSheet({
   );
 }
 
-const styles = StyleSheet.create({
-  options: {
-    paddingHorizontal: 20,
-  },
-  sectionTitle: {
-    marginTop: 20,
-    marginBottom: 10,
-    fontSize: 16,
-    fontWeight: "600",
-    color: COLORS.primary,
-  },
-  optionList: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 8,
-  },
-  option: {
-    minHeight: 40,
-    justifyContent: "center",
-    paddingHorizontal: 14,
-    borderWidth: 1,
-    borderColor: COLORS.borderStrong,
-    borderRadius: 20,
-  },
-  sizeOption: {
-    minWidth: 48,
-    alignItems: "center",
-  },
-  selectedOption: {
-    borderColor: COLORS.accent,
-    backgroundColor: COLORS.accent,
-  },
-  optionText: {
-    color: COLORS.primary,
-    fontSize: 14,
-  },
-  selectedOptionText: {
-    color: COLORS.background,
-  },
-  footer: {
-    flexDirection: "row",
-    gap: 12,
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    borderTopWidth: 1,
-    borderTopColor: COLORS.border,
-  },
-  clearButton: {
-    minWidth: 96,
-    minHeight: 48,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: COLORS.borderStrong,
-    borderRadius: 12,
-  },
-  clearButtonText: {
-    color: COLORS.primary,
-    fontSize: 15,
-    fontWeight: "600",
-  },
-  applyButton: {
-    flex: 1,
-    minHeight: 48,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: COLORS.accent,
-    borderRadius: 12,
-  },
-  applyButtonText: {
-    color: COLORS.background,
-    fontSize: 15,
-    fontWeight: "600",
-  },
-});
+const createStyles = (colors: Colors) =>
+  StyleSheet.create({
+    options: {
+      paddingHorizontal: 20,
+    },
+    sectionTitle: {
+      marginTop: 20,
+      marginBottom: 10,
+      fontSize: 16,
+      fontWeight: "600",
+      color: colors.primary,
+    },
+    optionList: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: 8,
+    },
+    option: {
+      minHeight: 40,
+      justifyContent: "center",
+      paddingHorizontal: 14,
+      borderWidth: 1,
+      borderColor: colors.borderStrong,
+      borderRadius: 20,
+    },
+    sizeOption: {
+      minWidth: 48,
+      alignItems: "center",
+    },
+    selectedOption: {
+      borderColor: colors.accent,
+      backgroundColor: colors.accent,
+    },
+    optionText: {
+      color: colors.primary,
+      fontSize: 14,
+    },
+    selectedOptionText: {
+      color: colors.white,
+    },
+    footer: {
+      flexDirection: "row",
+      gap: 12,
+      paddingHorizontal: 20,
+      paddingTop: 16,
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+    },
+    clearButton: {
+      minWidth: 96,
+      minHeight: 48,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: 1,
+      borderColor: colors.borderStrong,
+      borderRadius: 12,
+    },
+    clearButtonText: {
+      color: colors.primary,
+      fontSize: 15,
+      fontWeight: "600",
+    },
+    applyButton: {
+      flex: 1,
+      minHeight: 48,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.accent,
+      borderRadius: 12,
+    },
+    applyButtonText: {
+      color: colors.white,
+      fontSize: 15,
+      fontWeight: "600",
+    },
+  });

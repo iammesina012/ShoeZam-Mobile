@@ -3,12 +3,10 @@ import CheckoutHeader from "@/components/CheckoutHeader";
 import { formatCurrency } from "@/utils/money";
 import { useAddress } from "@/context/AddressContext";
 import { useBag } from "@/context/BagContext";
-import { styles as bagStyles } from "@/styles/bag.styles";
-import { styles } from "@/styles/checkout.styles";
-import { COLORS } from "@/theme/colors";
+import { createStyles as createBagStyles } from "@/styles/bag.styles";
+import { createStyles } from "@/styles/checkout.styles";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import {
   Pressable,
@@ -23,8 +21,13 @@ import { getBagLines, getBagTotal } from "@/utils/bag";
 import { useOrders } from "@/context/OrderContext";
 import { usePayment } from "@/context/PaymentContext";
 import { PAYMENT_METHODS } from "@/data/paymentMethods";
+import { useTheme, useThemedStyles } from "@/context/ThemeContext";
+import ThemedStatusBar from "@/components/ThemedStatusBar";
 
 export default function Checkout() {
+  const { colors } = useTheme();
+  const bagStyles = useThemedStyles(createBagStyles);
+  const styles = useThemedStyles(createStyles);
   const { bagItems, clearBag } = useBag();
   const { products } = useProducts();
   const { selectedAddress } = useAddress();
@@ -83,7 +86,7 @@ export default function Checkout() {
 
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={styles.screen}>
-      <StatusBar style="dark" />
+      <ThemedStatusBar />
       <CheckoutHeader title="Checkout" />
 
       <ScrollView
@@ -112,7 +115,7 @@ export default function Checkout() {
               onPress={() => router.push("/address-selection")}
               style={styles.addressAction}
             >
-              <Ionicons name="add" size={20} color={COLORS.primary} />
+              <Ionicons name="add" size={20} color={colors.primary} />
               <Text style={styles.addressActionText}>Add Shipping Address</Text>
             </TouchableOpacity>
           )}
@@ -134,7 +137,7 @@ export default function Checkout() {
                 <Ionicons
                   name={selectedPaymentMethod?.icon ?? "cash-outline"}
                   size={23}
-                  color={COLORS.primary}
+                  color={colors.primary}
                 />
               </View>
               <View style={styles.paymentDetails}>
