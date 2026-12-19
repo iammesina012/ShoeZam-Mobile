@@ -21,7 +21,7 @@ export default function Home() {
   const { products } = useProducts();
   const { brands } = useBrands();
   const { refreshNotifications } = useNotifications();
-  const { isDark } = useTheme();
+  const { isDark, colors } = useTheme();
   const styles = useThemedStyles(createStyles);
 
   // so the red dot on the bell is up to date each time Home is opened.
@@ -109,7 +109,13 @@ export default function Home() {
               >
                 <View style={styles.brandCard}>
                   {brand.logo ? (
-                    <Image source={brand.logo} style={styles.brandLogo} resizeMode="contain" />
+                    <Image
+                      source={brand.logo}
+                      style={styles.brandLogo}
+                      resizeMode="contain"
+                      // the logos are black, so they are shown in white on the dark card.
+                      tintColor={isDark ? colors.white : undefined}
+                    />
                   ) : (
                     // no logo uploaded yet: the first letter of the name instead.
                     <Text style={styles.shopAllCardText}>{brand.name.charAt(0)}</Text>

@@ -13,8 +13,7 @@ export const COLORS = {
   // the same in both themes: text on a red or black area, and the black button on it.
   white: "#FFFFFF",
   black: "#000000",
-  // behind shoe pictures and brand logos. Stays light in dark mode, because the
-  // logos are often black.
+  // behind shoe pictures and brand logos.
   imageSurface: "#F2F2F2",
 };
 
@@ -36,5 +35,5 @@ export const DARK_COLORS: Colors = {
   overlay: "rgba(0, 0, 0, 0.7)",
   white: "#FFFFFF",
   black: "#000000",
-  imageSurface: "#E9E9EB",
+  imageSurface: "#262626",
 };
