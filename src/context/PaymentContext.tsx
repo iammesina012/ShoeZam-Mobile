@@ -2,12 +2,13 @@ import { useAuth } from "@/context/AuthContext";
 import { usePersistentState } from "@/hooks/usePersistentState";
 import { useUserStorageKey } from "@/hooks/useUserStorageKey";
 import { getSupabaseClient } from "@/lib/supabase";
-import { PAYMENT_METHODS, type PaymentMethodId } from "@/data/paymentMethods";
+import { CASH_ON_DELIVERY } from "@/data/paymentMethods";
 import type {
   PaymentProvider as MethodProvider,
   SavedPaymentCategory,
 } from "@/data/paymentProviders";
 import type {
+  CheckoutPaymentOption,
   NewSavedPaymentMethod,
   PaymentContextType,
   PersistenceState,
@@ -23,7 +24,6 @@ import {
 
 const PaymentContext = createContext<PaymentContextType | undefined>(undefined);
 const STORAGE_KEY = "shoezam:payment-method:v1";
-const DEFAULT_PAYMENT_METHOD_ID: PaymentMethodId = "cash-on-delivery";
 
 // A row of the Supabase "payment_methods" table. It only holds a masked
 // identifier, never a full card or account number.
@@ -59,12 +59,18 @@ function toRow(method: NewSavedPaymentMethod) {
 
 type SavedMethodsLoad = { userId: string | null; status: "ready" | "error" };
 
-function restorePaymentMethod(storedValue: unknown): PaymentMethodId {
-  const savedMethod = PAYMENT_METHODS.find(
-    (method) => method.id === storedValue && method.available,
-  );
+function restorePaymentMethod(storedValue: unknown): string {
+  return typeof storedValue === "string" ? storedValue : CASH_ON_DELIVERY.id;
+}
 
-  return savedMethod?.id ?? DEFAULT_PAYMENT_METHOD_ID;
+function toCheckoutOption(method: SavedPaymentMethod): CheckoutPaymentOption {
+  return {
+    id: method.id,
+    label: method.provider,
+    description: `${method.accountName} · ${method.maskedIdentifier}`,
+    icon:
+      method.category === "card" ? "card-outline" : "phone-portrait-outline",
+  };
 }
 
 export function PaymentProvider({ children }: { children: ReactNode }) {
@@ -77,9 +83,9 @@ export function PaymentProvider({ children }: { children: ReactNode }) {
     value: selectedPaymentMethodId,
     setValue: setSelectedPaymentMethodId,
     persistence: selectedMethodPersistence,
-  } = usePersistentState<PaymentMethodId>(
+  } = usePersistentState<string>(
     storageKey,
-    DEFAULT_PAYMENT_METHOD_ID,
+    CASH_ON_DELIVERY.id,
     restorePaymentMethod,
   );
   const [savedPaymentMethods, setSavedPaymentMethods] = useState<
@@ -147,14 +153,16 @@ export function PaymentProvider({ children }: { children: ReactNode }) {
     },
   };
 
-  function selectPaymentMethod(paymentMethodId: PaymentMethodId) {
-    const method = PAYMENT_METHODS.find(
-      (option) => option.id === paymentMethodId,
-    );
+  const checkoutOptions = [
+    CASH_ON_DELIVERY,
+    ...savedPaymentMethods.map(toCheckoutOption),
+  ];
+  // A removed method falls back to Cash on Delivery.
+  const selectedPaymentOption =
+    checkoutOptions.find((option) => option.id === selectedPaymentMethodId) ??
+    CASH_ON_DELIVERY;
 
-    // ignore methods that can't be used yet instead of crashing.
-    if (!method?.available) return;
-
+  function selectPaymentMethod(paymentMethodId: string) {
     setSelectedPaymentMethodId(paymentMethodId);
   }
 
@@ -209,7 +217,8 @@ export function PaymentProvider({ children }: { children: ReactNode }) {
   return (
     <PaymentContext.Provider
       value={{
-        selectedPaymentMethodId,
+        checkoutOptions,
+        selectedPaymentOption,
         selectPaymentMethod,
         savedPaymentMethods,
         addSavedPaymentMethod,

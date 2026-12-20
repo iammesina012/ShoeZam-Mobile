@@ -1,6 +1,5 @@
 import CheckoutHeader from "@/components/CheckoutHeader";
 import { usePayment } from "@/context/PaymentContext";
-import { PAYMENT_METHODS } from "@/data/paymentMethods";
 import { createStyles } from "@/styles/payment-method-selection.styles";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
@@ -12,11 +11,10 @@ import ThemedStatusBar from "@/components/ThemedStatusBar";
 export default function PaymentMethodSelection() {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
-  const { selectedPaymentMethodId, selectPaymentMethod } = usePayment();
+  const { checkoutOptions, selectedPaymentOption, selectPaymentMethod } =
+    usePayment();
 
-  function choosePaymentMethod(
-    paymentMethodId: (typeof PAYMENT_METHODS)[number]["id"],
-  ) {
+  function choosePaymentMethod(paymentMethodId: string) {
     selectPaymentMethod(paymentMethodId);
     router.back();
   }
@@ -34,31 +32,26 @@ export default function PaymentMethodSelection() {
           Choose how you would like to pay for your order.
         </Text>
 
-        {PAYMENT_METHODS.map((method) => {
-          const isSelected = method.id === selectedPaymentMethodId;
+        {checkoutOptions.map((method) => {
+          const isSelected = method.id === selectedPaymentOption.id;
 
           return (
             <Pressable
               key={method.id}
-              accessibilityLabel={`${method.label}${method.available ? "" : ", coming soon"}`}
+              accessibilityLabel={`${method.label}, ${method.description}`}
               accessibilityRole="radio"
-              accessibilityState={{
-                checked: isSelected,
-                disabled: !method.available,
-              }}
-              disabled={!method.available}
+              accessibilityState={{ checked: isSelected }}
               onPress={() => choosePaymentMethod(method.id)}
               style={[
                 styles.methodCard,
                 isSelected && styles.methodCardSelected,
-                !method.available && styles.methodCardDisabled,
               ]}
             >
               <View style={styles.methodIcon}>
                 <Ionicons
                   name={method.icon}
                   size={23}
-                  color={method.available ? colors.primary : colors.secondary}
+                  color={colors.primary}
                 />
               </View>
 
@@ -69,18 +62,23 @@ export default function PaymentMethodSelection() {
                 </Text>
               </View>
 
-              {method.available ? (
-                <Ionicons
-                  name={isSelected ? "radio-button-on" : "radio-button-off"}
-                  size={22}
-                  color={isSelected ? colors.accent : colors.secondary}
-                />
-              ) : (
-                <Text style={styles.comingSoon}>Coming soon</Text>
-              )}
+              <Ionicons
+                name={isSelected ? "radio-button-on" : "radio-button-off"}
+                size={22}
+                color={isSelected ? colors.accent : colors.secondary}
+              />
             </Pressable>
           );
         })}
+
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push("/add-payment-method")}
+          style={styles.addButton}
+        >
+          <Ionicons name="add" size={20} color={colors.primary} />
+          <Text style={styles.addButtonText}>Add Payment Method</Text>
+        </Pressable>
       </ScrollView>
 
       <SafeAreaView edges={["bottom"]} style={styles.footer}>
@@ -91,8 +89,7 @@ export default function PaymentMethodSelection() {
             color={colors.secondary}
           />
           <Text style={styles.noticeText}>
-            Digital payments will be enabled once secure payment processing is
-            available.
+            Payments are simulated in this demo. Nothing is charged.
           </Text>
         </View>
       </SafeAreaView>

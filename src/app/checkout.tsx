@@ -20,7 +20,6 @@ import { useProducts } from "@/context/ProductsContext";
 import { getBagLines, getBagTotal } from "@/utils/bag";
 import { useOrders } from "@/context/OrderContext";
 import { usePayment } from "@/context/PaymentContext";
-import { PAYMENT_METHODS } from "@/data/paymentMethods";
 import { useTheme, useThemedStyles } from "@/context/ThemeContext";
 import ThemedStatusBar from "@/components/ThemedStatusBar";
 
@@ -32,12 +31,9 @@ export default function Checkout() {
   const { products } = useProducts();
   const { selectedAddress } = useAddress();
   const { createOrder } = useOrders();
-  const { selectedPaymentMethodId } = usePayment();
+  const { selectedPaymentOption } = usePayment();
   const [isPlacingOrder, setIsPlacingOrder] = useState(false);
   const [orderError, setOrderError] = useState<string | null>(null);
-  const selectedPaymentMethod = PAYMENT_METHODS.find(
-    (method) => method.id === selectedPaymentMethodId,
-  );
 
   // Bag items whose product no longer exists are left out instead of crashing checkout.
   const bagLines = getBagLines(bagItems, products);
@@ -54,11 +50,10 @@ export default function Checkout() {
   const canPlaceOrder =
     orderItems.length > 0 &&
     selectedAddress !== null &&
-    selectedPaymentMethod?.available === true &&
     !isPlacingOrder;
 
   async function handlePlaceOrder() {
-    if (!canPlaceOrder || !selectedPaymentMethod || !selectedAddress) return;
+    if (!canPlaceOrder || !selectedAddress) return;
 
     setOrderError(null);
     setIsPlacingOrder(true);
@@ -67,7 +62,7 @@ export default function Checkout() {
       await createOrder({
         items: orderItems,
         total: totalPrice,
-        paymentMethod: selectedPaymentMethod.label,
+        paymentMethod: selectedPaymentOption.label,
         shippingAddress: selectedAddress,
       });
     } catch (error) {
@@ -127,7 +122,7 @@ export default function Checkout() {
           </View>
 
           <Pressable
-            accessibilityLabel={`Payment method: ${selectedPaymentMethod?.label ?? "not selected"}. Change payment method.`}
+            accessibilityLabel={`Payment method: ${selectedPaymentOption.label}. Change payment method.`}
             accessibilityRole="button"
             onPress={() => router.push("/payment-method-selection")}
             style={styles.sectionCard}
@@ -135,17 +130,17 @@ export default function Checkout() {
             <View style={styles.paymentRow}>
               <View style={styles.paymentIcon}>
                 <Ionicons
-                  name={selectedPaymentMethod?.icon ?? "cash-outline"}
+                  name={selectedPaymentOption.icon}
                   size={23}
                   color={colors.primary}
                 />
               </View>
               <View style={styles.paymentDetails}>
                 <Text style={styles.paymentName}>
-                  {selectedPaymentMethod?.label ?? "Choose a payment method"}
+                  {selectedPaymentOption.label}
                 </Text>
                 <Text style={styles.paymentDescription}>
-                  {selectedPaymentMethod?.description}
+                  {selectedPaymentOption.description}
                 </Text>
               </View>
               <Text style={styles.paymentAction}>Change</Text>

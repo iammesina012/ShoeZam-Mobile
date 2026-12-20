@@ -26,7 +26,7 @@ const DOCUMENTS: Record<"terms" | "privacy", DocumentSection[]> = {
     {
       title: "Orders and payments",
       body:
-        "Orders are saved to your account, but nothing is charged or delivered. Checkout offers Cash on Delivery only. You can cancel an order while it is still Placed. An admin can see orders and change their status.",
+        "Orders are saved to your account, but nothing is charged or delivered. You can choose Cash on Delivery or a saved payment method, but payments are simulated. You can cancel an order while it is still Placed. An admin can see orders and change their status.",
     },
     {
       title: "Using the app",

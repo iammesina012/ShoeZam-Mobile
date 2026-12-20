@@ -33,9 +33,6 @@ export const createStyles = (colors: Colors) =>
     methodCardSelected: {
       borderColor: colors.accent,
     },
-    methodCardDisabled: {
-      opacity: 0.65,
-    },
     methodIcon: {
       width: 42,
       height: 42,
@@ -58,9 +55,20 @@ export const createStyles = (colors: Colors) =>
       fontSize: 12,
       lineHeight: 17,
     },
-    comingSoon: {
-      color: colors.secondary,
-      fontSize: 11,
+    addButton: {
+      minHeight: 52,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: 1,
+      borderStyle: "dashed",
+      borderColor: colors.borderStrong,
+      borderRadius: 14,
+      gap: 8,
+    },
+    addButtonText: {
+      color: colors.primary,
+      fontSize: 14,
       fontWeight: "600",
     },
     footer: {

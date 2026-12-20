@@ -15,7 +15,7 @@ I wanted to recreate one of my old school projects and try building it with mode
 - Filter by brand, color, and size, and sort by name or price
 - Add products to a wishlist
 - Add shoes to the shopping bag, adjust quantities, and swipe to delete
-- Check out with a saved shipping address and Cash on Delivery
+- Check out with a saved shipping address, paying with Cash on Delivery or a saved e-wallet or card (simulated)
 - Order History and Order Details with a status timeline, from Placed to Delivered
 - Cancel an order while it is still Placed
 - Order update notifications on the bell, with a red dot for unread ones
@@ -36,7 +36,7 @@ Admin accounts get an Admin Panel on the Account screen, with a bottom bar:
 - **Brands:** add, rename, or delete brands, with a logo upload
 - **Orders:** every customer's order, with its items, address, and a status update (in the app, a cancelled order cannot be changed again)
 
-> **Project status:** This is a portfolio project, so it is not meant for real customers. Payments are simulated on purpose: checkout supports Cash on Delivery only, and the e-wallet and card screens never take real payment details. Notifications are inside the app only (no push notifications).
+> **Project status:** This is a portfolio project, so it is not meant for real customers. Payments are simulated on purpose: nothing is charged at checkout, and the e-wallet and card screens never take real payment details. Notifications are inside the app only (no push notifications).
 
 ## Tech Stack
 
