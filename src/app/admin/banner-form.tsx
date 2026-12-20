@@ -1,5 +1,6 @@
 import CheckoutHeader from "@/components/CheckoutHeader";
 import ConfirmationModal from "@/components/ConfirmationModal";
+import ProductPicker from "@/components/ProductPicker";
 import ThemedStatusBar from "@/components/ThemedStatusBar";
 import { useBanners } from "@/context/BannersContext";
 import { useProducts } from "@/context/ProductsContext";
@@ -21,7 +22,7 @@ export default function BannerForm() {
   const params = useLocalSearchParams<{ id?: string | string[] }>();
   const bannerId = firstParam(params.id);
   const { banners, addBanner, updateBanner, deleteBanner } = useBanners();
-  const { products } = useProducts();
+  const { products, allProducts } = useProducts();
   const banner = banners.find((item) => item.id === bannerId);
   const isEditing = Boolean(bannerId);
 
@@ -32,6 +33,8 @@ export default function BannerForm() {
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  // also finds a product that was hidden after it was linked.
+  const linkedProduct = allProducts.find((item) => item.id === productId);
 
   // a wrong id in the route (for example a banner that was just deleted).
   if (isEditing && !banner && !isSaving) {
@@ -114,7 +117,7 @@ export default function BannerForm() {
 
       <ScrollView contentContainerStyle={styles.content}>
         <View>
-          <Text style={styles.label}>Picture</Text>
+          <Text style={styles.label}>Banner Picture</Text>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={shownPicture ? "Change picture" : "Upload picture"}
@@ -153,31 +156,16 @@ export default function BannerForm() {
         </View>
 
         <View>
-          <Text style={styles.label}>Tapping it opens (optional)</Text>
-          <View style={styles.brandRow}>
-            {[{ id: null, name: "Nothing" }, ...products].map((item) => {
-              const isSelected = productId === item.id;
-
-              return (
-                <Pressable
-                  key={item.id ?? "nothing"}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: isSelected }}
-                  style={[styles.brandChip, isSelected && styles.brandChipSelected]}
-                  onPress={() => setProductId(item.id)}
-                >
-                  <Text
-                    style={[
-                      styles.brandChipText,
-                      isSelected && styles.brandChipTextSelected,
-                    ]}
-                  >
-                    {item.name}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
+          <Text style={styles.label}>Linked Product (optional)</Text>
+          <ProductPicker
+            products={products}
+            selectedName={linkedProduct?.name ?? null}
+            selectedId={productId}
+            onSelect={setProductId}
+          />
+          <Text style={styles.hint}>
+            Customers go to this product when they tap the banner.
+          </Text>
         </View>
 
         {saveError ? (
