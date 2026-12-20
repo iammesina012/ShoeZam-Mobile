@@ -2,6 +2,7 @@ import AdminOrderRow from "@/components/AdminOrderRow";
 import CheckoutHeader from "@/components/CheckoutHeader";
 import EmptyState from "@/components/EmptyState";
 import { useAdminOrders } from "@/context/AdminOrdersContext";
+import { useRefreshControl } from "@/hooks/useRefreshControl";
 import { createStyles } from "@/styles/admin.styles";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback } from "react";
@@ -15,6 +16,7 @@ export default function AdminOrders() {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const { orders, status, retry, refresh } = useAdminOrders();
+  const refreshControl = useRefreshControl(refresh);
 
   // show new orders and cancellations each time this screen is opened.
   useFocusEffect(
@@ -43,6 +45,7 @@ export default function AdminOrders() {
           data={orders}
           keyExtractor={(order) => order.dbId}
           contentContainerStyle={styles.listContent}
+          refreshControl={refreshControl}
           ListHeaderComponent={
             <Text style={styles.totalText}>Total Orders ({orders.length})</Text>
           }

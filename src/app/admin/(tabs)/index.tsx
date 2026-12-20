@@ -3,6 +3,7 @@ import CheckoutHeader from "@/components/CheckoutHeader";
 import EmptyState from "@/components/EmptyState";
 import { useAdminOrders } from "@/context/AdminOrdersContext";
 import { useProducts } from "@/context/ProductsContext";
+import { useRefreshControl } from "@/hooks/useRefreshControl";
 import { createDashboardStyles, createStyles } from "@/styles/admin.styles";
 import { formatCurrency } from "@/utils/money";
 import { router, useFocusEffect } from "expo-router";
@@ -20,7 +21,10 @@ export default function AdminDashboard() {
   const dashboardStyles = useThemedStyles(createDashboardStyles);
   const styles = useThemedStyles(createStyles);
   const { orders, status, retry, refresh } = useAdminOrders();
-  const { allProducts } = useProducts();
+  const { allProducts, refresh: refreshProducts } = useProducts();
+  const refreshControl = useRefreshControl(() =>
+    Promise.all([refresh(), refreshProducts()]),
+  );
 
   // show new orders and cancellations each time this screen is opened.
   useFocusEffect(
@@ -62,7 +66,10 @@ export default function AdminDashboard() {
           onAction={retry}
         />
       ) : (
-        <ScrollView contentContainerStyle={styles.listContent}>
+        <ScrollView
+          contentContainerStyle={styles.listContent}
+          refreshControl={refreshControl}
+        >
           <Text style={dashboardStyles.title}>Overview</Text>
           <View style={dashboardStyles.cards}>
             {cards.map((card) => (
