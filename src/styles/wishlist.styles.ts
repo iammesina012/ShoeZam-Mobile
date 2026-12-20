@@ -22,7 +22,7 @@ export const createStyles = (colors: Colors) =>
     allCard: {
       height: 44,
       paddingHorizontal: 18,
-      borderWidth: 2,
+      borderWidth: 1,
       borderColor: colors.primary,
       borderRadius: 24,
       justifyContent: "center",
@@ -36,7 +36,7 @@ export const createStyles = (colors: Colors) =>
     brandCard: {
       height: 44,
       paddingHorizontal: 18,
-      borderWidth: 2,
+      borderWidth: 1,
       borderColor: colors.primary,
       borderRadius: 24,
       justifyContent: "center",
