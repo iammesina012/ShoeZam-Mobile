@@ -22,6 +22,10 @@ export function getFriendlyAuthError(error: unknown, fallback: string) {
     return "This link can only be used in the browser or app where you asked for it. Please request a new one and open it there.";
   }
 
+  if (text.includes("token has expired or is invalid")) {
+    return "That code is wrong or has expired. Check the newest email or ask for a new code.";
+  }
+
   if (text.includes("expired") || text.includes("invalid or has expired")) {
     return "This link has expired or was already used. Please request a new one.";
   }

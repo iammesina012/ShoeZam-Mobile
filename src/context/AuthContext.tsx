@@ -35,12 +35,15 @@ type AuthContextValue = {
     password: string,
   ) => Promise<boolean>;
   signOut: () => Promise<void>;
+  // emails a 6-digit code for choosing a new password.
   sendPasswordReset: (email: string) => Promise<void>;
+  // signs the person in with that code, then the app shows the new password screen.
+  verifyResetCode: (email: string, code: string) => Promise<void>;
   // true if the email belongs to an account that signs in only with Google. If the check
   // cannot be made, it answers false, so the normal reset still works.
   isGoogleOnlyEmail: (email: string) => Promise<boolean>;
   resendConfirmation: (email: string) => Promise<void>;
-  // true after the user opens a reset link, until they choose a new password.
+  // true after the user enters a reset code, until they choose a new password.
   isPasswordRecovery: boolean;
   updatePassword: (newPassword: string) => Promise<void>;
   // checks the current password first, then saves the new one (Change Password screen).
@@ -191,9 +194,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const sendPasswordReset = useCallback(async (email: string) => {
     const client = getSupabaseClient();
-    // The reset link opens the same callback screen used for email confirmation.
-    const { error } = await client.auth.resetPasswordForEmail(email, {
-      redirectTo: Linking.createURL("auth/callback"),
+    const { error } = await client.auth.resetPasswordForEmail(email);
+
+    if (error) throw error;
+  }, []);
+
+  const verifyResetCode = useCallback(async (email: string, code: string) => {
+    const client = getSupabaseClient();
+    const { error } = await client.auth.verifyOtp({
+      email,
+      token: code,
+      type: "recovery",
     });
 
     if (error) throw error;
@@ -361,6 +372,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         signUp,
         signOut,
         sendPasswordReset,
+        verifyResetCode,
         isGoogleOnlyEmail,
         resendConfirmation,
         isPasswordRecovery,

@@ -20,7 +20,7 @@ import {
 import { useThemedStyles } from "@/context/ThemeContext";
 import ThemedStatusBar from "@/components/ThemedStatusBar";
 
-// Shown after the user opens the link from the password reset email.
+// Shown after the user enters the code from the password reset email.
 export default function ResetPassword() {
   const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
