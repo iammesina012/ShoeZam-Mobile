@@ -33,7 +33,7 @@ export default function ShopAll() {
         centerTitle
         showBack
         showBag
-        onBackPress={() => router.replace("/tabs")}
+        onBackPress={() => router.dismissTo("/tabs")}
       />
 
       {/* reuse the same filter and sort sheets as the other catalog screens. */}

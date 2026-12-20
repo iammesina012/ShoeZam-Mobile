@@ -52,7 +52,7 @@ export default function AdminDashboard() {
       <ThemedStatusBar />
       <CheckoutHeader
         title="Dashboard"
-        onBackPress={() => router.replace("/tabs/account")}
+        onBackPress={() => router.dismissTo("/tabs/account")}
       />
 
       {status === "loading" ? (

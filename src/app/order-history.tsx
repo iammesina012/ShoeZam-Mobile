@@ -29,7 +29,8 @@ export default function OrderHistory() {
       <ThemedStatusBar />
       <CheckoutHeader
         title="Order History"
-        onBackPress={() => router.replace("/tabs/account")}
+        // dismissTo slides back like other screens; replace would slide forward.
+        onBackPress={() => router.dismissTo("/tabs/account")}
       />
 
       {/* scrollable even when empty, so it can still be pulled down. */}
@@ -46,7 +47,7 @@ export default function OrderHistory() {
             title="No orders yet"
             message="Your orders will appear here."
             actionLabel="Continue Shopping"
-            onAction={() => router.replace("/tabs")}
+            onAction={() => router.dismissTo("/tabs")}
           />
         )}
       </ScrollView>
