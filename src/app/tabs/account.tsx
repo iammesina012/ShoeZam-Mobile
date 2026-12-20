@@ -155,7 +155,7 @@ export default function Account() {
             <MenuItem
               icon="notifications-outline"
               label="Notifications"
-              onPress={() => router.push("/notifications")}
+              onPress={() => router.push("/notification-settings")}
             />
           </View>
         </View>

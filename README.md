@@ -18,7 +18,7 @@ I wanted to recreate one of my old school projects and try building it with mode
 - Check out with a saved shipping address, paying with Cash on Delivery or a saved e-wallet or card (simulated)
 - Order History and Order Details with a status timeline, from Placed to Delivered
 - Cancel an order while it is still Placed
-- Order update notifications on the bell, with a red dot for unread ones
+- Order update notifications on the bell, with a red dot for unread ones, and a switch to turn them off
 
 ### Account
 

@@ -143,6 +143,7 @@ function RootNavigator() {
           <Stack.Screen name="order-history" />
           <Stack.Screen name="order-details" />
           <Stack.Screen name="notifications" />
+          <Stack.Screen name="notification-settings" />
           <Stack.Screen name="order-confirmation" />
           <Stack.Screen name="profile" />
           <Stack.Screen name="change-password" />
