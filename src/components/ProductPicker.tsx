@@ -11,7 +11,6 @@ import {
   StyleSheet,
   Text,
   TextInput,
-  TouchableOpacity,
   useWindowDimensions,
   View,
 } from "react-native";
@@ -100,7 +99,7 @@ export default function ProductPicker({
             keyboardShouldPersistTaps="handled"
             ListHeaderComponent={
               query ? undefined : (
-                <TouchableOpacity
+                <Pressable
                   accessibilityRole="button"
                   accessibilityState={{ selected: selectedId === null }}
                   style={styles.option}
@@ -108,14 +107,14 @@ export default function ProductPicker({
                 >
                   <Text style={styles.name}>None</Text>
                   <Radio isSelected={selectedId === null} />
-                </TouchableOpacity>
+                </Pressable>
               )
             }
             ListEmptyComponent={
               <Text style={styles.noMatch}>No products found.</Text>
             }
             renderItem={({ item: product }) => (
-              <TouchableOpacity
+              <Pressable
                 accessibilityRole="button"
                 accessibilityState={{ selected: selectedId === product.id }}
                 style={styles.option}
@@ -133,7 +132,7 @@ export default function ProductPicker({
                   <Text style={styles.brand}>{product.brand}</Text>
                 </View>
                 <Radio isSelected={selectedId === product.id} />
-              </TouchableOpacity>
+              </Pressable>
             )}
           />
         </BottomSheet>
