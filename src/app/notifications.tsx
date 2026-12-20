@@ -2,6 +2,7 @@ import CheckoutHeader from "@/components/CheckoutHeader";
 import EmptyState from "@/components/EmptyState";
 import { useNotifications } from "@/context/NotificationContext";
 import { useOrders } from "@/context/OrderContext";
+import { useRefreshControl } from "@/hooks/useRefreshControl";
 import { createStyles } from "@/styles/notifications.styles";
 import type { AppNotification, OrderStatus } from "@/types";
 import {
@@ -54,6 +55,10 @@ export default function Notifications() {
   } = useNotifications();
   const { refreshOrders } = useOrders();
 
+  const refreshControl = useRefreshControl(() =>
+    Promise.all([refreshNotifications(), refreshOrders()]),
+  );
+
   // load the latest updates (and orders, so tapping one can open it).
   useFocusEffect(
     useCallback(() => {
@@ -77,10 +82,7 @@ export default function Notifications() {
 
     if (notifications.length > 0) {
       return (
-        <ScrollView
-          contentContainerStyle={styles.listContent}
-          showsVerticalScrollIndicator={false}
-        >
+        <>
           {/* stays on the screen (faded) when everything is read, so the tap visibly did something. */}
           <TouchableOpacity
             accessibilityRole="button"
@@ -156,7 +158,7 @@ export default function Notifications() {
               </Text>
             </TouchableOpacity>
           ) : null}
-        </ScrollView>
+        </>
       );
     }
 
@@ -187,7 +189,14 @@ export default function Notifications() {
     <SafeAreaView style={styles.screen}>
       <ThemedStatusBar />
       <CheckoutHeader title="Notifications" onBackPress={() => router.back()} />
-      {renderContent()}
+      {/* scrollable even when empty, so it can still be pulled down. */}
+      <ScrollView
+        contentContainerStyle={[styles.listContent, { flexGrow: 1 }]}
+        refreshControl={refreshControl}
+        showsVerticalScrollIndicator={false}
+      >
+        {renderContent()}
+      </ScrollView>
     </SafeAreaView>
   );
 }

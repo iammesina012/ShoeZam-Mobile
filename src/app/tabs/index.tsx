@@ -7,13 +7,13 @@ import { useBrands } from "@/context/BrandsContext";
 import { useNotifications } from "@/context/NotificationContext";
 import { useProducts } from "@/context/ProductsContext";
 import { useTheme, useThemedStyles } from "@/context/ThemeContext";
+import { useRefreshControl } from "@/hooks/useRefreshControl";
 import { createStyles } from "@/styles/home.styles";
 import { router, useFocusEffect } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import {
   Image,
   Pressable,
-  RefreshControl,
   ScrollView,
   Text,
   View,
@@ -27,7 +27,6 @@ export default function Home() {
   const { products, refresh: refreshProducts } = useProducts();
   const { brands, refresh: refreshBrands } = useBrands();
   const { refresh: refreshBanners } = useBanners();
-  const [isRefreshing, setIsRefreshing] = useState(false);
   const { refreshNotifications } = useNotifications();
   const { isDark, colors } = useTheme();
   const styles = useThemedStyles(createStyles);
@@ -40,20 +39,14 @@ export default function Home() {
   );
 
   // pulling Home down picks up what the admin changed.
-  async function handleRefresh() {
-    setIsRefreshing(true);
-
-    try {
-      await Promise.all([
-        refreshProducts(),
-        refreshBrands(),
-        refreshBanners(),
-        refreshNotifications(),
-      ]);
-    } finally {
-      setIsRefreshing(false);
-    }
-  }
+  const refreshControl = useRefreshControl(() =>
+    Promise.all([
+      refreshProducts(),
+      refreshBrands(),
+      refreshBanners(),
+      refreshNotifications(),
+    ]),
+  );
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -80,15 +73,7 @@ export default function Home() {
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        refreshControl={
-          <RefreshControl
-            refreshing={isRefreshing}
-            onRefresh={handleRefresh}
-            colors={[colors.accent]}
-            progressBackgroundColor={colors.popup}
-            tintColor={colors.accent}
-          />
-        }
+        refreshControl={refreshControl}
       >
         {/* Hero Section */}
         <HeroCarousel />

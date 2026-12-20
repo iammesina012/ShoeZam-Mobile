@@ -1,6 +1,7 @@
 import CheckoutHeader from "@/components/CheckoutHeader";
 import EmptyState from "@/components/EmptyState";
 import OrderCard from "@/components/OrderCard";
+import { useRefreshControl } from "@/hooks/useRefreshControl";
 import { useOrders } from "@/context/OrderContext";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback } from "react";
@@ -13,6 +14,8 @@ import ThemedStatusBar from "@/components/ThemedStatusBar";
 export default function OrderHistory() {
   const styles = useThemedStyles(createStyles);
   const { orders, refreshOrders } = useOrders();
+
+  const refreshControl = useRefreshControl(refreshOrders);
 
   // load the latest status each time this screen is opened.
   useFocusEffect(
@@ -29,24 +32,24 @@ export default function OrderHistory() {
         onBackPress={() => router.replace("/tabs/account")}
       />
 
-      {orders.length > 0 ? (
-        <ScrollView
-          contentContainerStyle={styles.listContent}
-          showsVerticalScrollIndicator={false}
-        >
-          {orders.map((order) => (
-            <OrderCard key={order.id} order={order} />
-          ))}
-        </ScrollView>
-      ) : (
-        <EmptyState
-          icon="receipt-outline"
-          title="No orders yet"
-          message="Your orders will appear here."
-          actionLabel="Continue Shopping"
-          onAction={() => router.replace("/tabs")}
-        />
-      )}
+      {/* scrollable even when empty, so it can still be pulled down. */}
+      <ScrollView
+        contentContainerStyle={[styles.listContent, { flexGrow: 1 }]}
+        refreshControl={refreshControl}
+        showsVerticalScrollIndicator={false}
+      >
+        {orders.length > 0 ? (
+          orders.map((order) => <OrderCard key={order.id} order={order} />)
+        ) : (
+          <EmptyState
+            icon="receipt-outline"
+            title="No orders yet"
+            message="Your orders will appear here."
+            actionLabel="Continue Shopping"
+            onAction={() => router.replace("/tabs")}
+          />
+        )}
+      </ScrollView>
     </SafeAreaView>
   );
 }
