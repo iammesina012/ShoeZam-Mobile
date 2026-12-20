@@ -5,8 +5,18 @@ import { useTheme, useThemedStyles } from "@/context/ThemeContext";
 import { getSupabaseClient } from "@/lib/supabase";
 import { createStyles } from "@/styles/notification-settings.styles";
 import { useEffect, useState } from "react";
-import { Pressable, Switch, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  Pressable,
+  Switch,
+  Text,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+
+// the last value seen for each account, so the switch is already right when the
+// screen is opened again, instead of showing off while it loads.
+const lastSeen = new Map<string, boolean>();
 
 // The setting is saved on the profile, because the database is what creates the
 // notifications (see supabase/notification_settings.sql).
@@ -15,8 +25,10 @@ export default function NotificationSettings() {
   const styles = useThemedStyles(createStyles);
   const { session } = useAuth();
   const userId = session?.user.id ?? null;
-  // null while loading.
-  const [isOn, setIsOn] = useState<boolean | null>(null);
+  // null until it is known for the first time.
+  const [isOn, setIsOn] = useState<boolean | null>(
+    () => lastSeen.get(userId ?? "") ?? null,
+  );
   const [error, setError] = useState<"load" | "save" | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
@@ -42,6 +54,7 @@ export default function NotificationSettings() {
       }
 
       setError(null);
+      lastSeen.set(userId!, data.order_notifications);
       setIsOn(data.order_notifications);
     }
 
@@ -69,6 +82,8 @@ export default function NotificationSettings() {
       console.error("Unable to save the notification setting:", saveError);
       setIsOn(previous);
       setError("save");
+    } else if (userId) {
+      lastSeen.set(userId, value);
     }
 
     setIsSaving(false);
@@ -88,14 +103,19 @@ export default function NotificationSettings() {
               delivered, or cancelled.
             </Text>
           </View>
-          <Switch
-            accessibilityLabel="Order updates"
-            disabled={isOn === null || isSaving}
-            value={isOn === true}
-            onValueChange={changeSetting}
-            trackColor={{ false: colors.borderStrong, true: colors.accent }}
-            thumbColor={colors.white}
-          />
+          {/* a switch that isn't known yet would look turned off. */}
+          {isOn === null && error !== "load" ? (
+            <ActivityIndicator color={colors.accent} />
+          ) : (
+            <Switch
+              accessibilityLabel="Order updates"
+              disabled={isOn === null || isSaving}
+              value={isOn === true}
+              onValueChange={changeSetting}
+              trackColor={{ false: colors.borderStrong, true: colors.accent }}
+              thumbColor={colors.white}
+            />
+          )}
         </View>
 
         {error ? (
