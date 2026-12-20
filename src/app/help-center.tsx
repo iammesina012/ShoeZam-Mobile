@@ -28,6 +28,16 @@ const FAQ_ITEMS = [
     answer:
       "Open My Account, then tap Order History. Orders you place in the app will appear there.",
   },
+  {
+    question: "How do I cancel an order?",
+    answer:
+      "Open Order History and tap Cancel Order on the order. You can only cancel while the order is still Placed.",
+  },
+  {
+    question: "What if I forget my password?",
+    answer:
+      "On the Sign In screen, tap Forgot password? and enter your email. Type the 6-digit code we send you, then choose a new password. If you signed up with Google, use Continue with Google instead.",
+  },
 ];
 
 export default function HelpCenter() {
