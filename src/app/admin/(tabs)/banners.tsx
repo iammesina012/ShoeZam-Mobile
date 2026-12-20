@@ -10,12 +10,18 @@ import { router } from "expo-router";
 import { FlatList, Image, Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+// more than this mostly goes unseen on Home.
+const MAX_BANNERS = 5;
+
 // Lists every Home banner and opens the add and edit screen.
 export default function AdminBanners() {
   const { colors } = useTheme();
   const styles = useThemedStyles(createStyles);
   const { banners, status, retry } = useBanners();
   const { allProducts } = useProducts();
+  const isFull = banners.length >= MAX_BANNERS;
+  // not before the list has loaded, when the count isn't known yet.
+  const canAdd = status === "ready" && !isFull;
 
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={styles.screen}>
@@ -27,17 +33,28 @@ export default function AdminBanners() {
         keyExtractor={(banner) => banner.id}
         contentContainerStyle={styles.listContent}
         ListHeaderComponent={
-          <View style={styles.listHeader}>
-            <Text style={styles.totalText}>Total Banners ({banners.length})</Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Add banner"
-              style={styles.addButton}
-              onPress={() => router.push("/admin/banner-form")}
-            >
-              <Ionicons name="add" size={20} color={colors.white} />
-              <Text style={styles.addButtonText}>Add Banner</Text>
-            </Pressable>
+          <View>
+            <View style={styles.listHeader}>
+              <Text style={styles.totalText}>
+                Banners ({banners.length} of {MAX_BANNERS})
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Add banner"
+                accessibilityState={{ disabled: !canAdd }}
+                disabled={!canAdd}
+                style={[styles.addButton, !canAdd && styles.addButtonDisabled]}
+                onPress={() => router.push("/admin/banner-form")}
+              >
+                <Ionicons name="add" size={20} color={colors.white} />
+                <Text style={styles.addButtonText}>Add Banner</Text>
+              </Pressable>
+            </View>
+            {isFull ? (
+              <Text style={styles.bannerCaption}>
+                Limit reached. Delete one to add another.
+              </Text>
+            ) : null}
           </View>
         }
         ListEmptyComponent={

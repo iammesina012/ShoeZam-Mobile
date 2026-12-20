@@ -34,6 +34,9 @@ export const createStyles = (colors: Colors) =>
       borderRadius: 24,
       backgroundColor: colors.accent,
     },
+    addButtonDisabled: {
+      opacity: 0.5,
+    },
     addButtonText: {
       color: colors.white,
       fontSize: 15,
