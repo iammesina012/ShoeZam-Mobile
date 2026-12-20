@@ -180,7 +180,7 @@ export default function ProductForm() {
         >
           {/* Picture */}
           <View>
-            <Text style={styles.label}>Picture</Text>
+            <Text style={styles.label}>Shoe Picture</Text>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={shownPicture ? "Change picture" : "Upload picture"}
