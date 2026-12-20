@@ -85,9 +85,10 @@ Check the code with `npx expo lint` and `npx tsc --noEmit`.
 3. Copy `.env.example` to `.env.local` and add the project URL and publishable key from the Supabase project settings. Use the `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_KEY` variable names. Restart Expo after changing them.
 4. Run the files in `supabase/` once each, in this order, in the Supabase SQL Editor (each is safe to run twice):
 
-   `profiles`, `registered`, `avatars`, `addresses`, `wishlist`, `payment_methods`, `admin_role`, `products`, `brands`, `orders`, `order_shipping`, `bag`, `admin_orders`, `cancel_order`, `google_only_email`, `close_internal_functions`, `notifications`
+   `profiles`, `registered`, `avatars`, `addresses`, `wishlist`, `payment_methods`, `admin_role`, `products`, `brands`, `orders`, `order_shipping`, `bag`, `admin_orders`, `cancel_order`, `google_only_email`, `close_internal_functions`, `notifications`, `notification_settings`, `banners`, `product_color_images`
 
    `product_ids.sql` was a one-time cleanup of my own data and is not needed for a new project.
+   For Forgot Password, edit the **Reset Password** email template so it shows the code (`{{ .Token }}`) and set the email OTP length to 6. Supabase may require your own SMTP server before the template can be edited.
 5. Make your own account an admin with the commented statement at the end of `admin_role.sql` (replace the email with yours).
 6. Sign in and use the Admin Panel to add your brands, logos, and products.
 
