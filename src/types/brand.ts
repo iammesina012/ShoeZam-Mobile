@@ -23,4 +23,6 @@ export type BrandsContextType = {
   updateBrand: (brandId: string, input: BrandInput) => Promise<void>;
   deleteBrand: (brandId: string) => Promise<void>;
   persistence: PersistenceState;
+  // fetches the latest without covering the screen (pull to refresh).
+  refresh: () => Promise<void>;
 };

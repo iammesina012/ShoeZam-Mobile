@@ -20,6 +20,8 @@ export type BannersContextType = {
   banners: Banner[];
   status: "loading" | "ready" | "error";
   retry: () => void;
+  // fetches the latest without covering the screen (pull to refresh).
+  refresh: () => Promise<void>;
   // These save to Supabase and throw if the save fails.
   addBanner: (input: BannerInput) => Promise<void>;
   updateBanner: (bannerId: string, input: BannerInput) => Promise<void>;

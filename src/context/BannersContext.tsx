@@ -76,6 +76,25 @@ export function BannersProvider({ children }: { children: ReactNode }) {
     setLoadAttempt((attempt) => attempt + 1);
   }
 
+  // Fetches again without covering the screen. A failed try keeps the old list.
+  async function refresh() {
+    if (!userId) return;
+
+    const { data, error } = await getSupabaseClient()
+      .from("banners")
+      .select(BANNER_COLUMNS)
+      .order("created_at", { ascending: true })
+      .order("id", { ascending: true });
+
+    if (error) {
+      console.error("Unable to refresh the banners:", error);
+      return;
+    }
+
+    setBanners((data as BannerRow[]).map(toBanner));
+    setLoad({ userId, status: "ready" });
+  }
+
   // the database refuses these for anyone who is not an admin (see supabase/banners.sql).
   async function addBanner(input: BannerInput) {
     if (!input.picture) throw new Error("A new banner needs a picture.");
@@ -131,6 +150,7 @@ export function BannersProvider({ children }: { children: ReactNode }) {
         banners,
         status,
         retry,
+        refresh,
         addBanner,
         updateBanner,
         deleteBanner,

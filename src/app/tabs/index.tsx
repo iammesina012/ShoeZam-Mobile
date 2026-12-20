@@ -2,6 +2,7 @@ import Header from "@/components/Header";
 import HeroCarousel from "@/components/HeroCarousel";
 import ProductGrid from "@/components/ProductGrid";
 import SearchBar from "@/components/SearchBar";
+import { useBanners } from "@/context/BannersContext";
 import { useBrands } from "@/context/BrandsContext";
 import { useNotifications } from "@/context/NotificationContext";
 import { useProducts } from "@/context/ProductsContext";
@@ -9,15 +10,24 @@ import { useTheme, useThemedStyles } from "@/context/ThemeContext";
 import { createStyles } from "@/styles/home.styles";
 import { router, useFocusEffect } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { Image, Pressable, ScrollView, Text, View } from "react-native";
+import {
+  Image,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  Text,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useCallback, useState } from "react";
 
 export default function Home() {
   // keeps the search text until the user submits it.
   const [searchQuery, setSearchQuery] = useState("");
-  const { products } = useProducts();
-  const { brands } = useBrands();
+  const { products, refresh: refreshProducts } = useProducts();
+  const { brands, refresh: refreshBrands } = useBrands();
+  const { refresh: refreshBanners } = useBanners();
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const { refreshNotifications } = useNotifications();
   const { isDark, colors } = useTheme();
   const styles = useThemedStyles(createStyles);
@@ -28,6 +38,22 @@ export default function Home() {
       void refreshNotifications();
     }, [refreshNotifications]),
   );
+
+  // pulling Home down picks up what the admin changed.
+  async function handleRefresh() {
+    setIsRefreshing(true);
+
+    try {
+      await Promise.all([
+        refreshProducts(),
+        refreshBrands(),
+        refreshBanners(),
+        refreshNotifications(),
+      ]);
+    } finally {
+      setIsRefreshing(false);
+    }
+  }
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -52,7 +78,18 @@ export default function Home() {
         }}
       />
 
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={handleRefresh}
+            colors={[colors.accent]}
+            progressBackgroundColor={colors.popup}
+            tintColor={colors.accent}
+          />
+        }
+      >
         {/* Hero Section */}
         <HeroCarousel />
 

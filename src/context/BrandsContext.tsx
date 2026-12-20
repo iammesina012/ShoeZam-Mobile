@@ -95,6 +95,25 @@ export function BrandsProvider({ children }: { children: ReactNode }) {
     },
   };
 
+  // Fetches again without covering the screen. A failed try keeps the old list.
+  async function refresh() {
+    if (!userId) return;
+
+    const { data, error } = await getSupabaseClient()
+      .from("brands")
+      .select(BRAND_COLUMNS)
+      .order("created_at", { ascending: true })
+      .order("id", { ascending: true });
+
+    if (error) {
+      console.error("Unable to refresh the brands:", error);
+      return;
+    }
+
+    setBrands((data as BrandRow[]).map(toBrand));
+    setBrandsLoad({ userId, status: "ready" });
+  }
+
   // the database refuses these for anyone who is not an admin (see supabase/brands.sql).
   async function addBrand(input: BrandInput) {
     const logoUrl = input.logo ? await uploadImage("brands", input.logo) : null;
@@ -149,7 +168,14 @@ export function BrandsProvider({ children }: { children: ReactNode }) {
 
   return (
     <BrandsContext.Provider
-      value={{ brands, addBrand, updateBrand, deleteBrand, persistence }}
+      value={{
+        brands,
+        addBrand,
+        updateBrand,
+        deleteBrand,
+        persistence,
+        refresh,
+      }}
     >
       {children}
     </BrandsContext.Provider>

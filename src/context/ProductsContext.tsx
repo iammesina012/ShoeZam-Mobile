@@ -125,6 +125,25 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     },
   };
 
+  // Fetches again without covering the screen. A failed try keeps the old list.
+  async function refresh() {
+    if (!userId) return;
+
+    const { data, error } = await getSupabaseClient()
+      .from("products")
+      .select(PRODUCT_COLUMNS)
+      .order("created_at", { ascending: true })
+      .order("id", { ascending: true });
+
+    if (error) {
+      console.error("Unable to refresh the products:", error);
+      return;
+    }
+
+    setAllProducts((data as ProductRow[]).map(toProduct));
+    setProductsLoad({ userId, status: "ready" });
+  }
+
   // an admin also receives hidden products from the database, so they are left out here.
   const products = allProducts.filter((product) => !product.isHidden);
 
@@ -237,6 +256,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
         renameProductBrand,
         getProduct,
         persistence,
+        refresh,
       }}>
       {children}
     </ProductsContext.Provider>

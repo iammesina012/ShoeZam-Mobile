@@ -56,4 +56,6 @@ export type ProductsContextType = {
   renameProductBrand: (oldName: string, newName: string) => void;
   getProduct: (productId: string) => Product | undefined;
   persistence: PersistenceState;
+  // fetches the latest without covering the screen (pull to refresh).
+  refresh: () => Promise<void>;
 };
