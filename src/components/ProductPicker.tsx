@@ -7,6 +7,7 @@ import { useState } from "react";
 import {
   FlatList,
   Image,
+  Keyboard,
   Pressable,
   StyleSheet,
   Text,
@@ -49,19 +50,32 @@ export default function ProductPicker({
   const { height } = useWindowDimensions();
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState("");
+  // what is marked in the list. It counts only after the Select button.
+  const [markedId, setMarkedId] = useState<string | null>(null);
 
   const query = search.trim().toLowerCase();
   const matches = products.filter((product) =>
     `${product.brand} ${product.name}`.toLowerCase().includes(query),
   );
 
+  function open() {
+    setMarkedId(selectedId);
+    setIsOpen(true);
+  }
+
   function close() {
     setIsOpen(false);
     setSearch("");
   }
 
-  function choose(productId: string | null) {
-    onSelect(productId);
+  function mark(productId: string | null) {
+    setMarkedId(productId);
+    // so the keyboard doesn't cover the Select button.
+    Keyboard.dismiss();
+  }
+
+  function confirm() {
+    onSelect(markedId);
     close();
   }
 
@@ -71,7 +85,7 @@ export default function ProductPicker({
         accessibilityRole="button"
         accessibilityLabel={`Linked product: ${selectedName ?? "None"}`}
         style={styles.field}
-        onPress={() => setIsOpen(true)}
+        onPress={open}
       >
         <Text numberOfLines={1} style={styles.fieldText}>
           {selectedName ?? "None"}
@@ -95,18 +109,18 @@ export default function ProductPicker({
             keyExtractor={(product) => product.id}
             // a fixed height, so the search box doesn't drop behind the keyboard
             // when only a few products match.
-            style={{ height: height * 0.55 }}
+            style={[styles.list, { height: height * 0.5 }]}
             keyboardShouldPersistTaps="handled"
             ListHeaderComponent={
               query ? undefined : (
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityState={{ selected: selectedId === null }}
+                  accessibilityState={{ selected: markedId === null }}
                   style={styles.option}
-                  onPress={() => choose(null)}
+                  onPress={() => mark(null)}
                 >
                   <Text style={styles.name}>None</Text>
-                  <Radio isSelected={selectedId === null} />
+                  <Radio isSelected={markedId === null} />
                 </Pressable>
               )
             }
@@ -116,9 +130,9 @@ export default function ProductPicker({
             renderItem={({ item: product }) => (
               <Pressable
                 accessibilityRole="button"
-                accessibilityState={{ selected: selectedId === product.id }}
+                accessibilityState={{ selected: markedId === product.id }}
                 style={styles.option}
-                onPress={() => choose(product.id)}
+                onPress={() => mark(product.id)}
               >
                 <Image
                   source={product.image}
@@ -131,10 +145,17 @@ export default function ProductPicker({
                   </Text>
                   <Text style={styles.brand}>{product.brand}</Text>
                 </View>
-                <Radio isSelected={selectedId === product.id} />
+                <Radio isSelected={markedId === product.id} />
               </Pressable>
             )}
           />
+          <Pressable
+            accessibilityRole="button"
+            style={styles.selectButton}
+            onPress={confirm}
+          >
+            <Text style={styles.selectButtonText}>Select</Text>
+          </Pressable>
         </BottomSheet>
       ) : null}
     </>
@@ -169,6 +190,24 @@ const createStyles = (colors: Colors) =>
       borderColor: colors.border,
       color: colors.primary,
       fontSize: 15,
+    },
+    // shrinks on small screens, so the Select button stays on the sheet.
+    list: {
+      flexGrow: 0,
+      flexShrink: 1,
+    },
+    selectButton: {
+      alignItems: "center",
+      marginHorizontal: 20,
+      marginTop: 12,
+      paddingVertical: 14,
+      borderRadius: 12,
+      backgroundColor: colors.accent,
+    },
+    selectButtonText: {
+      color: colors.white,
+      fontSize: 16,
+      fontWeight: "600",
     },
     option: {
       flexDirection: "row",
