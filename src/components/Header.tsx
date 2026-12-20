@@ -69,7 +69,8 @@ export default function Header({
           accessibilityLabel="Open shopping bag"
           accessibilityRole="button"
           style={styles.headerButton}
-          onPress={() => router.push("/tabs/bag")}
+          // goes back to the Bag tab; push would stack another copy of the tabs.
+          onPress={() => router.dismissTo("/tabs/bag")}
         >
           <Ionicons name="bag-outline" size={24} color={colors.accent} />
         </TouchableOpacity>

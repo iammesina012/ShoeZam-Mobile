@@ -83,7 +83,7 @@ export default function ProductDetails() {
 
   function handleViewBag() {
     setShowAddedModal(false);
-    router.push("/tabs/bag");
+    router.dismissTo("/tabs/bag");
   }
 
   // Values used by the rendered screen
