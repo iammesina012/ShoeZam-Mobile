@@ -11,9 +11,22 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  TouchableOpacity,
   useWindowDimensions,
   View,
 } from "react-native";
+
+function Radio({ isSelected }: { isSelected: boolean }) {
+  const { colors } = useTheme();
+
+  return (
+    <Ionicons
+      name={isSelected ? "radio-button-on" : "radio-button-off"}
+      size={22}
+      color={isSelected ? colors.accent : colors.secondary}
+    />
+  );
+}
 
 type ProductPickerProps = {
   // the products that can be picked.
@@ -87,24 +100,22 @@ export default function ProductPicker({
             keyboardShouldPersistTaps="handled"
             ListHeaderComponent={
               query ? undefined : (
-                <Pressable
+                <TouchableOpacity
                   accessibilityRole="button"
                   accessibilityState={{ selected: selectedId === null }}
                   style={styles.option}
                   onPress={() => choose(null)}
                 >
                   <Text style={styles.name}>None</Text>
-                  {selectedId === null ? (
-                    <Ionicons name="checkmark" size={20} color={colors.accent} />
-                  ) : null}
-                </Pressable>
+                  <Radio isSelected={selectedId === null} />
+                </TouchableOpacity>
               )
             }
             ListEmptyComponent={
               <Text style={styles.noMatch}>No products found.</Text>
             }
             renderItem={({ item: product }) => (
-              <Pressable
+              <TouchableOpacity
                 accessibilityRole="button"
                 accessibilityState={{ selected: selectedId === product.id }}
                 style={styles.option}
@@ -121,10 +132,8 @@ export default function ProductPicker({
                   </Text>
                   <Text style={styles.brand}>{product.brand}</Text>
                 </View>
-                {selectedId === product.id ? (
-                  <Ionicons name="checkmark" size={20} color={colors.accent} />
-                ) : null}
-              </Pressable>
+                <Radio isSelected={selectedId === product.id} />
+              </TouchableOpacity>
             )}
           />
         </BottomSheet>
@@ -169,6 +178,8 @@ const createStyles = (colors: Colors) =>
       minHeight: 56,
       paddingHorizontal: 20,
       paddingVertical: 8,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
     },
     picture: {
       width: 44,
