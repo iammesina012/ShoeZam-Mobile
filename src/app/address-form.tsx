@@ -1,4 +1,5 @@
 import CheckoutHeader from "@/components/CheckoutHeader";
+import ConfirmationModal from "@/components/ConfirmationModal";
 import EmptyState from "@/components/EmptyState";
 import { firstParam } from "@/utils/route";
 import { useAddress } from "@/context/AddressContext";
@@ -117,7 +118,7 @@ export default function AddressForm() {
 
 function AddressFormFields({ addressId }: { addressId?: string }) {
   const styles = useThemedStyles(createStyles);
-  const { addresses, addAddress, updateAddress } = useAddress();
+  const { addresses, addAddress, updateAddress, deleteAddress } = useAddress();
   const existingAddress = addresses.find(
     (address) => address.id === addressId,
   );
@@ -127,6 +128,26 @@ function AddressFormFields({ addressId }: { addressId?: string }) {
   const [showValidationErrors, setShowValidationErrors] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+
+  async function confirmDelete() {
+    if (!addressId) return;
+
+    setShowDeleteModal(false);
+    setSaveError(null);
+    setIsSaving(true);
+
+    try {
+      await deleteAddress(addressId);
+      router.back();
+    } catch (error) {
+      console.error("Unable to delete the address:", error);
+      setSaveError(
+        "We couldn't delete your address. Check your internet connection and try again.",
+      );
+      setIsSaving(false);
+    }
+  }
 
   async function saveAddress() {
     const hasMissingField = Object.entries(form).some(
@@ -206,7 +227,8 @@ function AddressFormFields({ addressId }: { addressId?: string }) {
     );
   }
 
-  if (addressId && !existingAddress) {
+  // not while it is being deleted, or this would flash before going back.
+  if (addressId && !existingAddress && !isSaving) {
     return (
       <SafeAreaView
         edges={["top", "left", "right"]}
@@ -277,8 +299,32 @@ function AddressFormFields({ addressId }: { addressId?: string }) {
               {addressId ? "Save Address" : "Add Address"}
             </Text>
           </TouchableOpacity>
+          {addressId ? (
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityState={{ disabled: isSaving }}
+              disabled={isSaving}
+              onPress={() => setShowDeleteModal(true)}
+              style={[
+                styles.deleteAddressButton,
+                isSaving && styles.addAddressButtonDisabled,
+              ]}
+            >
+              <Text style={styles.deleteAddressButtonText}>Delete Address</Text>
+            </TouchableOpacity>
+          ) : null}
         </SafeAreaView>
       </KeyboardAvoidingView>
+
+      <ConfirmationModal
+        visible={showDeleteModal}
+        title="Delete Address"
+        message="Are you sure you want to delete this address?"
+        cancelText="No"
+        confirmText="Yes, delete"
+        onCancel={() => setShowDeleteModal(false)}
+        onConfirm={confirmDelete}
+      />
     </SafeAreaView>
   );
 }

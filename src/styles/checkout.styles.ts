@@ -130,11 +130,19 @@ export const createStyles = (colors: Colors) =>
     selectableAddress: {
       flex: 1,
     },
-    deleteError: {
+    deleteAddressButton: {
+      minHeight: 52,
+      marginTop: 10,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: colors.accent,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    deleteAddressButtonText: {
       color: colors.accent,
-      fontSize: 13,
-      textAlign: "center",
-      marginBottom: 12,
+      fontSize: 15,
+      fontWeight: "600",
     },
     editButton: {
       padding: 8,
