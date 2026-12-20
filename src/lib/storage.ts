@@ -4,7 +4,7 @@ import type { PictureFile } from "@/types";
 // Uploads a picture file as it is to a public storage bucket and returns its web address.
 // Only admins may upload (see supabase/products.sql and supabase/brands.sql).
 export async function uploadImage(
-  bucket: "products" | "brands",
+  bucket: "products" | "brands" | "banners",
   picture: PictureFile,
 ) {
   const client = getSupabaseClient();

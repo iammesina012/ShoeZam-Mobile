@@ -1,4 +1,5 @@
 export * from "./ui";
+export * from "./banner";
 export * from "./brand";
 export * from "./picture";
 export * from "./product";

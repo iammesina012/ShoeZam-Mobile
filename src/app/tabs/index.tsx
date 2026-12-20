@@ -1,4 +1,5 @@
 import Header from "@/components/Header";
+import HeroCarousel from "@/components/HeroCarousel";
 import ProductGrid from "@/components/ProductGrid";
 import SearchBar from "@/components/SearchBar";
 import { useBrands } from "@/context/BrandsContext";
@@ -11,9 +12,6 @@ import { StatusBar } from "expo-status-bar";
 import { Image, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useCallback, useState } from "react";
-
-// the New Balance 574 shown in the big banner (its id in the Supabase products table).
-const FEATURED_PRODUCT_ID = "e8d37ba4-e872-4ca1-a506-3d73a354e0ba";
 
 export default function Home() {
   // keeps the search text until the user submits it.
@@ -56,29 +54,7 @@ export default function Home() {
 
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Hero Section */}
-        <View style={styles.heroCard}>
-          <View style={styles.leftSide}>
-            <Text style={styles.heroLabel}>NEW ARRIVAL!</Text>
-            <Text style={styles.heroTitle}>New Balance 574{"\n"}Core Men&apos;s</Text>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() =>
-                router.push({
-                  pathname: "/product/[id]",
-                  params: { id: FEATURED_PRODUCT_ID },
-                })
-              }
-              style={styles.heroButton}
-            >
-              <Text style={styles.heroButtonText}>View Product</Text>
-            </Pressable>
-          </View>
-
-          <Image
-            source={require("@/assets/images/hero/newbalance-hero.png")}
-            style={styles.rightImage}
-          />
-        </View>
+        <HeroCarousel />
 
         {/* Shop by Brand */}
         <View style={styles.brandSection}>

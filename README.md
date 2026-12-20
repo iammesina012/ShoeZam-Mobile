@@ -10,6 +10,7 @@ I wanted to recreate one of my old school projects and try building it with mode
 
 ### Shopping
 
+- Swipeable banners on Home
 - Browse the shoe catalog and brand collections
 - Search products by name or brand
 - Filter by brand, color, and size, and sort by name or price
@@ -32,6 +33,7 @@ I wanted to recreate one of my old school projects and try building it with mode
 Admin accounts get an Admin Panel on the Account screen, with a bottom bar:
 
 - **Dashboard:** total revenue (without cancelled orders), total orders, orders still to process, product count, and the latest orders
+- **Banners:** add, change, or delete the swipeable pictures on Home, each with an optional product to open
 - **Products:** add, edit, hide from customers, or delete products, with a picture upload
 - **Brands:** add, rename, or delete brands, with a logo upload
 - **Orders:** every customer's order, with its items, address, and a status update (in the app, a cancelled order cannot be changed again)

@@ -39,6 +39,19 @@ export const createStyles = (colors: Colors) =>
       fontSize: 15,
       fontWeight: "600",
     },
+    bannerCard: {
+      gap: 8,
+    },
+    bannerPreview: {
+      width: "100%",
+      aspectRatio: 2,
+      borderRadius: 14,
+      backgroundColor: colors.imageSurface,
+    },
+    bannerCaption: {
+      color: colors.secondary,
+      fontSize: 13,
+    },
     productRow: {
       flexDirection: "row",
       alignItems: "center",
@@ -176,6 +189,10 @@ export const createFormStyles = (colors: Colors) =>
       borderColor: colors.borderStrong,
       backgroundColor: colors.imageSurface,
       overflow: "hidden",
+    },
+    bannerUploadBox: {
+      height: undefined,
+      aspectRatio: 2,
     },
     uploadBoxError: {
       borderColor: colors.accent,

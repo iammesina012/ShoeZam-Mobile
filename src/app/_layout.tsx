@@ -4,6 +4,7 @@ import { BagProvider } from "@/context/BagContext";
 import { NotificationProvider } from "@/context/NotificationContext";
 import { OrderProvider } from "@/context/OrderContext";
 import { PaymentProvider } from "@/context/PaymentContext";
+import { BannersProvider } from "@/context/BannersContext";
 import { BrandsProvider } from "@/context/BrandsContext";
 import { ProductsProvider } from "@/context/ProductsContext";
 import { ProfileProvider } from "@/context/ProfileContext";
@@ -27,32 +28,34 @@ export default function RootLayout() {
   return (
     <ThemeProvider>
       <AuthProvider>
-        <ProductsProvider>
-          <BrandsProvider>
-            <ProfileProvider>
-              <AddressProvider>
-                <WishlistProvider>
-                  <OrderProvider>
-                    <PaymentProvider>
-                      <BagProvider>
-                        <NotificationProvider>
-                          <GestureHandlerRootView style={{ flex: 1 }}>
-                            <PersistenceGate>
-                              <>
-                                <RootNavigator />
-                                <WishlistToast />
-                              </>
-                            </PersistenceGate>
-                          </GestureHandlerRootView>
-                        </NotificationProvider>
-                      </BagProvider>
-                    </PaymentProvider>
-                  </OrderProvider>
-                </WishlistProvider>
-              </AddressProvider>
-            </ProfileProvider>
-          </BrandsProvider>
-        </ProductsProvider>
+        <BannersProvider>
+          <ProductsProvider>
+            <BrandsProvider>
+              <ProfileProvider>
+                <AddressProvider>
+                  <WishlistProvider>
+                    <OrderProvider>
+                      <PaymentProvider>
+                        <BagProvider>
+                          <NotificationProvider>
+                            <GestureHandlerRootView style={{ flex: 1 }}>
+                              <PersistenceGate>
+                                <>
+                                  <RootNavigator />
+                                  <WishlistToast />
+                                </>
+                              </PersistenceGate>
+                            </GestureHandlerRootView>
+                          </NotificationProvider>
+                        </BagProvider>
+                      </PaymentProvider>
+                    </OrderProvider>
+                  </WishlistProvider>
+                </AddressProvider>
+              </ProfileProvider>
+            </BrandsProvider>
+          </ProductsProvider>
+        </BannersProvider>
       </AuthProvider>
     </ThemeProvider>
   );

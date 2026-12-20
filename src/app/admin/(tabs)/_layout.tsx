@@ -49,6 +49,7 @@ export default function AdminTabsLayout() {
       <Tabs.Screen name="index" options={tabOptions("Dashboard", "grid-outline", "grid")} />
       <Tabs.Screen name="products" options={tabOptions("Products", "shirt-outline", "shirt")} />
       <Tabs.Screen name="brands" options={tabOptions("Brands", "pricetag-outline", "pricetag")} />
+      <Tabs.Screen name="banners" options={tabOptions("Banners", "images-outline", "images")} />
       <Tabs.Screen name="orders" options={tabOptions("Orders", "receipt-outline", "receipt")} />
     </Tabs>
   );

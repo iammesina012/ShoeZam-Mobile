@@ -18,6 +18,53 @@ export const createStyles = (colors: Colors) =>
       backgroundColor: "#D12A3E",
       overflow: "hidden",
     },
+    // ---------- Uploaded banners ----------
+    bannerPlaceholder: {
+      height: 180,
+      marginTop: 16,
+      marginHorizontal: 20,
+      borderRadius: 14,
+      backgroundColor: colors.imageSurface,
+    },
+    carousel: {
+      marginTop: 16,
+    },
+    bannerPage: {
+      paddingHorizontal: 20,
+    },
+    // the same 2 to 1 shape as the recommended 1200 x 600 picture.
+    banner: {
+      aspectRatio: 2,
+      borderRadius: 14,
+      overflow: "hidden",
+      backgroundColor: colors.imageSurface,
+    },
+    bannerImage: {
+      width: "100%",
+      height: "100%",
+    },
+    dots: {
+      position: "absolute",
+      bottom: 10,
+      left: 0,
+      right: 0,
+      flexDirection: "row",
+      justifyContent: "center",
+      gap: 6,
+    },
+    dot: {
+      width: 7,
+      height: 7,
+      borderRadius: 4,
+      backgroundColor: "rgba(255, 255, 255, 0.55)",
+      // an edge, so the dots show on a light picture too.
+      borderWidth: 0.5,
+      borderColor: "rgba(0, 0, 0, 0.35)",
+    },
+    dotActive: {
+      width: 18,
+      backgroundColor: colors.white,
+    },
     // ----- Left Side -----
     leftSide: {
       alignItems: "flex-start",
