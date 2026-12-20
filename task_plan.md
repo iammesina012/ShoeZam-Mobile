@@ -83,6 +83,7 @@ Rules for every code step: one change, then `npx tsc --noEmit` and `npx expo lin
 - [x] Forgot Password uses a 6-digit code (2026-12-20). Gmail SMTP and email template set up; the user tested a real email.
 - [x] Notification settings (2026-12-20): Order updates switch under Account. Still to try on the phone.
 - [x] Home banners managed by the admin, swipe + dots, auto-slide every 5s (2026-12-20). Real banners uploaded; auto-slide still to check on the phone.
+- [ ] Color pictures (2026-12-20). Code and database done; still to do: add real photos per color and try on the phone.
 - [x] Checkout offers the saved payment methods (2026-12-20), simulated. Still to try on the phone.
 - [x] Terms & Privacy text updated (2026-12-19): account sign-in, data stored in Supabase, who can see it, simulated payments.
 - [ ] Hosted web version (asked 2026-12-18, NOT now, after the app is finished). The web build works: `npx expo export --platform web` makes `dist/` (8.7 MB, only the publishable key inside). Plan: `eas login`, `eas deploy` (free Expo hosting, gives a `something.expo.app` link), add that link to Supabase Authentication > URL Configuration (and Google Cloud if Google sign-in fails there). Catch found: on a plain static host `/product/<id>` and `/brand/<id>` give "not found" unless the host sends them to `product/[id].html` and `brand/[id].html` (Vercel needs a rewrite; Expo hosting should handle it, untested). Also check how it looks on a wide desktop screen first. Link goes in the README and job applications.

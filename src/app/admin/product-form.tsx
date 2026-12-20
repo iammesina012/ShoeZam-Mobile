@@ -46,6 +46,11 @@ export default function ProductForm() {
   const [isHidden, setIsHidden] = useState(product?.isHidden ?? false);
   const [pictureUri, setPictureUri] = useState<string | null>(null);
   const [picture, setPicture] = useState<PictureFile | null>(null);
+  const [colorImages, setColorImages] = useState(product?.colorImages ?? {});
+  // newly chosen color pictures, not uploaded until Save.
+  const [colorPictures, setColorPictures] = useState<
+    Record<string, { uri: string; picture: PictureFile }>
+  >({});
   const [showErrors, setShowErrors] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -109,6 +114,31 @@ export default function ProductForm() {
     }
   }
 
+  async function chooseColorPicture(color: string) {
+    const result = await pickPicture();
+
+    if (result.status === "error") {
+      setSaveError(result.message);
+    } else if (result.status === "picked") {
+      const { uri, picture } = result;
+      setColorPictures((current) => ({ ...current, [color]: { uri, picture } }));
+      setSaveError(null);
+    }
+  }
+
+  function removeColorPicture(color: string) {
+    setColorPictures((current) => {
+      const next = { ...current };
+      delete next[color];
+      return next;
+    });
+    setColorImages((current) => {
+      const next = { ...current };
+      delete next[color];
+      return next;
+    });
+  }
+
   async function saveProduct() {
     setShowErrors(true);
     if (hasErrors) return;
@@ -125,6 +155,13 @@ export default function ProductForm() {
       sizes: sizeList,
       isHidden,
       picture,
+      colorImages,
+      colorPictures: Object.fromEntries(
+        Object.entries(colorPictures).map(([color, chosen]) => [
+          color,
+          chosen.picture,
+        ]),
+      ),
     };
 
     try {
@@ -298,6 +335,59 @@ export default function ProductForm() {
               <Text accessibilityRole="alert" style={styles.errorText}>{colorsError}</Text>
             ) : null}
           </View>
+
+          {/* A picture for each color */}
+          {colorList.length > 0 ? (
+            <View>
+              <Text style={styles.label}>Color Pictures (optional)</Text>
+              <View style={styles.colorPictureRow}>
+                {[...new Set(colorList)].map((color) => {
+                  const uri = colorPictures[color]?.uri ?? colorImages[color];
+
+                  return (
+                    <View key={color} style={styles.colorPictureItem}>
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={`Picture for ${color}`}
+                        style={styles.colorPictureBox}
+                        onPress={() => chooseColorPicture(color)}
+                      >
+                        {uri ? (
+                          <Image
+                            source={{ uri }}
+                            style={styles.uploadPicture}
+                            resizeMode="contain"
+                          />
+                        ) : (
+                          <Ionicons
+                            name="add"
+                            size={28}
+                            color={theme.fieldValue}
+                          />
+                        )}
+                      </Pressable>
+                      <Text numberOfLines={1} style={styles.colorPictureName}>
+                        {color}
+                      </Text>
+                      {uri ? (
+                        <Pressable
+                          accessibilityRole="button"
+                          accessibilityLabel={`Remove the picture for ${color}`}
+                          hitSlop={8}
+                          onPress={() => removeColorPicture(color)}
+                        >
+                          <Text style={styles.colorPictureRemove}>Remove</Text>
+                        </Pressable>
+                      ) : null}
+                    </View>
+                  );
+                })}
+              </View>
+              <Text style={styles.hint}>
+                A color without a picture shows the Shoe Picture.
+              </Text>
+            </View>
+          ) : null}
 
           {/* Sizes */}
           <View>

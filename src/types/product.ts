@@ -15,6 +15,8 @@ export type Product = {
   isHidden: boolean;
   // just the color names, for example "Wolf Grey".
   colors: string[];
+  // color name -> web address of its picture. A color may have none.
+  colorImages: Record<string, string>;
   sizes: string[];
 };
 
@@ -36,6 +38,9 @@ export type ProductInput = {
   isHidden: boolean;
   // a newly chosen picture file. Leave out to keep the current picture.
   picture?: PictureFile | null;
+  // the color pictures to keep, and newly chosen ones. Both by color name.
+  colorImages: Product["colorImages"];
+  colorPictures: Record<string, PictureFile>;
 };
 
 export type ProductsContextType = {

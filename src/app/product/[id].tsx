@@ -11,6 +11,7 @@ import { createStyles } from "@/styles/product.styles";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
+import { getColorImage } from "@/utils/productImage";
 import {
   Image,
   Pressable,
@@ -112,7 +113,7 @@ export default function ProductDetails() {
         {/* Product Image Section */}
         <View style={styles.productImageContainer}>
           <Image
-            source={product.image}
+            source={getColorImage(product, selectedColor)}
             style={styles.productImage}
             resizeMode="contain"
           ></Image>

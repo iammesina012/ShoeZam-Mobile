@@ -12,6 +12,7 @@ I wanted to recreate one of my old school projects and try building it with mode
 
 - Swipeable banners on Home that also slide on their own
 - Browse the shoe catalog and brand collections
+- See each color of a shoe in its own picture
 - Search products by name or brand
 - Filter by brand, color, and size, and sort by name or price
 - Add products to a wishlist

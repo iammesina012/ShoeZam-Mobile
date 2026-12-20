@@ -8,6 +8,7 @@ import { createStyles } from "@/styles/checkout.styles";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useState } from "react";
+import { getColorImage } from "@/utils/productImage";
 import {
   Pressable,
   ScrollView,
@@ -40,7 +41,7 @@ export default function Checkout() {
   const orderItems = bagLines.map(({ item, product }) => ({
     productId: item.productId,
     productName: product.name,
-    image: product.image,
+    image: getColorImage(product, item.color),
     color: item.color,
     size: item.size,
     quantity: item.quantity,

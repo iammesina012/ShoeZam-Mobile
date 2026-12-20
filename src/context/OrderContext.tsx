@@ -2,6 +2,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useProducts } from "@/context/ProductsContext";
 import { FALLBACK_PRODUCT_IMAGE } from "@/data/productImages";
 import { getSupabaseClient } from "@/lib/supabase";
+import { getColorImage } from "@/utils/productImage";
 import { ORDER_COLUMNS, toOrder, type OrderRow } from "@/utils/orderRows";
 import type {
   NewOrder,
@@ -172,10 +173,16 @@ export function OrderProvider({ children }: { children: ReactNode }) {
   // after the orders. A product that is hidden or deleted shows the fallback picture.
   const ordersWithImages = orders.map((order) => ({
     ...order,
-    items: order.items.map((item) => ({
-      ...item,
-      image: getProduct(item.productId)?.image ?? FALLBACK_PRODUCT_IMAGE,
-    })),
+    items: order.items.map((item) => {
+      const product = getProduct(item.productId);
+
+      return {
+        ...item,
+        image: product
+          ? getColorImage(product, item.color)
+          : FALLBACK_PRODUCT_IMAGE,
+      };
+    }),
   }));
 
   return (

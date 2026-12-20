@@ -28,13 +28,14 @@ type ProductRow = {
   price: number | string;
   description: string;
   colors: unknown;
+  color_images: Product["colorImages"] | null;
   sizes: string[];
   image_url: string | null;
   is_hidden: boolean;
 };
 
 const PRODUCT_COLUMNS =
-  "id, name, brand, price, description, colors, sizes, image_url, is_hidden";
+  "id, name, brand, price, description, colors, color_images, sizes, image_url, is_hidden";
 
 // The colors are saved as json. A color is a name; older rows also had a swatch code,
 // which is no longer used, so only the name is read from those.
@@ -58,6 +59,7 @@ function toProduct(row: ProductRow): Product {
     isHidden: row.is_hidden,
     image: row.image_url ? { uri: row.image_url } : FALLBACK_PRODUCT_IMAGE,
     colors: toColors(row.colors),
+    colorImages: row.color_images ?? {},
     sizes: row.sizes ?? [],
   };
 }
@@ -126,6 +128,22 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
   // an admin also receives hidden products from the database, so they are left out here.
   const products = allProducts.filter((product) => !product.isHidden);
 
+  // uploads the newly chosen color pictures, and drops those of removed colors.
+  async function saveColorImages(input: ProductInput) {
+    const colorImages: Product["colorImages"] = {};
+
+    for (const color of input.colors) {
+      const picture = input.colorPictures[color];
+      const url = picture
+        ? await uploadImage("products", picture)
+        : input.colorImages[color];
+
+      if (url) colorImages[color] = url;
+    }
+
+    return colorImages;
+  }
+
   // the database refuses these for anyone who is not an admin (see supabase/products.sql).
   function toRow(input: ProductInput) {
     return {
@@ -146,7 +164,11 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
 
     const { data, error } = await getSupabaseClient()
       .from("products")
-      .insert({ ...toRow(input), image_url: imageUrl })
+      .insert({
+        ...toRow(input),
+        image_url: imageUrl,
+        color_images: await saveColorImages(input),
+      })
       .select(PRODUCT_COLUMNS)
       .single();
 
@@ -162,7 +184,11 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
 
     const { data, error } = await getSupabaseClient()
       .from("products")
-      .update({ ...toRow(input), ...(newImageUrl ? { image_url: newImageUrl } : {}) })
+      .update({
+        ...toRow(input),
+        color_images: await saveColorImages(input),
+        ...(newImageUrl ? { image_url: newImageUrl } : {}),
+      })
       .eq("id", productId)
       .select(PRODUCT_COLUMNS)
       .single();

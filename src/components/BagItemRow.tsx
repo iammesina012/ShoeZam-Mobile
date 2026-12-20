@@ -7,6 +7,7 @@ import { router } from "expo-router";
 import { Image, Pressable, Text, TouchableOpacity, View } from "react-native";
 import ReanimatedSwipeable from "react-native-gesture-handler/ReanimatedSwipeable";
 import { useTheme, useThemedStyles } from "@/context/ThemeContext";
+import { getColorImage } from "@/utils/productImage";
 
 type BagItemRowProps = {
   line: BagLine;
@@ -55,7 +56,7 @@ export default function BagItemRow({
       >
         <View style={styles.productImageContainer}>
           <Image
-            source={product.image}
+            source={getColorImage(product, item.color)}
             style={styles.productImage}
             resizeMode="contain"
           />

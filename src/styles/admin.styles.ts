@@ -158,6 +158,35 @@ export const createFormStyles = (colors: Colors) =>
       color: colors.accent,
       fontSize: 13,
     },
+    colorPictureRow: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: 12,
+    },
+    colorPictureItem: {
+      width: 96,
+      alignItems: "center",
+      gap: 4,
+    },
+    colorPictureBox: {
+      width: 96,
+      height: 96,
+      alignItems: "center",
+      justifyContent: "center",
+      borderRadius: 12,
+      borderWidth: 1.5,
+      borderStyle: "dashed",
+      borderColor: colors.borderStrong,
+      overflow: "hidden",
+    },
+    colorPictureName: {
+      color: colors.primary,
+      fontSize: 13,
+    },
+    colorPictureRemove: {
+      color: colors.accent,
+      fontSize: 12,
+    },
     brandRow: {
       flexDirection: "row",
       flexWrap: "wrap",

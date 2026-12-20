@@ -1,6 +1,7 @@
 import { useProducts } from "@/context/ProductsContext";
 import { FALLBACK_PRODUCT_IMAGE } from "@/data/productImages";
 import { getSupabaseClient } from "@/lib/supabase";
+import { getColorImage } from "@/utils/productImage";
 import type { Order, OrderStatus } from "@/types";
 import { ORDER_COLUMNS, toOrder, type OrderRow } from "@/utils/orderRows";
 import {
@@ -116,12 +117,16 @@ export function AdminOrdersProvider({ children }: { children: ReactNode }) {
   // hidden products, so every picture that still exists is found.
   const ordersWithImages = orders.map((order) => ({
     ...order,
-    items: order.items.map((item) => ({
-      ...item,
-      image:
-        allProducts.find((product) => product.id === item.productId)?.image ??
-        FALLBACK_PRODUCT_IMAGE,
-    })),
+    items: order.items.map((item) => {
+      const product = allProducts.find((shoe) => shoe.id === item.productId);
+
+      return {
+        ...item,
+        image: product
+          ? getColorImage(product, item.color)
+          : FALLBACK_PRODUCT_IMAGE,
+      };
+    }),
   }));
 
   return (
