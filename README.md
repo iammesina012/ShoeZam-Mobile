@@ -25,7 +25,7 @@ I wanted to recreate one of my old school projects and try building it with mode
 ### Account
 
 - Register and sign in with email and password (email confirmation, Forgot Password, Change Password) or with Google
-- Profile (name and photo), saved shipping addresses, and sample saved e-wallet and card details (only a masked value is kept)
+- Profile (name and photo), saved shipping addresses (add, edit, delete), and sample saved e-wallet and card details (only a masked value is kept)
 - Help Center and Terms & Privacy screens
 - Dark Mode for the whole app, switched on in My Account and remembered on the device
 

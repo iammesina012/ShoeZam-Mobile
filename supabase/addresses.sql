@@ -23,7 +23,6 @@ create table if not exists public.addresses (
 create index if not exists addresses_user_id_idx on public.addresses (user_id);
 
 -- 2. Row-level security: every address can only be seen and changed by its owner.
---    (The app has no "delete address" button yet, so there is no delete rule.)
 alter table public.addresses enable row level security;
 
 drop policy if exists "Users can read their own addresses" on public.addresses;
@@ -45,8 +44,14 @@ create policy "Users can update their own addresses"
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
 
+drop policy if exists "Users can remove their own addresses" on public.addresses;
+create policy "Users can remove their own addresses"
+  on public.addresses for delete
+  to authenticated
+  using ((select auth.uid()) = user_id);
+
 -- Permissions: this project does not hand them out automatically. Without these
 -- lines every request fails with "permission denied". Only signed-in users get
 -- access, and the row-level security rules above still limit them to their own rows.
 revoke all on public.addresses from anon, authenticated;
-grant select, insert, update on public.addresses to authenticated;
+grant select, insert, update, delete on public.addresses to authenticated;

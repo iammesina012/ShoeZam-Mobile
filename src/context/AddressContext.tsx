@@ -180,6 +180,21 @@ export function AddressProvider({ children }: { children: ReactNode }) {
     );
   }
 
+  // old orders keep their own copy of the address, so they don't change.
+  async function deleteAddress(addressId: string) {
+    const { error } = await getSupabaseClient()
+      .from("addresses")
+      .delete()
+      .eq("id", addressId);
+
+    if (error) throw error;
+
+    setAddresses((currentAddresses) =>
+      currentAddresses.filter((address) => address.id !== addressId),
+    );
+    if (addressId === selectedAddressId) setSelectedAddressId(null);
+  }
+
   function selectAddress(addressId: string) {
     setSelectedAddressId(addressId);
   }
@@ -192,6 +207,7 @@ export function AddressProvider({ children }: { children: ReactNode }) {
         selectedAddress,
         addAddress,
         updateAddress,
+        deleteAddress,
         selectAddress,
         persistence,
       }}

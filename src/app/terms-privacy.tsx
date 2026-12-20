@@ -58,7 +58,7 @@ const DOCUMENTS: Record<"terms" | "privacy", DocumentSection[]> = {
     {
       title: "Deleting your information",
       body:
-        "You can edit your saved addresses and remove saved payment methods. There is no button yet to delete an address or your whole account.",
+        "You can edit and delete your saved addresses, and remove saved payment methods. Old orders keep the address they were sent to. There is no button yet to delete your whole account.",
     },
   ],
 };

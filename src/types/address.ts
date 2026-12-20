@@ -24,6 +24,8 @@ export type AddressContextType = {
     addressId: string,
     address: ShippingAddressInput,
   ) => Promise<void>;
+  // throws if the delete fails.
+  deleteAddress: (addressId: string) => Promise<void>;
   selectAddress: (addressId: string) => void;
   persistence: PersistenceState;
 };
