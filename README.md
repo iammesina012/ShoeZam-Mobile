@@ -10,7 +10,7 @@ I wanted to recreate one of my old school projects and try building it with mode
 
 ### Shopping
 
-- Swipeable banners on Home
+- Swipeable banners on Home that also slide on their own
 - Browse the shoe catalog and brand collections
 - Search products by name or brand
 - Filter by brand, color, and size, and sort by name or price

@@ -2,8 +2,8 @@ import { useBanners } from "@/context/BannersContext";
 import { useProducts } from "@/context/ProductsContext";
 import { useThemedStyles } from "@/context/ThemeContext";
 import { createStyles } from "@/styles/home.styles";
-import { router } from "expo-router";
-import { useState } from "react";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useRef, useState } from "react";
 import {
   Image,
   Pressable,
@@ -11,10 +11,14 @@ import {
   Text,
   useWindowDimensions,
   View,
+  type ScrollViewInstance,
 } from "react-native";
 
 // the New Balance 574 shown in the built-in banner (its id in the Supabase products table).
 const FEATURED_PRODUCT_ID = "e8d37ba4-e872-4ca1-a506-3d73a354e0ba";
+
+// how long each banner stays before the next one slides in.
+const SLIDE_EVERY_MS = 5000;
 
 function openProduct(productId: string) {
   router.push({ pathname: "/product/[id]", params: { id: productId } });
@@ -27,8 +31,25 @@ export default function HeroCarousel() {
   const { getProduct } = useProducts();
   const { width } = useWindowDimensions();
   const [page, setPage] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   // a banner may have been deleted since the last swipe.
   const activePage = Math.min(page, banners.length - 1);
+
+  // Slides to the next banner, and from the last one back to the first. The wait
+  // starts again after a swipe, and stops while another screen is open.
+  useFocusEffect(
+    useCallback(() => {
+      if (banners.length < 2 || isDragging) return;
+
+      const timer = setTimeout(() => {
+        const nextPage = (activePage + 1) % banners.length;
+        scrollRef.current?.scrollTo({ x: nextPage * width, animated: true });
+      }, SLIDE_EVERY_MS);
+
+      return () => clearTimeout(timer);
+    }, [activePage, banners.length, isDragging, width]),
+  );
 
   // an empty box while loading, so the built-in banner doesn't flash first.
   if (status === "loading") return <View style={styles.bannerPlaceholder} />;
@@ -60,7 +81,10 @@ export default function HeroCarousel() {
   return (
     <View style={styles.carousel}>
       <ScrollView
+        ref={scrollRef}
         horizontal
+        onScrollBeginDrag={() => setIsDragging(true)}
+        onScrollEndDrag={() => setIsDragging(false)}
         pagingEnabled
         showsHorizontalScrollIndicator={false}
         scrollEventThrottle={16}
